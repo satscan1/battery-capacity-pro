@@ -60,6 +60,8 @@ De echte reserve is de ontlaaddiepte: de batterij gebruikt ongeveer 90 % van zij
 
 Onder **Instellingen → Experiment** kan een batterij de **AC-meting** aanzetten. Hij staat standaard uit. Het is een momentmeting, geen trend: hoeveel energie er aan de AC-kant in de batterij gaat van leeg naar vol (*in*), hoeveel eruit komt van vol naar leeg (*uit*), en het rendement van die ene cyclus (*uit* gedeeld door *in*). De batterijkaart toont één regel met de laatste cyclus.
 
+![Batterijkaart met de regel van de AC-meting (demobatterij)](images/08-ac-meting-nl.png)
+
 - **Leeg en vol zijn dezelfde grenzen als bij de DC-meting** (vol vanaf 95 %, leeg tot 15 %). Er is niets extra in te stellen. Een run die meer dan 3 punten terugloopt, of waarbij het vermogen langer dan 5 minuten ontbreekt (als het vermogen de enige bron is), telt niet mee.
 - **Bronnen:** de AC-tellers van de batterij (energie erin en energie eruit) als die er zijn, anders de AC-vermogensensor (in de tijd opgeteld). Zijn ze er allebei, dan tellen de tellers en is het vermogen de controle: wijken ze meer dan 10 % af, dan zegt de kaart *afwijkend* en toont hij geen waarde. Bij het aanzetten worden de sensoren naast de batterij ingevuld; je kunt ze wijzigen.
 - **Het telt niet mee** voor de garantie, de kleuren of het rapport en verandert de DC-meting niet. Alleen de laatste cyclus wordt bewaard; er is geen geschiedenis of trend. Metingen wissen wist ook dit.

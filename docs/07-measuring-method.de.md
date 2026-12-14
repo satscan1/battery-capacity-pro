@@ -60,6 +60,8 @@ Die echte Reserve ist die Entladetiefe: die Batterie nutzt etwa 90 % ihrer Zelle
 
 Unter **Einstellungen → Experiment** kann eine Batterie die **AC-Messung** einschalten. Sie ist standardmäßig aus. Es ist eine Momentmessung, kein Trend: wie viel Energie auf der AC-Seite von leer bis voll in die Batterie geht (*hinein*), wie viel von voll bis leer herauskommt (*heraus*) und der Wirkungsgrad dieses einen Zyklus (*heraus* geteilt durch *hinein*). Die Batteriekarte zeigt eine Zeile mit dem letzten Zyklus.
 
+![Batteriekarte mit der Zeile der AC-Messung (Demobatterie)](images/08-ac-meting-de.png)
+
 - **Leer und voll sind dieselben Grenzen wie bei der DC-Messung** (voll ab 95 %, leer bis 15 %). Es gibt nichts Zusätzliches einzustellen. Ein Durchlauf, der mehr als 3 Punkte zurückgeht oder bei dem länger als 5 Minuten kein Leistungswert da ist (wenn die Leistung die einzige Quelle ist), zählt nicht.
 - **Quellen:** die AC-Zähler der Batterie (Energie hinein und Energie heraus), wenn es welche gibt, sonst der AC-Leistungssensor (über die Zeit summiert). Sind beide da, zählen die Zähler und die Leistung ist die Kontrolle: weichen sie mehr als 10 % ab, sagt die Karte *abweichend* und zeigt keinen Wert. Beim Einschalten werden die Sensoren neben der Batterie eingetragen; du kannst sie ändern.
 - **Es zählt nicht** für Garantie, Farben oder Bericht und ändert die DC-Messung nicht. Nur der letzte Zyklus wird gespeichert; es gibt keinen Verlauf und keinen Trend. Das Zurücksetzen der Messungen löscht ihn.
