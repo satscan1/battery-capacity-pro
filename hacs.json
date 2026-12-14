@@ -1,5 +1,5 @@
 {
-  "name": "Marstek Capacity Monitor",
+  "name": "Battery Capacity Pro",
   "homeassistant": "2025.3.0",
   "render_readme": true,
   "zip_release": true,

@@ -1,6 +1,6 @@
-# Marstek Capacity Monitor
+# Battery Capacity Pro
 
-[![Release](https://img.shields.io/github/v/release/satscan1/marstek-capacity-monitor)](https://github.com/satscan1/marstek-capacity-monitor/releases/latest) [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=marstek-capacity-monitor&category=integration) [![Stars](https://img.shields.io/github/stars/satscan1/marstek-capacity-monitor?style=flat)](https://github.com/satscan1/marstek-capacity-monitor/stargazers) [![Ko-fi](https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/satscan)
+[![Release](https://img.shields.io/github/v/release/satscan1/battery-capacity-pro)](https://github.com/satscan1/battery-capacity-pro/releases/latest) [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration) [![Stars](https://img.shields.io/github/stars/satscan1/battery-capacity-pro?style=flat)](https://github.com/satscan1/battery-capacity-pro/stargazers) [![Ko-fi](https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/satscan)
 
 *[Nederlands](README.nl.md) · [Deutsch](README.de.md)*
 
@@ -8,32 +8,34 @@ Track in Home Assistant whether your Marstek home battery keeps its capacity, me
 
 > **Is my battery holding its capacity, compared to what the manufacturer specifies?**
 
-![Marstek Capacity Monitor](https://raw.githubusercontent.com/satscan1/marstek-capacity-monitor/main/screenshots/infographic-en.png) 
+![Battery Capacity Pro](https://raw.githubusercontent.com/satscan1/battery-capacity-pro/main/docs/images/infographic-en.png) 
 
 ## In short
 
 - **Two sensors you already have:** state of charge and DC battery power. The integration finds them itself. 
 - **Measured on a full discharge** (≥ 95 % → ≤ 15 %) and compared with the usable capacity of a new battery.
 - **Manufacturer spec** as reference: 80 % after 6,000 cycles. Green within spec, orange below, red at 75 % or lower: report via the Marstek app.
-- **Any connection that gives the state of charge and DC power:** ESPHome, Modbus (RS485 or LAN) or another integration. Venus E v1, v2, v3, 4.0, Max, Pro, Venus A, Venus C, Venus D. **B2500 V2 (test)** through hm2mqtt, with *Enable Extra Battery Data* on.
+- **Any connection that gives the state of charge and DC power:** ESPHome, Modbus (RS485 or LAN) or another integration. Venus E v1, v2, v3, 4.0, Max, Pro, Venus A, Venus C, Venus D. **B2500 V2 (test)** through the MQTT integration of the B2500, with *Enable Extra Battery Data* on.
 - **Plug & play:** pick your model and installation date; the factory data are filled in for you. Cycles done before the monitor come from the battery's own counter when it has one (AC side, an estimate). Sensors found later show up under Repairs, ready to add.
 - **Shows whether it works:** a status per battery, and "collecting data" until the first full discharge.
 - **Optional cell balance check:** the spread between the highest and lowest cell after a full charge.
 - **SOC drift and cell calibration** (new in 0.5): the monitor sees when the SOC meter drifts or the cells get out of balance, and only for a pattern gives a message with what to do. One click dismisses it.
 - **Cell temperature as context (experimental)** and buttons **Chart · SOC · Cells · Report** on the battery card.
 - **Settings on the card** (new in 1.0.0): the gear opens an own settings window with the tabs Standard and Experiment, an ⓘ with the explanation for every setting, sensors to choose with their value of now, and making or restoring a back-up.
-- **Share your data, anonymously:** Report → Anonymous to share, then [Issues → Share data (anonymous)](https://github.com/satscan1/marstek-capacity-monitor/issues/new?template=share-data.yml). That way batteries can be compared.
+- **Share your data, anonymously:** Report → Anonymous to share, then [Issues → Share data (anonymous)](https://github.com/satscan1/battery-capacity-pro/issues/new?template=share-data.yml). That way batteries can be compared.
 - **Light and local:** everything inside Home Assistant, no InfluxDB or cloud.
 - **Button row** (new in 2.0): report, settings and **Add battery**, with a blue dot when a battery is found that is not measured yet.
+- **Other brands** (new in 3.0): the monitor knows battery models from a list of battery profiles (built in, and updated now and then from the profiles repository). Add battery has a choice "Another brand". Marstek works exactly as before. The first other models are the Zendure SolarFlow 2400 AC and the Anker SOLIX Solarbank Max AC. A battery that can only be measured on the AC side can not be added yet.
+- **AC measurement of a whole cycle** (new in 3.0, experiment, **off by default**): the energy in from empty to full, the energy out from full to empty and the efficiency of that cycle, with the same empty and full limits as the DC measurement. It does not count for the warranty or the colours.
 - **EMS connection** (new in 2.0, optional, **off by default**): shares the measured capacity and the cycles of every battery with other SatScan apps. No other SatScan apps? Leave it off. The dot next to the switch in the button row gives the status: green when everything is fine and HESC or Batterijplan Pro is found; orange when a value is blocked or missing, when a value gives an error or when no other SatScan app is found; red when nothing is shared due to errors; grey when off. Hold the mouse over it, or tap the dot, for the explanation. [How it works](docs/01-installation.md#ems-connection).
 
 ## Install in 3 steps
 
-1. Home Assistant 2026.11 or newer: **Settings → Marketplace**, search for **Marstek Capacity Monitor**, download it and restart Home Assistant. (Not found? **Add from link** → `satscan1/marstek-capacity-monitor`.) Still on 2026.10: the same search in HACS.
-2. **Settings → Devices & services → Add integration → Marstek Capacity Monitor**.
+1. In HACS, search for **Battery Capacity Pro**, download it and restart Home Assistant. (Not found? Three dots → *Custom repositories* → URL of this repo, type *Integration*.)
+2. **Settings → Devices & services → Add integration → Battery Capacity Pro**.
 3. Pick the battery that was found, choose its model and fill in the installation date. Done.
 
-Then restart Home Assistant and go to **Settings → Dashboards → Add dashboard → Marstek battery capacity** (Home Assistant 2026.5+; older versions: see the guide). The dashboard arranges your batteries (1 to 9) by itself. The cards are part of the integration; button-card is no longer needed. Full instructions: [docs/01-installation.md](docs/01-installation.md).
+Then restart Home Assistant and go to **Settings → Dashboards → Add dashboard → Battery Capacity Pro** (Home Assistant 2026.5+; older versions: see the guide). The dashboard arranges your batteries (1 to 9) by itself. The cards are part of the integration; button-card is no longer needed. Full instructions: [docs/01-installation.md](docs/01-installation.md).
 
 ## Documentation
 
@@ -51,7 +53,11 @@ Changes per version: [CHANGELOG](CHANGELOG.md).
 
 ## Screenshots
 
-> The screenshots use **demo data**: five example batteries (Venus C, Venus E v1, v2, v3 and Venus D) with made-up measurements (about 2 % capacity loss per year). They show what the screens look like, not how these models actually age.
+> The screenshots use **demo data**: real models of several brands (Marstek, Zendure, Anker SOLIX, Sessy, Huawei, Sungrow and Sigenergy) with made-up measurements. They show what the screens look like, not how these models actually age.
+
+**The dashboard: the button row and the overview of all batteries**
+
+![The dashboard: the button row and the overview of all batteries](docs/images/01-overzicht-en.png)
 
 **1. Adding a battery: the scan finds the sensors you already have**
 
@@ -85,7 +91,7 @@ Changes per version: [CHANGELOG](CHANGELOG.md).
 
 **6. The battery card (v0.5.1). More examples, from 1 to 9 batteries: [gallery](docs/06-dashboard-gallery.md)**
 
-![Battery card](screenshots/card/en/1-card.png)
+![Battery card with chart](docs/images/03-kaart-marstek-en.png)
 
 After a click on **Chart**: remaining capacity per month, against the manufacturer spec
 
@@ -102,6 +108,10 @@ After a click on **Cells**: are the cells still in balance?
 **7. Standard cards (no HACS needed)**
 
 ![Standard cards](screenshots/09-standard-cards.png)
+
+## Questions and problems
+
+Open an issue on [GitHub Issues](https://github.com/satscan1/battery-capacity-pro/issues), or ask on [Discord](https://discord.gg/eASY4eu7rF).
 
 ## Support this project
 
