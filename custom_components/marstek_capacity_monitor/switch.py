@@ -45,7 +45,7 @@ class EmsSwitch(SwitchEntity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, "ems")},
             name="Capacity Monitor",
-            manufacturer="Marstek Capacity Monitor",
+            manufacturer="Battery Capacity Pro",
             model="EMS connection",
         )
 

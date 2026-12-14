@@ -40,6 +40,7 @@ from .health import (
     evaluate_soc,
     note_day,
 )
+from .ac_cycle import AcCycleTracker
 from .calc import (
     HISTORY_DAYS,
     MAX_CELL_RECORDS,
@@ -65,7 +66,13 @@ from .const import (
     EXTRAS_RECHECK_S,
     CONF_CELL_MAX_ENTITY,
     CONF_CELL_MIN_ENTITY,
+    CONF_AC_IN_ENTITY,
+    CONF_AC_MEASURE,
+    CONF_AC_OUT_ENTITY,
+    CONF_AC_POWER_ENTITY,
     CONF_MODEL,
+    CONF_PROFILE,
+    CONF_PROFILE_VARIANT,
     CELL_FACTORS,
     CONF_CELL_SENSITIVITY,
     CONF_NOTIFY,
@@ -191,7 +198,16 @@ class BatteryMonitor:
         self.power_entity: str = entry.data[CONF_POWER_ENTITY]
         self.sign_mode: str = entry_setting(entry, CONF_POWER_SIGN) or SIGN_AUTO
         self.model: str | None = entry_setting(entry, CONF_MODEL)
+        self.profile: tuple[str, str] | None = (  # another brand (3.0.0): the profile and the version it was made from
+            (entry.data[CONF_PROFILE], entry.data.get(CONF_PROFILE_VARIANT) or "") if entry.data.get(CONF_PROFILE) else None
+        )
         self.cycle_counter: str | None = entry_setting(entry, CONF_CYCLE_COUNTER) or None
+        # AC measurement of a whole cycle (3.0.0, experiment, off by default): separate from everything above, it only reads
+        self.ac_enabled: bool = bool(entry_setting(entry, CONF_AC_MEASURE))
+        self.ac_power_entity: str | None = (entry_setting(entry, CONF_AC_POWER_ENTITY) or None) if self.ac_enabled else None
+        self.ac_in_entity: str | None = (entry_setting(entry, CONF_AC_IN_ENTITY) or None) if self.ac_enabled else None
+        self.ac_out_entity: str | None = ((entry_setting(entry, CONF_AC_OUT_ENTITY) or self.cycle_counter) if self.ac_enabled else None)
+        self.ac = AcCycleTracker()
         self.cell_max_entity: str | None = entry_setting(entry, CONF_CELL_MAX_ENTITY) or None
         self.cell_min_entity: str | None = entry_setting(entry, CONF_CELL_MIN_ENTITY) or None
         self.temp_max_entity: str | None = entry_setting(entry, CONF_TEMP_MAX_ENTITY) or None
@@ -294,6 +310,7 @@ class BatteryMonitor:
     def _apply(self, data: dict[str, Any]) -> None:
         """Take over stored data (start, or a restored back-up)."""
         self.tracker = self._new_tracker(data.get("tracker"))
+        self.ac = AcCycleTracker(data.get("ac"))
         self.records = data.get("records", [])
         self.cells = CellBalanceTracker(data.get("cells"))
         self.cell_records = data.get("cell_records", [])
@@ -373,6 +390,9 @@ class BatteryMonitor:
                     self._on_cell,
                 )
             )
+        ac_sources = [e for e in (self.ac_power_entity, self.ac_in_entity, self.ac_out_entity) if e]
+        if self.ac_enabled and ac_sources:
+            self._unsubs.append(async_track_state_change_event(self.hass, ac_sources, self._on_ac))
         # Seed with current values
         self._handle_power(self.hass.states.get(self.power_entity))
         self._handle_soc(self.hass.states.get(self.soc_entity))
@@ -471,6 +491,7 @@ class BatteryMonitor:
         self._history_until = None
         self.records = []
         self.tracker = self._new_tracker()
+        self.ac = AcCycleTracker()
         self.cell_records = []
         self._temps.clear()
         self.cells = CellBalanceTracker()
@@ -567,14 +588,19 @@ class BatteryMonitor:
         html = mcm_export.render_html(self.export("full", data))
         stamp = dt_util.now().strftime("%Y%m%d-%H%M")
         bid = self.entry.data.get(CONF_BATTERY_ID) or self.entry.entry_id
-        path = Path(self.hass.config.path(BACKUP_DIR)) / f"{bid}-{label}-{stamp}.html"
+        folder = Path(self.hass.config.path(BACKUP_DIR))
 
-        def _write() -> None:
-            path.parent.mkdir(parents=True, exist_ok=True)
+        def _write() -> Path:
+            folder.mkdir(parents=True, exist_ok=True)
+            # a back-up is never overwritten (3.0.0): a second one in the same minute gets -2, -3, ...
+            path, n = folder / f"{bid}-{label}-{stamp}.html", 2
+            while path.exists():
+                path = folder / f"{bid}-{label}-{stamp}-{n}.html"
+                n += 1
             path.write_text(html, encoding="utf-8")
+            return path
 
-        await self.hass.async_add_executor_job(_write)
-        return path
+        return await self.hass.async_add_executor_job(_write)
 
     async def async_restore(self, text: str, mode: str) -> dict[str, Any]:
         """Restore from a report or JSON export. mode: merge | replace.
@@ -674,6 +700,7 @@ class BatteryMonitor:
             "dismissed": self.dismissed,
             "notified": self.notified,
             "share_id": self.share_id,
+            **({"ac": self.ac.s} if self.ac_enabled else {}),  # only with the experiment on: otherwise the store is what it was
         }
 
     @staticmethod
@@ -1301,6 +1328,7 @@ class BatteryMonitor:
             )
         )
         self._check_cells()
+        self._ac_feed()
         self._update_status()
         if record is None:
             self._store.async_delay_save(self._data, SAVE_DELAY_SECONDS)
@@ -1332,12 +1360,12 @@ class BatteryMonitor:
             persistent_notification.async_create(
                 self.hass,
                 f"**{self.entry.title}**: `{self.power_entity}` shows charging as a "
-                "negative value. Marstek Capacity Monitor has reversed the sign "
+                "negative value. Battery Capacity Pro has reversed the sign "
                 "automatically, no action needed.\n\n"
                 f"**{self.entry.title}**: `{self.power_entity}` toont laden als "
-                "negatief getal. Marstek Capacity Monitor heeft plus en min "
+                "negatief getal. Battery Capacity Pro heeft plus en min "
                 "automatisch omgedraaid, je hoeft niets te doen.",
-                title="Marstek Capacity Monitor",
+                title="Battery Capacity Pro",
                 notification_id=f"{DOMAIN}_sign_{self.entry.entry_id}",
             )
         self._recalculate()
@@ -1355,6 +1383,47 @@ class BatteryMonitor:
     def _on_cell(self, _event: Event[EventStateChangedData]) -> None:
         self._check_cells()
 
+    # -- AC measurement of a whole cycle (3.0.0, experiment) ------------------
+    _ENERGY_KWH = {"Wh": 0.001, "kWh": 1.0, "MWh": 1000.0}
+
+    def _energy_kwh(self, entity_id: str | None) -> float | None:
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if state is None or state.state in BAD_STATES:
+            return None
+        factor = self._ENERGY_KWH.get(state.attributes.get("unit_of_measurement"))
+        try:
+            return float(state.state) * factor if factor else None
+        except ValueError:
+            return None
+
+    def _ac_power_w(self) -> float | None:
+        state = self.hass.states.get(self.ac_power_entity) if self.ac_power_entity else None
+        if state is None or state.state in BAD_STATES:
+            return None
+        try:
+            value = float(state.state)
+        except ValueError:
+            return None
+        return value * 1000 if state.attributes.get("unit_of_measurement") == UnitOfPower.KILO_WATT else value
+
+    def _ac_feed(self) -> None:
+        """Give the AC tracker the values of now. Reads only: nothing of the DC measurement changes."""
+        if not self.ac_enabled:
+            return
+        soc = self._soc(self.hass.states.get(self.soc_entity))
+        record = self.ac.feed(self._now_ts(), soc, self._ac_power_w(), self._energy_kwh(self.ac_in_entity), self._energy_kwh(self.ac_out_entity))
+        if record is not None:
+            self._store.async_delay_save(self._data, SAVE_DELAY_SECONDS)
+            async_dispatcher_send(self.hass, self.signal)
+
+    @property
+    def ac_result(self) -> dict[str, Any]:
+        return self.ac.result()
+
+    @callback
+    def _on_ac(self, _event: Event[EventStateChangedData]) -> None:
+        self._ac_feed()
+
     @callback
     def _on_tick(self, _now: datetime) -> None:
         ts = self._now_ts()
@@ -1365,6 +1434,7 @@ class BatteryMonitor:
         self._sample_temps()
         self._check_cells()
         self._check_b2500(ts)
+        self._ac_feed()
         if record is not None:
             self._process_record(record)
         self._update_status()

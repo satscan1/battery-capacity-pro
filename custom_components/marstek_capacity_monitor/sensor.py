@@ -1,4 +1,4 @@
-"""Sensors for Marstek Capacity Monitor."""
+"""Sensors for Battery Capacity Pro."""
 
 from __future__ import annotations
 
@@ -28,7 +28,9 @@ from homeassistant.util import dt as dt_util
 
 from . import MonitorConfigEntry
 from .const import CONF_B2500_CURRENT, CONF_B2500_VOLTAGE, CONF_BATTERY_ID, DOMAIN, b2500_power_entity, KIND_CELLS, KIND_SOC, MONITOR_STATUSES
+from .const import CONF_POWER_CHARGE_ENTITY, CONF_POWER_DISCHARGE_ENTITY, pair_power_entity
 from .ems import async_setup_ems
+from .profiles import net_power, watts
 from .health import LEVELS
 from .monitor import BatteryMonitor
 
@@ -44,6 +46,16 @@ class CapacitySensorDescription(SensorEntityDescription):
 
 def _r(m: BatteryMonitor, key: str) -> Any:
     return m.result.get(key)
+
+
+def _warranty_text(m: BatteryMonitor) -> dict[str, Any]:
+    """A battery of another brand (3.0.0): the warranty text of the model or the brand, in three languages. Marstek has no profile here: nothing is added."""
+    if not m.profile:
+        return {}
+    from .profiles_update import get_catalog
+
+    text = get_catalog(m.hass).warranty_text(*m.profile)
+    return {"warranty_text": text} if text else {}
 
 
 SENSORS: tuple[CapacitySensorDescription, ...] = (
@@ -152,6 +164,7 @@ SENSORS: tuple[CapacitySensorDescription, ...] = (
         attrs_fn=lambda m: {
             "in_warranty": m.result.get("in_warranty"),
             "warranty_end": m.result.get("warranty_end"),
+            **_warranty_text(m),
         },
     ),
     CapacitySensorDescription(
@@ -319,6 +332,26 @@ CELL_HEALTH_SENSOR = CapacitySensorDescription(
 )
 
 
+# AC measurement of a whole cycle (3.0.0, experiment, only with the option on): the efficiency of the last cycle; in and out are attributes.
+# A moment measurement, not used for the warranty, the colours or the report.
+AC_CYCLE_SENSOR = CapacitySensorDescription(
+    key="ac_cycle",
+    translation_key="ac_cycle",
+    native_unit_of_measurement=PERCENTAGE,
+    suggested_display_precision=1,
+    entity_category=EntityCategory.DIAGNOSTIC,
+    icon="mdi:swap-vertical-circle-outline",
+    value_fn=lambda m: m.ac_result.get("rte_pct"),
+    attrs_fn=lambda m: {
+        **{k: v for k, v in m.ac_result.items() if k != "rte_pct"},
+        "experiment": True,
+        "counts_for_warranty": False,
+        "ac_power_entity": m.ac_power_entity,
+        "ac_in_entity": m.ac_in_entity,
+        "ac_out_entity": m.ac_out_entity,
+    },
+)
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: MonitorConfigEntry,
@@ -328,9 +361,13 @@ async def async_setup_entry(
     descriptions = [*SENSORS, STATUS_SENSOR, SOC_HEALTH_SENSOR]
     if monitor.has_cells:
         descriptions += [CELL_SENSOR, CELL_HEALTH_SENSOR]
+    if monitor.ac_enabled:
+        descriptions += [AC_CYCLE_SENSOR]
     async_add_entities(CapacitySensor(monitor, d) for d in descriptions)
     if monitor.entry.data.get(CONF_B2500_VOLTAGE) and monitor.entry.data.get(CONF_B2500_CURRENT):
         async_add_entities([B2500PowerSensor(monitor)])
+    if monitor.entry.data.get(CONF_POWER_CHARGE_ENTITY) and monitor.entry.data.get(CONF_POWER_DISCHARGE_ENTITY):
+        async_add_entities([PairPowerSensor(monitor)])  # 3.0.0: net DC power of a battery with a charging and a discharging power sensor
     # EMS connection (2.0.0): the shared values, only when the setting is on
     async_setup_ems(hass, entry, monitor, async_add_entities)
 
@@ -357,7 +394,7 @@ class CapacitySensor(SensorEntity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
-            manufacturer="Marstek Capacity Monitor",
+            manufacturer="Battery Capacity Pro",
             model="DC capacity monitor",
         )
 
@@ -386,7 +423,7 @@ class CapacitySensor(SensorEntity):
 class B2500PowerSensor(SensorEntity):
     """B2500 V2 (test): DC battery power = battery voltage x battery current.
 
-    The B2500 has no battery power sensor of its own (hm2mqtt gives voltage and
+    The B2500 has no battery power sensor of its own (the MQTT integration of the B2500 gives voltage and
     current of the host battery). The monitor uses this sensor as its power
     sensor; whether charging is positive or negative is learned automatically.
     """
@@ -410,7 +447,7 @@ class B2500PowerSensor(SensorEntity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
-            manufacturer="Marstek Capacity Monitor",
+            manufacturer="Battery Capacity Pro",
             model="DC capacity monitor",
         )
 
@@ -441,3 +478,53 @@ class B2500PowerSensor(SensorEntity):
         amp = self._value(self.hass.states.get(self._amp), {"mA": 0.001})
         self._attr_available = volt is not None and amp is not None
         self._attr_native_value = round(volt * amp, 1) if self._attr_available else None
+
+
+class PairPowerSensor(SensorEntity):
+    """DC battery power = power while charging minus power while discharging (3.0.0).
+
+    Some batteries give two power sensors, one for charging and one for discharging, both positive. The monitor uses this sensor as its
+    power sensor: plus is charging, and the plus or minus is learned automatically as for any other battery.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "dc_battery_power"
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+    _attr_suggested_display_precision = 0
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, monitor: BatteryMonitor) -> None:
+        entry = monitor.entry
+        battery_id = entry.data[CONF_BATTERY_ID]
+        self._charge = entry.data[CONF_POWER_CHARGE_ENTITY]
+        self._discharge = entry.data[CONF_POWER_DISCHARGE_ENTITY]
+        self._attr_unique_id = f"{battery_id}_dc_battery_power"
+        self.entity_id = pair_power_entity(battery_id)
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name=entry.title,
+            manufacturer="Battery Capacity Pro",
+            model="DC capacity monitor",
+        )
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(async_track_state_change_event(self.hass, [self._charge, self._discharge], self._changed))
+        self._update()
+
+    @callback
+    def _changed(self, _event: Any) -> None:
+        self._update()
+        self.async_write_ha_state()
+
+    @callback
+    def _update(self) -> None:
+        def read(entity_id: str) -> float | None:
+            state = self.hass.states.get(entity_id)
+            return None if state is None else watts(state.state, state.attributes.get("unit_of_measurement"))
+
+        value = net_power(read(self._charge), read(self._discharge))
+        self._attr_available = value is not None
+        self._attr_native_value = value

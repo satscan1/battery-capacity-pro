@@ -194,7 +194,7 @@ MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {}
 
 def migrate(export: dict[str, Any]) -> dict[str, Any]:
     if export.get("format") != FORMAT:
-        raise ExportError("not a Marstek Capacity Monitor export")
+        raise ExportError("not a Battery Capacity Pro export")
     schema = int(export.get("schema") or 0)
     if schema > SCHEMA:
         raise ExportError("made by a newer version of the monitor")
@@ -384,9 +384,9 @@ _L: dict[str, dict[str, Any]] = {
             ("Batterij", "model, capaciteit, specificatie, installatie als jaar en maand, koppeling"),
             ("Niet", "je naam en de naam van je batterij, sensornamen, codes van je installatie, je adres of woonplaats, weggeklikte meldingen, de lopende meting"),
         ],
-        "about_full": "Volledige back-up van de Marstek Capacity Monitor. Terugzetten: Instellingen → Apparaten en diensten → Marstek Capacity Monitor → Configureren → Back-up terugzetten. Bewaar dit bestand zelf; het bevat de namen van je batterij en sensoren.",
+        "about_full": "Volledige back-up van de Battery Capacity Pro. Terugzetten: Instellingen → Apparaten en diensten → Battery Capacity Pro → Configureren → Back-up terugzetten. Bewaar dit bestand zelf; het bevat de namen van je batterij en sensoren.",
         "about_anonymous": "Anonieme versie om te delen, bijvoorbeeld via het formulier \"Share data\" op GitHub. De gegevens staan in dit bestand; wat je hierboven ziet is wat je deelt.",
-        "about_marstek": "Measured with Marstek Capacity Monitor on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, scaled to the usable band. A tool, not proof.",
+        "about_marstek": "Measured with Battery Capacity Pro on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, scaled to the usable band. A tool, not proof.",
         "none": "Nog geen gegevens.",
     },
     "en": {
@@ -428,9 +428,9 @@ _L: dict[str, dict[str, Any]] = {
             ("Battery", "model, capacity, spec, installation as year and month, connection"),
             ("Not", "your name and the name of your battery, sensor names, ids of your installation, your address or town, dismissed notices, the running measurement"),
         ],
-        "about_full": "Full back-up of Marstek Capacity Monitor. Restore: Settings → Devices & services → Marstek Capacity Monitor → Configure → Restore back-up. Keep this file yourself; it holds the names of your battery and sensors.",
+        "about_full": "Full back-up of Battery Capacity Pro. Restore: Settings → Devices & services → Battery Capacity Pro → Configure → Restore back-up. Keep this file yourself; it holds the names of your battery and sensors.",
         "about_anonymous": "Anonymous version to share, for example with the \"Share data\" form on GitHub. The data is in this file; what you see above is what you share.",
-        "about_marstek": "Measured with Marstek Capacity Monitor on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, scaled to the usable band. A tool, not proof.",
+        "about_marstek": "Measured with Battery Capacity Pro on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, scaled to the usable band. A tool, not proof.",
         "none": "No data yet.",
     },
     "de": {
@@ -472,9 +472,9 @@ _L: dict[str, dict[str, Any]] = {
             ("Batterie", "Modell, Kapazität, Herstellerangabe, Inbetriebnahme als Jahr und Monat, Anbindung"),
             ("Nicht", "dein Name und der Name deiner Batterie, Sensornamen, Kennungen deiner Installation, deine Adresse oder dein Wohnort, ausgeblendete Hinweise, die laufende Messung"),
         ],
-        "about_full": "Vollständiges Backup des Marstek Capacity Monitor. Wiederherstellen: Einstellungen → Geräte & Dienste → Marstek Capacity Monitor → Konfigurieren → Backup wiederherstellen. Bewahre diese Datei selbst auf; sie enthält die Namen deiner Batterie und Sensoren.",
+        "about_full": "Vollständiges Backup des Battery Capacity Pro. Wiederherstellen: Einstellungen → Geräte & Dienste → Battery Capacity Pro → Konfigurieren → Backup wiederherstellen. Bewahre diese Datei selbst auf; sie enthält die Namen deiner Batterie und Sensoren.",
         "about_anonymous": "Anonyme Version zum Teilen, zum Beispiel über das Formular \"Share data\" auf GitHub. Die Daten stehen in dieser Datei; was du oben siehst, ist das, was du teilst.",
-        "about_marstek": "Measured with Marstek Capacity Monitor on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, scaled to the usable band. A tool, not proof.",
+        "about_marstek": "Measured with Battery Capacity Pro on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, scaled to the usable band. A tool, not proof.",
         "none": "Noch keine Daten.",
     },
 }

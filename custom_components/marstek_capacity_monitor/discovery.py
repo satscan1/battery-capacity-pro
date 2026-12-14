@@ -283,7 +283,7 @@ NOT_B2500_HOST_RE = re.compile(r"(^|_)(extra\d*|output|input|cell)(_|\d|$)")
 
 
 def find_b2500_sensors(hass: HomeAssistant, soc_entity: str) -> dict[str, str]:
-    """B2500 V2 (hm2mqtt): the host battery's voltage and current on the same
+    """B2500 V2 (the MQTT integration of the B2500): the host battery's voltage and current on the same
     device as the SOC sensor. Keys: the config keys of the b2500 step."""
     from .const import CONF_B2500_CURRENT, CONF_B2500_VOLTAGE
 

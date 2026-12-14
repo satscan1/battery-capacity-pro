@@ -44,7 +44,9 @@
           "cell_max_entity": "Highest cell voltage (optional)",
           "cell_min_entity": "Lowest cell voltage (optional)",
           "temp_max_entity": "Highest cell temperature (optional, experimental)",
-          "temp_min_entity": "Lowest cell temperature (optional, experimental)"
+          "temp_min_entity": "Lowest cell temperature (optional, experimental)",
+          "power_charge_entity": "Charging power sensor",
+          "power_discharge_entity": "Discharging power sensor"
         },
         "data_description": {
           "battery_id": "Used in entity ids, e.g. mt1 gives sensor.marstek_mt1_capacity_pct. Lowercase letters, digits and _.",
@@ -76,7 +78,7 @@
       },
       "b2500": {
         "title": "B2500 V2 (test): battery voltage and current",
-        "description": "The B2500 has no sensor for the battery power. The monitor calculates it from the battery voltage × battery current of the main unit (hm2mqtt, local MQTT). Filled in when found.{check}\n\n**Test:** support for the B2500 is new and has not been tried on a real B2500 yet. Does a measurement of {name} look wrong? Please open an issue on GitHub.",
+        "description": "The B2500 has no sensor for the battery power. The monitor calculates it from the battery voltage × battery current of the main unit (the MQTT integration of the B2500, local MQTT). Filled in when found.{check}\n\n**Test:** support for the B2500 is new and has not been tried on a real B2500 yet. Does a measurement of {name} look wrong? Please open an issue on GitHub.",
         "data": {
           "b2500_voltage_entity": "Host battery voltage (V)",
           "b2500_current_entity": "Host battery current (A)"
@@ -84,6 +86,38 @@
         "data_description": {
           "b2500_voltage_entity": "Voltage of the battery in the main unit, not of an extra pack or a solar input.",
           "b2500_current_entity": "Current of the battery in the main unit. Charging positive or negative is detected automatically."
+        }
+      },
+      "brand": {
+        "title": "Other brand",
+        "description": "Pick the model of your battery. These models come from the battery profiles of the monitor.\n\nWe are building a shared database of brands and models together, so that other users can measure their battery straight away with the right data. Sharing is voluntary. You see beforehand what is shared: only brand, model, the kinds of sensors and the numbers you fill in yourself. Nothing personal goes with it, and you send it yourself.",
+        "data": {
+          "model": "Model"
+        }
+      },
+      "profile_model": {
+        "title": "Which version is {name}?",
+        "description": "Pick the version of the {model} and the date it was installed. The factory data (capacity, reserve, cycles, warranty) are filled in from the battery profile. You can change them later under Configure.",
+        "data": {
+          "variant": "Version",
+          "purchase_date": "Installation date"
+        },
+        "data_description": {
+          "purchase_date": "The date the battery went into use. Warranty and age are counted from here."
+        }
+      },
+      "profile_packs": {
+        "title": "{model}: number of battery packs",
+        "description": "A {model} holds {kwh} kWh per pack. Rated capacity and reserve are calculated from the number of packs.",
+        "data": {
+          "packs": "Number of battery packs"
+        }
+      },
+      "side": {
+        "title": "Which side does the power sensor measure?",
+        "description": "The battery profile of {name} does not say whether the power sensor measures the battery side (DC) or the AC side. The monitor measures capacity on the DC side. The AC side is less exact: the inverter and its losses sit in between, so the result would be too low and would vary. Choose DC only if the power sensor is the power of the battery itself. If it is the AC side, or you are not sure, choose AC: the monitor cannot measure that yet.",
+        "data": {
+          "side": "The power sensor measures"
         }
       }
     },
@@ -94,23 +128,24 @@
       "looks_like_ac": "This sensor looks like the AC / grid side, not the battery (DC) side. AC values include conversion losses and give a wrong capacity. Choose the battery power sensor, or submit again to use this one anyway.",
       "cells_both": "Fill in both the highest and the lowest cell voltage, or neither.",
       "power_required": "Choose a DC battery power sensor in the previous step. Only a B2500 V2 works without one.",
-      "b2500_no_value": "This sensor gives no value yet. Turn on Enable Extra Battery Data in hm2mqtt, wait a minute and submit again.",
+      "b2500_no_value": "This sensor gives no value yet. Turn on Enable Extra Battery Data in the MQTT integration of the B2500, wait a minute and submit again.",
       "b2500_not_host": "This is not the battery of the main unit (it looks like an extra pack, a solar input/output or a cell). Choose Host Battery Voltage / Host Battery Current.",
       "b2500_wrong_unit": "Wrong unit: battery voltage must be in V (or mV), battery current in A (or mA)."
     },
     "abort": {
       "already_configured": "This battery id is already in use.",
       "max_batteries": "The maximum of 9 batteries has been reached.",
-      "b2500_v1": "The B2500 V1 does not report the battery voltage and current, so the monitor cannot measure it (yet). Do you have a V1 and an idea how to measure it? Please open an issue on GitHub."
+      "b2500_v1": "The B2500 V1 does not report the battery voltage and current, so the monitor cannot measure it (yet). Do you have a V1 and an idea how to measure it? Please open an issue on GitHub.",
+      "ac_only": "This battery can only be measured on the AC side, and the monitor measures the DC side. Measuring on the AC side will come later, as an experiment."
     },
     "create_entry": {
-      "refresh": "Battery added. **Refresh the page once** before you open Battery capacity in the sidebar: in a browser with Ctrl+F5, in the Home Assistant app by closing the app completely and opening it again. This is only needed the first time."
+      "refresh": "Battery added. **Refresh the page once** before you open BattCap Pro in the sidebar: in a browser with Ctrl+F5, in the Home Assistant app by closing the app completely and opening it again. This is only needed the first time."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Marstek Capacity Monitor",
+        "title": "Battery Capacity Pro",
         "menu_options": {
           "settings": "Settings",
           "sensors": "Change sensors (SOC and power)",
@@ -139,7 +174,11 @@
           "notify": "Notifications",
           "sidebar": "Menu item in the sidebar",
           "soc_sensitivity": "Sensitivity SOC drift",
-          "cell_sensitivity": "Sensitivity cell calibration"
+          "cell_sensitivity": "Sensitivity cell calibration",
+          "ac_measure": "AC measurement of a whole cycle (experiment)",
+          "ac_power_entity": "AC power sensor",
+          "ac_in_entity": "AC counter: energy in",
+          "ac_out_entity": "AC counter: energy out"
         },
         "data_description": {
           "model": "Only for the name in the report and for the advice. Your factory data below do not change with it.",
@@ -157,9 +196,13 @@
           "temp_max_entity": "Stored with every measurement: a cold battery gives less. Only cell temperatures, not MOS / board temperatures.",
           "temp_min_entity": "Stored with every measurement: a cold battery gives less. Only cell temperatures, not MOS / board temperatures.",
           "notify": "A message on your phone (Home Assistant app) and under Settings → Repairs when the SOC meter drifts or the cells get out of balance, with advice. Only for a pattern: once is only recorded, 2× in 45 days is \"attention\", 3× is advice. Off = no messages; the card still shows it.",
-          "sidebar": "Battery capacity in the sidebar, with all your batteries in it. Applies to the whole menu item: off for one battery = no menu item.",
+          "sidebar": "BattCap Pro in the sidebar, with all your batteries in it. Applies to the whole menu item: off for one battery = no menu item.",
           "soc_sensitivity": "When a deviation of the SOC meter counts. Normal: 5 % or more. Relaxed: 8 %. Strict: 3 %. Off: only shown on the card, never \"attention\" or advice.",
-          "cell_sensitivity": "When the cell spread counts as too high. Normal: 2× the own normal value. Relaxed: 3×. Strict: 1.5×. Off: only shown on the card. Only with cell voltage sensors."
+          "cell_sensitivity": "When the cell spread counts as too high. Normal: 2× the own normal value. Relaxed: 3×. Strict: 1.5×. Off: only shown on the card. Only with cell voltage sensors.",
+          "ac_measure": "A moment measurement, not a trend: how much energy goes into the battery from empty to full on the AC side, how much comes out from full to empty, and the efficiency of that one cycle. Empty and full are the same limits as the DC measurement. It does not count for the warranty, the colours or the report. Only the last cycle is kept. Off by default.\\n\\nIt needs the AC power sensor, or both AC counters. When both are there, the counters count and the power is the check: more than 10 % apart gives no value (afwijkend).",
+          "ac_power_entity": "The AC power of the battery (the grid side of the inverter). The sign does not matter.",
+          "ac_in_entity": "The total energy that went into the battery (kWh or Wh), counting up.",
+          "ac_out_entity": "The total energy that came out of the battery (kWh or Wh), counting up."
         }
       },
       "restore": {
@@ -205,9 +248,10 @@
       "reserve_too_large": "The reserve must be smaller than the nominal capacity.",
       "cells_both": "Fill in both the highest and the lowest cell voltage, or neither.",
       "same_entity": "SOC and power must be different sensors.",
-      "restore_invalid": "This is not a back-up of Marstek Capacity Monitor, or it was made by a newer version.",
+      "restore_invalid": "This is not a back-up of Battery Capacity Pro, or it was made by a newer version.",
       "restore_unreadable": "The file could not be read.",
-      "looks_like_ac": "This sensor looks like the AC / grid side, not the battery (DC) side. AC values include conversion losses and give a wrong capacity. Choose the battery power sensor, or submit again to use this one anyway."
+      "looks_like_ac": "This sensor looks like the AC / grid side, not the battery (DC) side. AC values include conversion losses and give a wrong capacity. Choose the battery power sensor, or submit again to use this one anyway.",
+      "ac_sources_missing": "Choose the AC power sensor, or both AC counters, before you switch this on."
     },
     "abort": {
       "restored": "Back-up restored: {records} swings, of which {full} full discharges. The card shows them within a minute.",
@@ -306,6 +350,12 @@
       },
       "ems_cycles_health": {
         "name": "EMS cycles health"
+      },
+      "ac_cycle": {
+        "name": "AC cycle (experiment)"
+      },
+      "dc_battery_power": {
+        "name": "Battery power (DC, calculated)"
       }
     },
     "switch": {
@@ -416,6 +466,12 @@
         "cells_advies": "Cell calibration: advice",
         "collecting": "No measurement yet (collecting data)"
       }
+    },
+    "side": {
+      "options": {
+        "dc": "DC: the battery side (recommended)",
+        "ac": "AC: the grid side, or not sure"
+      }
     }
   },
   "issues": {
@@ -471,7 +527,7 @@
     },
     "b2500_no_data": {
       "title": "{name}: no battery voltage or current from the B2500",
-      "description": "For {minutes} minutes the monitor has had no value from: {sensors}. Without these it cannot calculate the battery power, so nothing is measured.\n\nWhat to do:\n1. In hm2mqtt, check that **Enable Extra Battery Data** is on (add-on option, Docker: `POLL_EXTRA_BATTERY_DATA=true`), and restart hm2mqtt after turning it on.\n2. Check under Settings → Entities that *Host Battery Voltage* and *Host Battery Current* of the B2500 are enabled and show a number.\n3. Still nothing? Check the hm2mqtt log and the firmware of the B2500, and report it in an issue on GitHub.\n\nThis message disappears by itself as soon as both values come in again."
+      "description": "For {minutes} minutes the monitor has had no value from: {sensors}. Without these it cannot calculate the battery power, so nothing is measured.\n\nWhat to do:\n1. In the MQTT integration of the B2500, check that **Enable Extra Battery Data** is on (add-on option, Docker: `POLL_EXTRA_BATTERY_DATA=true`), and restart the MQTT integration of the B2500 after turning it on.\n2. Check under Settings → Entities that *Host Battery Voltage* and *Host Battery Current* of the B2500 are enabled and show a number.\n3. Still nothing? Check the log of the MQTT integration of the B2500 and the firmware of the B2500, and report it in an issue on GitHub.\n\nThis message disappears by itself as soon as both values come in again."
     },
     "ems_aansluiten": {
       "title": "Shall I connect to the EMS?",
