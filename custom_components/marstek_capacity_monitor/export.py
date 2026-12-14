@@ -128,6 +128,9 @@ class ExportError(ValueError):
 # ---------------------------------------------------------------------------
 
 
+_OTHER_BRAND_CRITICAL = {"nl": "Melden bij de fabrikant", "en": "Report to the manufacturer", "de": "Beim Hersteller melden"}
+
+
 def build(
     variant: str,
     battery: dict[str, Any],
@@ -148,6 +151,8 @@ def build(
         "ha_version": meta.get("ha_version"),
         "language": meta.get("language"),
     }
+    if meta.get("brand"):
+        out["brand"] = str(meta["brand"])  # a battery of another brand (3.0.1): the report does not say "Marstek"
     purchase = battery.get("purchase_date")
     bat = dict(battery)
     bat["purchase_month"] = str(purchase)[:7] if purchase else None
@@ -552,6 +557,8 @@ def render_html(export: dict[str, Any]) -> str:
 
     status = s.get("status")
     st = L["state"].get(status or "", status or "–")
+    if status == "critical" and export.get("brand"):
+        st = _OTHER_BRAND_CRITICAL[lang]
     ds = s.get("display_state")
     if ds in L["ds"] and status != "unconfirmed":
         st += f' <span class="mut">· {L["ds"][ds]}</span>'
