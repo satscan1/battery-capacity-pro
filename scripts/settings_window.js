@@ -6,6 +6,20 @@
 
 const MCW_TEXT = {
   nl: {
+    shareTitle: "Profiel delen",
+    shareWhy: "We bouwen samen een gedeelde database van merken en modellen op, zodat andere gebruikers hun batterij direct met de juiste gegevens kunnen meten. Delen is vrijwillig. Je ziet vooraf wat er gedeeld wordt: alleen merk, model, de soorten sensoren en de getallen die je zelf hebt ingevuld. Er gaat niets persoonlijks mee, en je verstuurt het zelf.",
+    shareIntro: "Dit wordt gedeeld, en niets anders:",
+    shareBrand: "Merk",
+    shareModel: "Model en versie",
+    shareIntegration: "Integratie",
+    shareSensors: "Eindstukken van de sensornamen",
+    shareSpecs: "Getallen",
+    shareOpen: "Formulier openen",
+    shareNote: "Het formulier opent in een nieuw tabblad, met dit al ingevuld. Je kunt daar alles nog aanpassen en verstuurt zelf. Er gaat niets automatisch.",
+    shareSensor: {"soc": "laadniveau", "power": "batterijvermogen", "power_charge": "laadvermogen", "power_discharge": "ontlaadvermogen"},
+    shareSpec: {"nominal_kwh": "capaciteit (kWh)", "reserve_kwh": "reserve (kWh)", "warranty_years": "garantie (jaren)", "cycle_life": "cycli", "cycle_eol_pct": "capaciteit na de cycli (%)"},
+    acTitle: "AC-meting (experiment)",
+    ignored: "Genegeerde batterijen", ignoredSub: "Deze zijn bij Batterij toevoegen op Negeren gezet. Ze tellen niet voor de blauwe stip.", unignore: "Terugzetten",
     title: "Instellingen", std: "Standaard", exp: "Experiment", loading: "Laden…",
     sensors: "Sensoren", battery: "Batterij en garantie", limits: "Grenzen", notify: "Meldingen",
     sign: "Vermogensensor", cells: "Celspanning (optioneel)", temps: "Celtemperatuur (optioneel)", data: "Gegevens",
@@ -33,6 +47,20 @@ const MCW_TEXT = {
     sensorsInfo: "De monitor rekent met twee sensoren van de batterij: de laadtoestand (SOC, in %) en het vermogen aan de batterijkant (DC, in W).\n\n**Wisselen** laat zien welke paren Home Assistant nu heeft, met de waarde van dit moment. Een vermogensensor die nooit 0 W laat zien als de batterij stilstaat, meet waarschijnlijk de netkant.\n\nDe metingen blijven bij de batterij, ook na wisselen.",
   },
   en: {
+    shareTitle: "Share profile",
+    shareWhy: "We are building a shared database of brands and models together, so that other users can measure their battery straight away with the right data. Sharing is voluntary. You see beforehand what is shared: only brand, model, the kinds of sensors and the numbers you filled in yourself. Nothing personal goes with it, and you send it yourself.",
+    shareIntro: "This is shared, and nothing else:",
+    shareBrand: "Brand",
+    shareModel: "Model and version",
+    shareIntegration: "Integration",
+    shareSensors: "Ends of the sensor names",
+    shareSpecs: "Numbers",
+    shareOpen: "Open the form",
+    shareNote: "The form opens in a new tab with this already filled in. You can still change everything there, and you send it yourself. Nothing is sent automatically.",
+    shareSensor: {"soc": "charge level", "power": "battery power", "power_charge": "charging power", "power_discharge": "discharging power"},
+    shareSpec: {"nominal_kwh": "capacity (kWh)", "reserve_kwh": "reserve (kWh)", "warranty_years": "warranty (years)", "cycle_life": "cycles", "cycle_eol_pct": "capacity after the cycles (%)"},
+    acTitle: "AC measurement (experiment)",
+    ignored: "Ignored batteries", ignoredSub: "These were set to Ignore at Add battery. They do not count for the blue dot.", unignore: "Put back",
     title: "Settings", std: "Standard", exp: "Experiment", loading: "Loading…",
     sensors: "Sensors", battery: "Battery and warranty", limits: "Limits", notify: "Messages",
     sign: "Power sensor", cells: "Cell voltage (optional)", temps: "Cell temperature (optional)", data: "Data",
@@ -60,6 +88,20 @@ const MCW_TEXT = {
     sensorsInfo: "The monitor works with two sensors of the battery: the state of charge (SOC, in %) and the power on the battery side (DC, in W).\n\n**Change** shows which pairs Home Assistant has now, with the value of this moment. A power sensor that never shows 0 W while the battery is idle probably measures the grid side.\n\nThe measurements stay with the battery, also after a change.",
   },
   de: {
+    shareTitle: "Profil teilen",
+    shareWhy: "Wir bauen gemeinsam eine gemeinsame Datenbank von Marken und Modellen auf, damit andere Nutzer ihre Batterie sofort mit den richtigen Daten messen können. Teilen ist freiwillig. Du siehst vorher, was geteilt wird: nur Marke, Modell, die Arten der Sensoren und die Zahlen, die du selbst eingetragen hast. Es geht nichts Persönliches mit, und du sendest es selbst ab.",
+    shareIntro: "Das wird geteilt, und nichts anderes:",
+    shareBrand: "Marke",
+    shareModel: "Modell und Version",
+    shareIntegration: "Integration",
+    shareSensors: "Endstücke der Sensornamen",
+    shareSpecs: "Zahlen",
+    shareOpen: "Formular öffnen",
+    shareNote: "Das Formular öffnet sich in einem neuen Tab, mit allem schon ausgefüllt. Du kannst dort noch alles ändern und sendest selbst ab. Nichts geht automatisch.",
+    shareSensor: {"soc": "Ladestand", "power": "Batterieleistung", "power_charge": "Ladeleistung", "power_discharge": "Entladeleistung"},
+    shareSpec: {"nominal_kwh": "Kapazität (kWh)", "reserve_kwh": "Reserve (kWh)", "warranty_years": "Garantie (Jahre)", "cycle_life": "Zyklen", "cycle_eol_pct": "Kapazität nach den Zyklen (%)"},
+    acTitle: "AC-Messung (Experiment)",
+    ignored: "Ignorierte Batterien", ignoredSub: "Diese wurden bei Batterie hinzufügen auf Ignorieren gesetzt. Sie zählen nicht für den blauen Punkt.", unignore: "Zurücksetzen",
     title: "Einstellungen", std: "Standard", exp: "Experiment", loading: "Laden…",
     sensors: "Sensoren", battery: "Batterie und Garantie", limits: "Grenzen", notify: "Meldungen",
     sign: "Leistungssensor", cells: "Zellspannung (optional)", temps: "Zelltemperatur (optional)", data: "Daten",
@@ -472,8 +514,56 @@ class MarstekSettingsWindow {
       `<div class="sec">${T.data}</div>
       <div class="f"><div class="nm"><span>${T.backup}<small>${T.backupSub}</small></span></div><div class="right"><button class="btn" data-a="backup">${T.apply}</button></div></div>${this._restoreRow()}
       ${this._wipeRow()}`,
+      ...(this._ignoredRows() ? [this._ignoredRows()] : []),
+      ...(this._shareBlock() ? [this._shareBlock()] : []),
     ];
     return this._cols([sensors, battery, rest]);
+  }
+
+  // "Share profile" (3.0.0): only for a battery whose numbers the user filled in. The window shows what is handed over; the form is opened in a new tab.
+  _shareBlock() {
+    const sh = this.d && this.d.share;
+    if (!sh || !sh.available) return "";
+    const T = this.T;
+    const st = (this.s.share = this.s.share || { brand: sh.brand || "", model: sh.model || "", tails: { ...(sh.sensors || {}) } });
+    const input = (k, v, label) => `<div class="f"><div class="nm"><span>${label}</span></div><div class="right"><input class="q" data-sh="${k}" value="${mcEsc(v)}" style="min-width:150px"></div></div>`;
+    const lines = Object.keys(st.tails).map((k) => input(`tail:${k}`, st.tails[k], mcEsc((T.shareSensor || {})[k] || k))).join("");
+    const specs = Object.entries(sh.specs || {}).map(([k, v]) => `${mcEsc((T.shareSpec || {})[k] || k)}: <b>${mcEsc(v)}</b>`).join(" · ");
+    return `<div class="sec">${T.shareTitle}<button class="ib" data-a="info" data-k="_share" aria-expanded="${!!this.s.info._share}">i</button></div>${this.s.info._share ? `<div class="tip">${mcEsc(T.shareWhy)}</div>` : ""}
+      <div class="f"><div class="nm"><span><small>${T.shareIntro}</small></span></div></div>${input("brand", st.brand, T.shareBrand)}${input("model", st.model, T.shareModel)}
+      <div class="f"><div class="nm"><span>${T.shareIntegration}</span></div><div class="right"><b>${mcEsc(sh.integration || "–")}</b></div></div>
+      <div class="f"><div class="nm"><span>${T.shareSensors}</span></div></div>${lines}
+      <div class="f"><div class="nm"><span>${T.shareSpecs}</span></div><div class="right" style="text-align:right">${specs || "–"}</div></div>
+      <div class="f"><div class="nm"><span><small>${T.shareNote}</small></span></div><div class="right"><button class="btn pri" data-a="shareopen">${T.shareOpen}</button></div></div>`;
+  }
+
+  // AC measurement (3.0.0): switched on, the empty sensors are filled in with what is next to the battery (the user can change them)
+  _acFill() {
+    const found = (this.d && this.d.ac && this.d.ac.suggest) || {};
+    for (const [name, key] of [["power", "ac_power_entity"], ["charge", "ac_in_entity"], ["discharge", "ac_out_entity"]]) {
+      if (!this.vals[key] && found[name] && found[name].id) this._set(key, found[name].id);
+    }
+  }
+
+  // Batteries set to Ignore at "Add battery" (3.0.0): put back here. Not shown while there are none.
+  _ignoredRows() {
+    const list = (this.d && this.d.ignored) || [];
+    if (!list.length) return "";
+    const T = this.T;
+    return `<div class="sec">${T.ignored}</div><div class="f"><div class="nm"><span><small>${T.ignoredSub}</small></span></div></div>${list.map((b) =>
+      `<div class="f"><div class="nm"><span>${mcEsc(b.name)}<small>${mcEsc(b.soc_entity)}</small></span></div><div class="right"><button class="btn" data-a="unignore" data-k="${mcEsc(b.soc_entity)}">${T.unignore}</button></div></div>`).join("")}`;
+  }
+
+  async _unignore(soc) {
+    try {
+      const r = await this.hass.callWS({ type: `${MC_DOMAIN}/ignore`, soc_entity: soc, undo: true });
+      this.d.ignored = r.ignored || [];
+      if (this.card) { this.card._foundKey = null; if (this.card._discover) this.card._discover(); }
+    } catch (err) {
+      this._say(this.T.fail + ((err && err.message) || err), true);
+      return;
+    }
+    this._render();
   }
 
   // Restore a back-up right here: choose the file, merge or replace, run
@@ -500,6 +590,7 @@ class MarstekSettingsWindow {
     const T = this.T;
     return this._cols([
       [`<div class="sec">${T.temps}</div>${this._optSensor("temp_max_entity")}${this._optSensor("temp_min_entity")}`],
+      [`<div class="sec">${T.acTitle}</div>${this._toggle("ac_measure")}${this._optSensor("ac_power_entity")}${this._optSensor("ac_in_entity")}${this._optSensor("ac_out_entity")}`],
       [`<div class="sec">${T.weak}</div>
       <div class="f na"><div class="nm"><span>${T.weak}<small>${T.weakSub}</small></span></div><div class="right"><span class="tag">${T.later}</span><button class="tg" disabled role="switch" aria-checked="false"></button></div></div>`]],
       `<p class="intro">${T.expIntro}</p>`,
@@ -570,6 +661,11 @@ class MarstekSettingsWindow {
       t.nextElementSibling.textContent = `${this._fmt(key, v)} %`;
       const save = this.root.querySelector('[data-a="save"]');
       if (save) save.disabled = !this._dirty();
+    } else if (t.dataset.sh) {
+      // Share profile: what the user types in the boxes (nothing is re-drawn: the typing goes on)
+      const st = (this.s.share = this.s.share || {});
+      if (t.dataset.sh.startsWith("tail:")) st.tails = { ...(st.tails || {}), [t.dataset.sh.slice(5)]: t.value };
+      else st[t.dataset.sh] = t.value;
     } else if (t.dataset.q) {
       this.s.q = { ...(this.s.q || {}), [t.dataset.q]: t.value };
       const list = this.root.querySelector(`[data-hits="${t.dataset.q}"]`);
@@ -612,7 +708,7 @@ class MarstekSettingsWindow {
         break;
       }
       case "edit": this.s.edit = k; break;
-      case "tg": this._set(k, !this.vals[k]); break;
+      case "tg": this._set(k, !this.vals[k]); if (k === "ac_measure" && this.vals[k]) this._acFill(); break;
       case "chip": this._set(k, v); break;
       case "choose": this.s.choose = this.s.choose === k ? null : k; this._focusQ = this.s.choose; break;
       case "clearsensor": this._set(k, ""); break;
@@ -629,6 +725,8 @@ class MarstekSettingsWindow {
       case "restore": return this._restore();
       case "backup": return this._backup();
       case "save": return this._save();
+      case "unignore": return this._unignore(k);
+      case "shareopen": window.open(mcShareUrl(this.d.share, this.s.share), "_blank", "noopener"); return;
       case "wipe": this.s.wipeAsk = true; this.s.wipeSure = false; break;
       case "wipesure": this.s.wipeSure = !this.s.wipeSure; break;
       case "wipecancel": this.s.wipeAsk = false; this.s.wipeSure = false; break;
@@ -780,6 +878,26 @@ class MarstekSettingsWindow {
     }
     this._render();
   }
+}
+
+// The page of the profiles repository where a battery is described; the form takes these fields from the address (3.0.0)
+const MC_PROFILES_FORM = "https://github.com/satscan1/satscan-battery-profiles/issues/new?template=new-device.yml";
+
+// The address of the form with the shared data in it: only brand, model, integration, the ends of the sensor names and the numbers. Nothing else can get in:
+// every part is cut to letters, digits and a few signs, and the length is limited.
+function mcShareUrl(share, edit) {
+  const text = (v, n) => String(v == null ? "" : v).replace(/[\r\n]+/g, " ").replace(/[<>]/g, "").trim().slice(0, n || 60);
+  const tail = (v) => String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 60);
+  const st = edit || {};
+  const brand = text(st.brand != null ? st.brand : share.brand);
+  const model = text(st.model != null ? st.model : share.model);
+  const tails = { ...(share.sensors || {}), ...(st.tails || {}) };
+  const label = { soc: "charge level", power: "battery power", power_charge: "charging power", power_discharge: "discharging power" };
+  const sensors = Object.keys(tails).filter((k) => tail(tails[k])).map((k) => `${label[k] || k}: ${tail(tails[k])}`).join("\n");
+  const names = { nominal_kwh: "capacity (kWh)", reserve_kwh: "reserve (kWh)", warranty_years: "warranty (years)", cycle_life: "cycles", cycle_eol_pct: "capacity after the cycles (%)" };
+  const specs = Object.keys(share.specs || {}).filter((k) => names[k] && Number.isFinite(Number(share.specs[k]))).map((k) => `${names[k]}: ${Number(share.specs[k])}`).join("\n");
+  const q = new URLSearchParams({ title: `[New device] ${brand} ${model}`.trim(), brand, model, integration: tail(share.integration), sensors, specs });
+  return `${MC_PROFILES_FORM}&${q.toString()}`;
 }
 
 function mcOpenSettings(card, entryId, lang, haUrl, tab) {

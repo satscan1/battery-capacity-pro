@@ -17,20 +17,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "dashboard" / "button-card" / "marstek_capacity_templates.yaml"
 OUT = ROOT / "dashboard" / "ready-made"
-DOCS = "https://github.com/satscan1/marstek-capacity-monitor/blob/main/docs"
+DOCS = "https://github.com/satscan1/battery-capacity-pro/blob/main/docs"
 
 TEXT = {
     "en": {
         "file": lambda n: f"{n}-batter{'y' if n == 1 else 'ies'}.yaml",
         "count": lambda n: f"{n} batter{'y' if n == 1 else 'ies'}",
-        "title": "Battery capacity",
+        "title": "BattCap Pro",
         "free": (
             "**Free spot**\n\n"
             "Use this place for a card of your own.\n\n"
             f"[What the cards show]({DOCS}/06-dashboard-gallery.md)"
         ),
         "head": [
-            "Marstek Capacity Monitor: ready-made dashboard for {count}",
+            "Battery Capacity Pro: ready-made dashboard for {count}",
             "",
             "Needs button-card (HACS -> search \"button-card\" -> Download).",
             "From version 0.4.0 it also works without: see docs/01-installation.md.",
@@ -49,14 +49,14 @@ TEXT = {
     "nl": {
         "file": lambda n: f"{n}-batterij{'' if n == 1 else 'en'}.yaml",
         "count": lambda n: f"{n} batterij{'' if n == 1 else 'en'}",
-        "title": "Batterijcapaciteit",
+        "title": "BattCap Pro",
         "free": (
             "**Vrije plek**\n\n"
             "Deze plek kun je gebruiken voor een eigen kaart.\n\n"
             f"[Wat de kaarten laten zien]({DOCS}/06-dashboard-gallery.nl.md)"
         ),
         "head": [
-            "Marstek Capacity Monitor: kant-en-klaar dashboard voor {count}",
+            "Battery Capacity Pro: kant-en-klaar dashboard voor {count}",
             "",
             "Nodig: button-card (HACS -> zoek \"button-card\" -> Downloaden).",
             "Vanaf versie 0.4.0 kan het ook zonder: zie docs/01-installation.nl.md.",
@@ -75,14 +75,14 @@ TEXT = {
     "de": {
         "file": lambda n: f"{n}-batterie{'' if n == 1 else 'n'}.yaml",
         "count": lambda n: f"{n} Batterie{'' if n == 1 else 'n'}",
-        "title": "Batteriekapazität",
+        "title": "BattCap Pro",
         "free": (
             "**Freier Platz**\n\n"
             "Diesen Platz kannst du für eine eigene Karte nutzen.\n\n"
             f"[Was die Karten zeigen]({DOCS}/06-dashboard-gallery.de.md)"
         ),
         "head": [
-            "Marstek Capacity Monitor: fertiges Dashboard für {count}",
+            "Battery Capacity Pro: fertiges Dashboard für {count}",
             "",
             "Benötigt: button-card (HACS -> \"button-card\" suchen -> Herunterladen).",
             "Ab Version 0.4.0 geht es auch ohne: siehe docs/01-installation.de.md.",
