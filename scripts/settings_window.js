@@ -140,7 +140,28 @@ const MCW_UNITS = {
   soc: ["%"], power: ["W", "kW"],
   cell_max_entity: ["V", "mV"], cell_min_entity: ["V", "mV"],
   temp_max_entity: ["°C", "°F"], temp_min_entity: ["°C", "°F"],
+  ac_power_entity: ["W", "kW"], ac_in_entity: ["Wh", "kWh", "MWh"], ac_out_entity: ["Wh", "kWh", "MWh"],
 };
+
+// What fits a field (3.0.1): by the name and the device class, for every brand. Wh counters count too (the units are filtered before).
+const MCW_FIT = {
+  soc: /soc|state[_ ]?of[_ ]?charge|battery[_ ]?(level|percent)|laadniveau|laadtoestand|ladestand|ladezustand/i,
+  power: /(batter|akku|accu)\w*[_ .-]*(power|vermogen|leistung)|(power|vermogen|leistung)[_ .-]*\w*(batter|akku|accu)|(dis)?charg\w*[_ .-]*(power|vermogen|leistung)|(power|vermogen|leistung)[_ .-]*(dis)?charg/i,
+  cell_max_entity: /cell|zelle|cel[_ ]/i, cell_min_entity: /cell|zelle|cel[_ ]/i,
+  temp_max_entity: /temp/i, temp_min_entity: /temp/i,
+  ac_power_entity: /(^|[_ .-])ac[_ .-]?(power|vermogen|leistung)|\bac\b.*(power|vermogen|leistung)/i,
+  ac_in_entity: /(^|[^s])charg\w*[_ .-]*(energy|total|energie)|(energy|total|energie)[_ .-]*\w*(^|[^s])charg|energy[_ .-]?in\b|geladen|geladene|ge-?laden/i,
+  ac_out_entity: /discharg\w*[_ .-]*(energy|total|energie)|(energy|total|energie)[_ .-]*\w*discharg|energy[_ .-]?out\b|ontlaad|entladen/i,
+};
+const MCW_FIT_CLASS = { soc: "battery", power: "power", cell_max_entity: "voltage", cell_min_entity: "voltage", temp_max_entity: "temperature", temp_min_entity: "temperature", ac_power_entity: "power", ac_in_entity: "energy", ac_out_entity: "energy" };
+function mcwFits(kind, id, name, deviceClass) {
+  const text = `${id.split(".")[1] || id} ${name}`;
+  if (kind === "ac_in_entity" && /discharg|ontlaad|entlad/i.test(text)) return false;
+  if (!MCW_FIT[kind]) return false;
+  // a device class alone is only enough for the charge level and the temperatures; a name is needed for the rest
+  const byClass = deviceClass && deviceClass === MCW_FIT_CLASS[kind] && (kind === "soc" || kind.startsWith("temp_"));
+  return !!byClass || MCW_FIT[kind].test(text);
+}
 
 const MCW_INFO_CSS = `.ib{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--secondary-text-color,#9aa0aa);background:none;
   color:var(--secondary-text-color,#9aa0aa);font:italic 600 14px/1 Georgia,serif;cursor:pointer;padding:0}
@@ -440,6 +461,11 @@ class MarstekSettingsWindow {
   _hits(kind) {
     const units = MCW_UNITS[kind] || [];
     const q = String((this.s.q && this.s.q[kind]) || "").toLowerCase().trim();
+    const chosen = kind === "soc" || kind === "power" ? (this.s.manual || {})[kind] || ((this.d.sensors || {})[kind] || {}).id : this.vals[kind];
+    // the device of the battery: the one of its charge sensor (without one, only the other tiers count)
+    const ents = this.hass.entities || {};
+    const socId = ((this.d.sensors || {}).soc || {}).id;
+    const device = socId && ents[socId] ? ents[socId].device_id || null : null;
     const out = [];
     for (const [id, st] of Object.entries(this.hass.states)) {
       if (!id.startsWith("sensor.") || id.startsWith(`sensor.marstek_${this.d.battery}_`)) continue;
@@ -447,12 +473,14 @@ class MarstekSettingsWindow {
       if (!units.includes(unit)) continue;
       const name = String((st.attributes && st.attributes.friendly_name) || "");
       if (q && !id.toLowerCase().includes(q) && !name.toLowerCase().includes(q)) continue;
-      const hint = /soc|battery|batter|akku|state_of_charge|power|vermogen|leistung|cell|zell|temp/i.test(id) ? 0 : 1;
-      out.push({ id, name: name || id, value: this._value(st), hint });
+      const own = !!device && !!ents[id] && ents[id].device_id === device;
+      const fits = mcwFits(kind, id, name, st.attributes && st.attributes.device_class);
+      // best fit first: own device and fitting, own device, fitting elsewhere, the rest; the current choice first within its tier
+      const tier = own && fits ? 0 : own ? 1 : fits ? 2 : 3;
+      out.push({ id, name: name || id, value: this._value(st), tier, now: id === chosen ? 0 : 1 });
     }
-    out.sort((a, b) => a.hint - b.hint || a.id.localeCompare(b.id));
-    const chosen = kind === "soc" || kind === "power" ? (this.s.manual || {})[kind] : this.vals[kind];
-    const list = out.slice(0, 40).map((h) => `<button class="hit${chosen === h.id ? " on" : ""}" data-a="hit" data-k="${kind}" data-v="${mcEsc(h.id)}"><span>${mcEsc(h.name)}</span><small>${mcEsc(h.id)}</small><i>${mcEsc(h.value)}</i></button>`).join("");
+    out.sort((a, b) => a.tier - b.tier || a.now - b.now || a.id.localeCompare(b.id));
+    const list = out.slice(0, 40).map((h) => `<button class="hit${chosen === h.id ? " on" : ""}" data-a="hit" data-k="${kind}" data-v="${mcEsc(h.id)}"><span>${chosen === h.id ? "✓ " : ""}${mcEsc(h.name)}</span><small>${mcEsc(h.id)}</small><i>${mcEsc(h.value)}</i></button>`).join("");
     return list || `<div class="lbl">${this.T.noHits}</div>`;
   }
 
