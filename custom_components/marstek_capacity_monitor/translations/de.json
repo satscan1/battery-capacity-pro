@@ -44,7 +44,9 @@
           "cell_max_entity": "Höchste Zellspannung (optional)",
           "cell_min_entity": "Niedrigste Zellspannung (optional)",
           "temp_max_entity": "Höchste Zelltemperatur (optional, experimentell)",
-          "temp_min_entity": "Niedrigste Zelltemperatur (optional, experimentell)"
+          "temp_min_entity": "Niedrigste Zelltemperatur (optional, experimentell)",
+          "power_charge_entity": "Sensor Ladeleistung",
+          "power_discharge_entity": "Sensor Entladeleistung"
         },
         "data_description": {
           "battery_id": "Wird in den Entitäts-IDs verwendet, z. B. mt1 ergibt sensor.marstek_mt1_capacity_pct. Kleinbuchstaben, Ziffern und _.",
@@ -76,7 +78,7 @@
       },
       "b2500": {
         "title": "B2500 V2 (Test): Akkuspannung und -strom",
-        "description": "Der B2500 hat keinen Sensor für die Akkuleistung. Der Monitor berechnet sie aus Akkuspannung × Akkustrom des Hauptgeräts (hm2mqtt, lokales MQTT). Ausgefüllt, wenn gefunden.{check}\n\n**Test:** Die Unterstützung für den B2500 ist neu und noch nicht an einem echten B2500 erprobt. Scheint eine Messung von {name} nicht zu stimmen? Bitte erstelle ein Issue auf GitHub.",
+        "description": "Der B2500 hat keinen Sensor für die Akkuleistung. Der Monitor berechnet sie aus Akkuspannung × Akkustrom des Hauptgeräts (MQTT-Integration des B2500, lokales MQTT). Ausgefüllt, wenn gefunden.{check}\n\n**Test:** Die Unterstützung für den B2500 ist neu und noch nicht an einem echten B2500 erprobt. Scheint eine Messung von {name} nicht zu stimmen? Bitte erstelle ein Issue auf GitHub.",
         "data": {
           "b2500_voltage_entity": "Akkuspannung Hauptgerät (V)",
           "b2500_current_entity": "Akkustrom Hauptgerät (A)"
@@ -84,6 +86,38 @@
         "data_description": {
           "b2500_voltage_entity": "Spannung des Akkus im Hauptgerät, nicht eines Zusatzakkus oder eines Solareingangs.",
           "b2500_current_entity": "Strom des Akkus im Hauptgerät. Ob Laden positiv oder negativ ist, wird automatisch erkannt."
+        }
+      },
+      "brand": {
+        "title": "Andere Marke",
+        "description": "Wähle das Modell deiner Batterie. Diese Modelle stammen aus den Batterieprofilen des Monitors.\n\nWir bauen gemeinsam eine gemeinsame Datenbank von Marken und Modellen auf, damit andere Nutzer ihre Batterie sofort mit den richtigen Daten messen können. Teilen ist freiwillig. Du siehst vorher, was geteilt wird: nur Marke, Modell, die Arten der Sensoren und die Zahlen, die du selbst einträgst. Es geht nichts Persönliches mit, und du sendest es selbst ab.",
+        "data": {
+          "model": "Modell"
+        }
+      },
+      "profile_model": {
+        "title": "Welche Version ist {name}?",
+        "description": "Wähle die Version des {model} und das Datum der Inbetriebnahme. Die Werksdaten (Kapazität, Reserve, Zyklen, Garantie) kommen aus dem Batterieprofil. Du kannst sie später unter Konfigurieren ändern.",
+        "data": {
+          "variant": "Version",
+          "purchase_date": "Installationsdatum"
+        },
+        "data_description": {
+          "purchase_date": "Das Datum, an dem die Batterie in Betrieb genommen wurde. Garantie und Alter zählen ab hier."
+        }
+      },
+      "profile_packs": {
+        "title": "{model}: Anzahl der Batteriepakete",
+        "description": "Ein {model} hat {kwh} kWh pro Paket. Nennkapazität und Reserve werden aus der Anzahl der Pakete berechnet.",
+        "data": {
+          "packs": "Anzahl der Batteriepakete"
+        }
+      },
+      "side": {
+        "title": "Welche Seite misst der Leistungssensor?",
+        "description": "Das Batterieprofil von {name} sagt nicht, ob der Leistungssensor die Batterieseite (DC) oder die AC-Seite misst. Der Monitor misst die Kapazität auf der DC-Seite. Die AC-Seite ist ungenauer: Der Wechselrichter und seine Verluste liegen dazwischen, das Ergebnis wäre zu niedrig und schwankend. Wähle DC nur, wenn der Leistungssensor die Leistung der Batterie selbst ist. Ist es die AC-Seite oder du bist nicht sicher, wähle AC: Der Monitor kann das noch nicht messen.",
+        "data": {
+          "side": "Der Leistungssensor misst"
         }
       }
     },
@@ -94,23 +128,24 @@
       "looks_like_ac": "Dieser Sensor scheint die AC- bzw. Netzseite zu messen, nicht die Batterieseite (DC). AC-Werte enthalten Wandlungsverluste und ergeben eine falsche Kapazität. Wähle den Sensor für die Batterieleistung oder klicke erneut auf „Absenden“, um ihn trotzdem zu verwenden.",
       "cells_both": "Gib sowohl die höchste als auch die niedrigste Zellspannung an, oder keine von beiden.",
       "power_required": "Wähle im vorigen Schritt einen Sensor für die DC-Akkuleistung. Nur ein B2500 V2 funktioniert ohne.",
-      "b2500_no_value": "Dieser Sensor liefert noch keinen Wert. Enable Extra Battery Data in hm2mqtt einschalten, eine Minute warten und erneut senden.",
+      "b2500_no_value": "Dieser Sensor liefert noch keinen Wert. Enable Extra Battery Data in der MQTT-Integration des B2500 einschalten, eine Minute warten und erneut senden.",
       "b2500_not_host": "Das ist nicht der Akku des Hauptgeräts (sieht aus wie ein Zusatzakku, ein Solareingang/-ausgang oder eine Zelle). Wähle Host Battery Voltage / Host Battery Current.",
       "b2500_wrong_unit": "Falsche Einheit: Akkuspannung muss in V (oder mV), Akkustrom in A (oder mA) sein."
     },
     "abort": {
       "already_configured": "Dieser Code wird bereits verwendet.",
       "max_batteries": "Das Maximum von 9 Batterien ist erreicht.",
-      "b2500_v1": "Der B2500 V1 meldet Akkuspannung und -strom nicht, deshalb kann der Monitor ihn (noch) nicht messen. Hast du einen V1 und eine Idee, wie es geht? Bitte erstelle ein Issue auf GitHub."
+      "b2500_v1": "Der B2500 V1 meldet Akkuspannung und -strom nicht, deshalb kann der Monitor ihn (noch) nicht messen. Hast du einen V1 und eine Idee, wie es geht? Bitte erstelle ein Issue auf GitHub.",
+      "ac_only": "Diese Batterie kann nur auf der AC-Seite gemessen werden, der Monitor misst aber die DC-Seite. Messen auf der AC-Seite kommt später, als Experiment."
     },
     "create_entry": {
-      "refresh": "Batterie hinzugefügt. **Lade die Seite einmal neu**, bevor du Batteriekapazität in der Seitenleiste öffnest: im Browser mit Strg+F5, in der Home-Assistant-App, indem du die App ganz schließt und neu öffnest. Das ist nur beim ersten Mal nötig."
+      "refresh": "Batterie hinzugefügt. **Lade die Seite einmal neu**, bevor du BattCap Pro in der Seitenleiste öffnest: im Browser mit Strg+F5, in der Home-Assistant-App, indem du die App ganz schließt und neu öffnest. Das ist nur beim ersten Mal nötig."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Marstek Capacity Monitor",
+        "title": "Battery Capacity Pro",
         "menu_options": {
           "settings": "Einstellungen",
           "sensors": "Sensoren wechseln (SOC und Leistung)",
@@ -139,7 +174,11 @@
           "notify": "Hinweise",
           "sidebar": "Menüeintrag in der Seitenleiste",
           "soc_sensitivity": "Empfindlichkeit SOC-Drift",
-          "cell_sensitivity": "Empfindlichkeit Zellkalibrierung"
+          "cell_sensitivity": "Empfindlichkeit Zellkalibrierung",
+          "ac_measure": "AC-Messung eines ganzen Zyklus (Experiment)",
+          "ac_power_entity": "AC-Leistungssensor",
+          "ac_in_entity": "AC-Zähler: Energie hinein",
+          "ac_out_entity": "AC-Zähler: Energie heraus"
         },
         "data_description": {
           "model": "Nur für den Namen im Bericht und für den Rat. Deine Herstellerdaten unten ändern sich dadurch nicht.",
@@ -157,9 +196,13 @@
           "temp_max_entity": "Wird bei jeder Messung gespeichert: eine kalte Batterie gibt weniger ab. Nur Zelltemperaturen, keine MOS- oder Platinentemperaturen.",
           "temp_min_entity": "Wird bei jeder Messung gespeichert: eine kalte Batterie gibt weniger ab. Nur Zelltemperaturen, keine MOS- oder Platinentemperaturen.",
           "notify": "Eine Nachricht auf dem Handy (Home-Assistant-App) und unter Einstellungen → Reparaturen, wenn die SOC-Anzeige abweicht oder die Zellen aus dem Gleichgewicht geraten, mit Empfehlung. Nur bei einem Muster: 1× wird nur festgehalten, 2× in 45 Tagen ist \"Achtung\", 3× ist eine Empfehlung. Aus = keine Nachrichten; die Karte zeigt es trotzdem.",
-          "sidebar": "Batteriekapazität in der Seitenleiste, mit allen deinen Batterien. Gilt für den ganzen Menüeintrag: aus bei einer Batterie = kein Menüeintrag.",
+          "sidebar": "BattCap Pro in der Seitenleiste, mit allen deinen Batterien. Gilt für den ganzen Menüeintrag: aus bei einer Batterie = kein Menüeintrag.",
           "soc_sensitivity": "Ab wann eine Abweichung der SOC-Anzeige zählt. Normal: 5 % oder mehr. Großzügig: 8 %. Streng: 3 %. Aus: nur auf der Karte, nie \"Achtung\" oder Empfehlung.",
-          "cell_sensitivity": "Ab wann die Zellspannungsdifferenz zu hoch ist. Normal: 2× der eigene Normalwert. Großzügig: 3×. Streng: 1,5×. Aus: nur auf der Karte. Nur mit Zellspannungssensoren."
+          "cell_sensitivity": "Ab wann die Zellspannungsdifferenz zu hoch ist. Normal: 2× der eigene Normalwert. Großzügig: 3×. Streng: 1,5×. Aus: nur auf der Karte. Nur mit Zellspannungssensoren.",
+          "ac_measure": "Eine Momentmessung, kein Trend: wie viel Energie auf der AC-Seite von leer bis voll in die Batterie geht, wie viel von voll bis leer herauskommt, und der Wirkungsgrad dieses einen Zyklus. Leer und voll sind dieselben Grenzen wie bei der DC-Messung. Es zählt nicht für Garantie, Farben oder Bericht. Nur der letzte Zyklus wird gespeichert. Standardmäßig aus.\\n\\nDu brauchst den AC-Leistungssensor oder beide AC-Zähler. Sind beide da, zählen die Zähler und die Leistung ist die Kontrolle: mehr als 10 % Abweichung ergibt keinen Wert (afwijkend).",
+          "ac_power_entity": "Die AC-Leistung der Batterie (die Netzseite des Wechselrichters). Das Vorzeichen spielt keine Rolle.",
+          "ac_in_entity": "Die gesamte Energie, die in die Batterie ging (kWh oder Wh), aufsteigend.",
+          "ac_out_entity": "Die gesamte Energie, die aus der Batterie kam (kWh oder Wh), aufsteigend."
         }
       },
       "restore": {
@@ -205,9 +248,10 @@
       "reserve_too_large": "Die Reserve muss kleiner sein als die Nennkapazität.",
       "cells_both": "Gib sowohl die höchste als auch die niedrigste Zellspannung an, oder keine von beiden.",
       "same_entity": "SOC und Leistung müssen verschiedene Sensoren sein.",
-      "restore_invalid": "Das ist kein Backup des Marstek Capacity Monitor, oder es stammt von einer neueren Version.",
+      "restore_invalid": "Das ist kein Backup des Battery Capacity Pro, oder es stammt von einer neueren Version.",
       "restore_unreadable": "Die Datei konnte nicht gelesen werden.",
-      "looks_like_ac": "Dieser Sensor scheint die AC- bzw. Netzseite zu messen, nicht die Batterieseite (DC). AC-Werte enthalten Wandlungsverluste und ergeben eine falsche Kapazität. Wähle den Sensor für die Batterieleistung oder klicke erneut auf „Absenden“, um ihn trotzdem zu verwenden."
+      "looks_like_ac": "Dieser Sensor scheint die AC- bzw. Netzseite zu messen, nicht die Batterieseite (DC). AC-Werte enthalten Wandlungsverluste und ergeben eine falsche Kapazität. Wähle den Sensor für die Batterieleistung oder klicke erneut auf „Absenden“, um ihn trotzdem zu verwenden.",
+      "ac_sources_missing": "Wähle den AC-Leistungssensor oder beide AC-Zähler, bevor du das einschaltest."
     },
     "abort": {
       "restored": "Backup wiederhergestellt: {records} Zyklen, davon {full} vollständige Entladungen. Die Karte zeigt sie innerhalb einer Minute.",
@@ -306,6 +350,12 @@
       },
       "ems_cycles_health": {
         "name": "EMS Zyklen Zustand"
+      },
+      "ac_cycle": {
+        "name": "AC-Zyklus (Experiment)"
+      },
+      "dc_battery_power": {
+        "name": "Batterieleistung (DC, berechnet)"
       }
     },
     "switch": {
@@ -416,6 +466,12 @@
         "cells_advies": "Zellkalibrierung: Empfehlung",
         "collecting": "Noch keine Messung (sammelt Daten)"
       }
+    },
+    "side": {
+      "options": {
+        "dc": "DC: die Batterieseite (empfohlen)",
+        "ac": "AC: die Netzseite, oder ich weiß es nicht"
+      }
     }
   },
   "issues": {
@@ -471,7 +527,7 @@
     },
     "b2500_no_data": {
       "title": "{name}: keine Akkuspannung oder kein Akkustrom vom B2500",
-      "description": "Seit {minutes} Minuten bekommt der Monitor keinen Wert von: {sensors}. Ohne diese Werte kann er die Akkuleistung nicht berechnen, es wird also nichts gemessen.\n\nWas tun:\n1. In hm2mqtt prüfen, ob **Enable Extra Battery Data** eingeschaltet ist (Add-on-Option, Docker: `POLL_EXTRA_BATTERY_DATA=true`), und hm2mqtt nach dem Einschalten neu starten.\n2. Unter Einstellungen → Entitäten prüfen, ob *Host Battery Voltage* und *Host Battery Current* des B2500 aktiviert sind und eine Zahl zeigen.\n3. Immer noch nichts? Das Protokoll von hm2mqtt und die Firmware des B2500 prüfen und es in einem Issue auf GitHub melden.\n\nDiese Meldung verschwindet von selbst, sobald beide Werte wieder ankommen."
+      "description": "Seit {minutes} Minuten bekommt der Monitor keinen Wert von: {sensors}. Ohne diese Werte kann er die Akkuleistung nicht berechnen, es wird also nichts gemessen.\n\nWas tun:\n1. In der MQTT-Integration des B2500 prüfen, ob **Enable Extra Battery Data** eingeschaltet ist (Add-on-Option, Docker: `POLL_EXTRA_BATTERY_DATA=true`), und die MQTT-Integration des B2500 nach dem Einschalten neu starten.\n2. Unter Einstellungen → Entitäten prüfen, ob *Host Battery Voltage* und *Host Battery Current* des B2500 aktiviert sind und eine Zahl zeigen.\n3. Immer noch nichts? Das Protokoll von der MQTT-Integration des B2500 und die Firmware des B2500 prüfen und es in einem Issue auf GitHub melden.\n\nDiese Meldung verschwindet von selbst, sobald beide Werte wieder ankommen."
     },
     "ems_aansluiten": {
       "title": "Soll ich mich mit dem EMS verbinden?",
