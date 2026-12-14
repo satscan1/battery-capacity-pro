@@ -27,7 +27,9 @@ Selbst anordnen? Verwende den Ansichtstyp **Abschnitte** (Sections) von Home Ass
 
 ## Die Knopfreihe (ab 2.0.0)
 
-Das Dashboard mit einem Klick und das Dashboard in der Seitenleiste zeigen oben eine Knopfreihe. Im eigenen Dashboard: **Karte hinzufügen** → nach **Marstek** suchen → *Marstek capacity (button row)*. Die fertigen button-card-Dashboards haben sie nicht. Die Screenshots auf dieser Seite stammen von vor 2.0.0 und zeigen sie nicht.
+![Übersicht: button row and overview](images/01-overzicht-de.png)
+
+Das Dashboard mit einem Klick und das Dashboard in der Seitenleiste zeigen oben eine Knopfreihe. Im eigenen Dashboard: **Karte hinzufügen** → nach **Marstek** suchen → *Battery Capacity Pro (button row)*. Die fertigen button-card-Dashboards haben sie nicht. Die Screenshots auf dieser Seite stammen von vor 2.0.0 und zeigen sie nicht.
 
 | In der Reihe | Was es macht |
 |---|---|
@@ -35,6 +37,8 @@ Das Dashboard mit einem Klick und das Dashboard in der Seitenleiste zeigen oben 
 | **Bericht** | Batterie wählen, dann vollständiges Backup (nur Administrator), anonym zum Teilen oder für Marstek. |
 | **Einstellungen** | Das Einstellungsfenster einer Batterie. Wer kein Administrator ist, bekommt den Dialog von Home Assistant. |
 | **Batterie hinzufügen** | Nur Administrator. Öffnet den Dialog zum Hinzufügen. Ein blauer Punkt: Es wurde eine Batterie gefunden, die noch nicht gemessen wird; das **(i)** nennt sie. |
+| **Melden** | Nur Administratoren. Ein Fenster mit drei Links: ein neues Gerät (das Profile-Repository), ein Problem oder ein Wunsch (die Issues des Repositorys) und Discord. Es wird nichts gesendet; jeder Link öffnet nur eine Seite. |
+| **Discord** | Ein Link zu Discord, für Fragen und Austausch. Für alle. |
 | **Experiment** | Nur Administrator. Der Tab Experiment des Einstellungsfensters. |
 | **Neue Version — zum Aktualisieren tippen** | Nur wenn die Seite noch eine ältere Karte nutzt. |
 | Datum und Code | Welche Karte die Seite nutzt. |
@@ -43,9 +47,11 @@ Das Dashboard mit einem Klick und das Dashboard in der Seitenleiste zeigen oben 
 
 ## Die Batteriekarte
 
+![Batteriekarte mit Diagramm](images/03-kaart-marstek-de.png)
+
 ![Batteriekarte mit Nummern](../screenshots/gallery/de/card-numbered-de.png)
 
-1. **Status**: *Gut*, *Unter Herstellerangabe*, *An Marstek melden (App)* oder *Sammelt Daten*. Die Farbe folgt der letzten Messung.
+1. **Status**: *Gut*, *Unter Herstellerangabe*, *Beim Hersteller melden* oder *Sammelt Daten*. Die Farbe folgt der letzten Messung.
 2. **Läuft die Messung?** Grün: Die Messung läuft, mit der Zahl der gemessenen vollständigen Entladungen. Blau: sammelt noch Daten. Orange oder rot: keine neuen Daten oder ein Sensor fehlt. Beim Sammeln oder während einer vollständigen Entladung steht der nächste Schritt darunter; sonst siehst du ihn beim Zeigen auf die Zeile.
 3. **Diagramm · SOC · Zellen**: *Diagramm* zeigt das Diagramm an der Stelle der Kapazitäten (noch einmal drücken = zurück); die Karte bleibt gleich hoch. *SOC* und *Zellen* öffnen ein Fenster in der Mitte des Bildschirms; ✕ oder ein Klick daneben schließt es. Ein ⚠ (Achtung) oder 🔧 (Empfehlung) auf *SOC* oder *Zellen* heißt: kurz hineinschauen. *Zellen* erscheint nur, wenn die Zellspannungen eingetragen sind.
 4. **Einstellungen** (Zahnrad): öffnet das Einstellungsfenster dieser Batterie, mit den Tabs Standard und Experiment (ab 1.0.0). Siehe [Konfiguration](02-configuration.md).

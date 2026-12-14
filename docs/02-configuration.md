@@ -2,7 +2,7 @@
 
 *[Nederlands](02-configuration.nl.md)*
 
-All values are set when you add a battery. Change them later with the **gear ⚙ on the card** of the battery (from 1.0.0). An own window opens with the tabs **Standard** and **Experiment**, in columns by subject: sensors · battery · messages and data. Every setting has an ⓘ with its explanation; **Save** stores everything at once. Only an administrator can open the window. The screen of Home Assistant (**Settings → Devices & services → Marstek Capacity Monitor → Configure**) keeps working.
+All values are set when you add a battery. Change them later with the **gear ⚙ on the card** of the battery (from 1.0.0). An own window opens with the tabs **Standard** and **Experiment**, in columns by subject: sensors · battery · messages and data. Every setting has an ⓘ with its explanation; **Save** stores everything at once. Only an administrator can open the window. The screen of Home Assistant (**Settings → Devices & services → Battery Capacity Pro → Configure**) keeps working.
 
 **Need another sensor?** Gear ⚙ → **Sensors** → **Choose**. The scan proposes the sensors it finds, with their value now; or choose them yourself. Your measurements stay with the battery. Were they made with a wrong sensor, turn on **Start measuring over** (a full back-up is made first).
 
@@ -23,7 +23,7 @@ All values are set when you add a battery. Change them later with the **gear ⚙
 | Highest / lowest cell voltage | empty | Optional, for the cell balance check. Fill in both or neither. Only cell **voltages**: some connections report MOSFET temperatures as "cell temperature" |
 | Sensitivity SOC drift / cell calibration | Normal | Off (only on the card), Relaxed (SOC 8 %, cells 3× normal), Normal (5 %, 2×) or Strict (3 %, 1.5×). See [How it works](03-how-it-works.md#messages-and-dismissing-from-05) |
 | Notifications | on | Message on your phone and under Repairs for SOC drift or cell calibration, only for a pattern. Off = no messages; the card still shows it. See [How it works](03-how-it-works.md#messages-and-dismissing-from-05) |
-| Menu item in the sidebar | on | From 0.5.1: **Battery capacity** in the sidebar, with all your batteries. Applies to the whole menu item: off for one battery = no menu item. See [Installation](01-installation.md#in-the-sidebar-by-itself-from-051) |
+| Menu item in the sidebar | on | From 0.5.1: **BattCap Pro** in the sidebar, with all your batteries. Applies to the whole menu item: off for one battery = no menu item. See [Installation](01-installation.md#in-the-sidebar-by-itself-from-051) |
 | Connect to EMS | off | From 2.0.0, one setting for all batteries (**Configure → EMS connection**, or the switch in the button row). See [EMS connection](01-installation.md#ems-connection) |
 
 ## Sensors

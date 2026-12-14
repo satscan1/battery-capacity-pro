@@ -27,7 +27,9 @@ Zelf indelen? Gebruik hiervoor de standaardindeling van Home Assistant met **sec
 
 ## De knoppenrij (vanaf 2.0.0)
 
-Het dashboard met één klik en het dashboard in de zijbalk tonen bovenaan een knoppenrij. In een eigen dashboard: **Kaart toevoegen** → zoek **Marstek** → *Marstek capacity (button row)*. De kant-en-klare button-card-dashboards hebben die niet. De schermafbeeldingen op deze pagina zijn van vóór 2.0.0 en tonen hem niet.
+![Overzicht: button row and overview](images/01-overzicht-nl.png)
+
+Het dashboard met één klik en het dashboard in de zijbalk tonen bovenaan een knoppenrij. In een eigen dashboard: **Kaart toevoegen** → zoek **Marstek** → *Battery Capacity Pro (button row)*. De kant-en-klare button-card-dashboards hebben die niet. De schermafbeeldingen op deze pagina zijn van vóór 2.0.0 en tonen hem niet.
 
 | In de rij | Wat het doet |
 |---|---|
@@ -35,6 +37,8 @@ Het dashboard met één klik en het dashboard in de zijbalk tonen bovenaan een k
 | **Rapport** | Kies een batterij en dan een volledige back-up (alleen beheerder), anoniem om te delen, of voor Marstek. |
 | **Instellingen** | Het instellingenvenster van een batterij. Wie geen beheerder is, krijgt het scherm van Home Assistant. |
 | **Batterij toevoegen** | Alleen beheerder. Opent het scherm om een batterij toe te voegen. Een blauwe stip: er is een batterij gevonden die nog niet gemeten wordt; de **(i)** noemt welke. |
+| **Melden** | Alleen beheerders. Een venster met drie links: een nieuw apparaat (de profielen-repo), een probleem of wens (de issues van de repo) en Discord. Er wordt niets verstuurd; elke link opent alleen een pagina. |
+| **Discord** | Een link naar Discord, voor vragen en gesprek. Voor iedereen. |
 | **Experiment** | Alleen beheerder. Het tabblad Experiment van het instellingenvenster. |
 | **Nieuwe versie — tik om te verversen** | Alleen als de pagina nog een oudere kaart gebruikt. |
 | Datum en code | Welke kaart de pagina gebruikt. |
@@ -43,9 +47,11 @@ Het dashboard met één klik en het dashboard in de zijbalk tonen bovenaan een k
 
 ## De batterijkaart
 
+![Batterijkaart met grafiek](images/03-kaart-marstek-nl.png)
+
 ![Batterijkaart met nummers](../screenshots/gallery/card-numbered-nl.png)
 
-1. **Status**: *Goed*, *Onder specificatie*, *Melden bij Marstek (app)* of *Verzamelt data*. De kleur volgt de laatste meting.
+1. **Status**: *Goed*, *Onder specificatie*, *Melden bij de fabrikant* of *Verzamelt data*. De kleur volgt de laatste meting.
 2. **Werkt de meting?** Groen: de meting werkt en zoveel volledige ontladingen zijn gemeten. Blauw: nog data aan het verzamelen. Oranje of rood: geen nieuwe gegevens of een sensor ontbreekt. Tijdens het verzamelen of een volledige ontlading staat de volgende stap eronder; anders zie je die bij aanwijzen.
 3. **Grafiek · SOC · Cellen**: *Grafiek* toont de grafiek op de plek van de capaciteiten (nog eens drukken = terug); de kaart blijft even hoog. *SOC* en *Cellen* openen een venster midden op het scherm; ✕ of klikken ernaast sluit het. Een ⚠ (let op) of 🔧 (advies) op *SOC* of *Cellen* betekent: kijk even. *Cellen* staat er alleen als de celspanningen zijn ingevuld.
 4. **Instellingen** (tandwiel): opent het instellingenvenster van deze batterij, met de tabbladen Standaard en Experiment (vanaf 1.0.0). Zie [Instellingen](02-configuration.nl.md).

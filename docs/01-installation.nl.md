@@ -19,11 +19,11 @@ Welke modellen en koppelingen werken: zie [Ondersteunde batterijen](05-supported
 
 **Via HACS**
 
-[![Open in HACS in je Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=marstek-capacity-monitor&category=integration)
+[![Open in HACS in je Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration)
 
 Deze knop opent de monitor meteen in HACS in je eigen Home Assistant. Of zonder knop:
 
-1. Zoek in HACS op **Marstek Capacity Monitor**.
+1. Zoek in HACS op **Battery Capacity Pro**.
 2. Download hem en herstart Home Assistant.
 
 Niet gevonden in HACS? Voeg hem toe als custom repository: drie puntjes → *Custom repositories* → URL van deze repo, type *Integration*. Ga daarna verder met stap 2.
@@ -34,14 +34,16 @@ Kopieer `custom_components/marstek_capacity_monitor` naar `/config/custom_compon
 
 **Per batterij toevoegen**
 
-Ga naar **Instellingen → Apparaten en diensten → Voeg integratie toe → Marstek Capacity Monitor**.
+Ga naar **Instellingen → Apparaten en diensten → Voeg integratie toe → Battery Capacity Pro**.
 
-Staat de knoppenrij al op je dashboard, dan kan het als beheerder ook met de knop **Batterij toevoegen** (na **Instellingen**). Home Assistant vraagt eerst of je de integratie wilt instellen; daarna volgen dezelfde stappen. Een blauwe stip op de knop betekent dat de monitor in Home Assistant een batterij vindt die nog niet gemeten wordt; de **(i)** ernaast noemt welke. Voor de stip tellen kopieën niet mee: een laadtoestand uit een template-sensor, en sensoren op het apparaat (of met de vermogenssensor) van een batterij die je al meet. In het toevoegscherm staan ze wel. Controleer of het geen kopie is van sensoren van een batterij die je al meet.
+Staat de knoppenrij al op je dashboard, dan kan het als beheerder ook met de knop **Batterij toevoegen** (na **Instellingen**). Home Assistant vraagt eerst of je de integratie wilt instellen; daarna volgen dezelfde stappen. Een blauwe stip op de knop betekent dat de monitor in Home Assistant een batterij vindt die nog niet gemeten wordt; de **(i)** ernaast noemt welke. Voor de stip tellen kopieën niet mee: een laadtoestand uit een template-sensor, en sensoren op het apparaat (of met de vermogenssensor) van een batterij die je al meet. In het toevoegscherm staan ze wel. Controleer of het geen kopie is van sensoren van een batterij die je al meet. Een batterij die je niet wilt toevoegen (een sensor die je niet gebruikt) zet je op **Negeren**: tik op de **(i)** en dan op **Negeren** ernaast. Hij telt dan niet meer voor de stip en staat niet meer in de lijst. Het toevoegscherm van Home Assistant toont hem nog wel. Terugzetten kan onder **Instellingen** (het tandwiel van een batterij, onderdeel **Genegeerde batterijen**, knop **Terugzetten**).
 
 1. Kies een gevonden batterij, of kies zelf de sensoren.
 2. Controleer de korte code (`mt1` … `mt9`), de naam en de twee sensoren. Optioneel: de hoogste en laagste celspanning, voor de [celbalans](03-how-it-works.nl.md#celbalans). Die worden ingevuld als de scan ze vindt.
 3. Kies het model en vul de installatiedatum in. Bij een bekend model (Venus E v1/v2, v3, 4.0, Max of Pro, Venus C of Venus D) worden de fabrieksgegevens voor je ingevuld (Venus D en Venus E Pro: ook het aantal pakketten). Bij een ander model vul je de fabrieksgegevens zelf in.
    Een **Venus C** kan zich melden met dezelfde code als een Venus E v1/v2. Kies dan zelf **Venus C**, ook als Venus E v1 / v2 al is aangevinkt.
+
+**Ander merk (vanaf 3.0.0).** In de eerste stap van het toevoegscherm toont **＋ Ander merk** de modellen die de monitor uit zijn batterijprofielen kent (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron met Pylontech en Fox ESS; Marstek heeft zoals altijd een eigen lijst). Een batterij van die merken die Home Assistant al toont, wordt in dezelfde stap aangeboden, met merk en model erbij. Daarna kies je de versie, de installatiedatum (en het aantal pakketten, als het model die heeft) en de sensoren. Sommige batterijen hebben één sensor voor het laadvermogen en één voor het ontlaadvermogen: je kiest allebei en de monitor berekent daaruit het nettovermogen. De getallen komen uit de datasheets van de fabrikanten. Wat een profiel niet weet, bijvoorbeeld de reserve of de capaciteit na de cycli, vul je zelf in; de monitor vult geen waarde van een andere batterij in. De lijst staat bij [Andere merken](05-supported-batteries.nl.md#andere-merken-vanaf-300).
 
 Alle fabrieksgegevens kun je later aanpassen met het tandwiel ⚙ op de kaart.
 
@@ -53,7 +55,7 @@ Vanaf versie 0.4.0 heeft de integratie zijn eigen kaarten. Je hoeft niets extra'
 
 ### Vanzelf in de zijbalk (vanaf 0.5.1)
 
-Na het toevoegen van de eerste batterij en een herstart staat **Batterijcapaciteit** vanzelf in de zijbalk, met al je batterijen erin (1 tot 9, in de [indeling](06-dashboard-gallery.nl.md#indeling) van de galerij). Je hoeft niets in te stellen. Dit dashboard pas je niet aan; wil je een eigen indeling, maak dan zelf een dashboard zoals hieronder.
+Na het toevoegen van de eerste batterij en een herstart staat **BattCap Pro** vanzelf in de zijbalk, met al je batterijen erin (1 tot 9, in de [indeling](06-dashboard-gallery.nl.md#indeling) van de galerij). Je hoeft niets in te stellen. Dit dashboard pas je niet aan; wil je een eigen indeling, maak dan zelf een dashboard zoals hieronder.
 
 - **Uitzetten:** tandwiel ⚙ op de kaart → **Menu-item in de zijbalk**. Staat het bij één batterij uit, dan verdwijnt het hele menu-item.
 - **Verborgen of op de verkeerde plek?** Houd **Home Assistant** bovenaan de zijbalk ingedrukt (of ga naar je profiel → zijbalk aanpassen). Daar zet je items terug, verberg je ze of verschuif je ze. Dat geldt per apparaat: op je telefoon stel je het apart in.
@@ -62,8 +64,8 @@ Na het toevoegen van de eerste batterij en een herstart staat **Batterijcapacite
 ### Snelste manier: dashboard met één klik
 
 1. Ga naar **Instellingen → Dashboards → Voeg dashboard toe**.
-2. Kies onderaan, bij **Community-dashboards**, **Marstek battery capacity**.
-3. Geef het een naam (bijvoorbeeld *Batterijcapaciteit*) en klik op **Maak aan**.
+2. Kies onderaan, bij **Community-dashboards**, **Battery Capacity Pro**.
+3. Geef het een naam (bijvoorbeeld *BattCap Pro*) en klik op **Maak aan**.
 
 Het dashboard zet je batterijen vanzelf in de [indeling](06-dashboard-gallery.nl.md#indeling) van de galerij, voor 1 tot 9 batterijen. Voeg je later een batterij toe, dan staat die er ook vanzelf bij.
 
@@ -78,9 +80,9 @@ strategy:
 
 Open je dashboard, klik op het **potlood** en dan op **Voeg kaart toe**. Zoek op **Marstek**:
 
-- **Marstek capacity (battery)**: één batterij, met de grafiek. Zonder instelling pakt hij je eerste batterij.
-- **Marstek capacity (overview)**: al je batterijen per maand.
-- **Marstek capacity (button row)** (vanaf 2.0.0): zie [De knoppenrij](06-dashboard-gallery.nl.md#de-knoppenrij-vanaf-200).
+- **Battery Capacity Pro (battery)**: één batterij, met de grafiek. Zonder instelling pakt hij je eerste batterij.
+- **Battery Capacity Pro (overview)**: al je batterijen per maand.
+- **Battery Capacity Pro (button row)** (vanaf 2.0.0): zie [De knoppenrij](06-dashboard-gallery.nl.md#de-knoppenrij-vanaf-200).
 
 De kaarten vinden je batterijen, hun namen en de taal van Home Assistant zelf. Wil je iets anders, dan kan dat in de code-editor van de kaart:
 
@@ -106,7 +108,7 @@ Deze kaarten gebruiken [button-card](https://github.com/custom-cards/button-card
 
 In [`dashboard/ready-made/nl/`](../dashboard/ready-made/nl/) staat per aantal batterijen een compleet dashboard: `1-batterij.yaml` tot en met `9-batterijen.yaml`. Alles staat er al in, in de [indeling](06-dashboard-gallery.nl.md#indeling) van de galerij.
 
-1. Ga naar **Instellingen → Dashboards → Voeg dashboard toe → Leeg nieuw dashboard**. Geef het een naam, bijvoorbeeld *Batterijcapaciteit*, en open het.
+1. Ga naar **Instellingen → Dashboards → Voeg dashboard toe → Leeg nieuw dashboard**. Geef het een naam, bijvoorbeeld *BattCap Pro*, en open het.
 2. Klik rechtsboven op het **potlood**, dan op de **drie puntjes → Ruwe configuratie-editor**.
 3. Open het bestand voor jouw aantal batterijen op GitHub, kopieer alles (knop *Copy raw file*) en plak het over wat er in de editor staat (Ctrl+A, dan Ctrl+V).
 4. Heb je bij het toevoegen de voorgestelde codes `mt1`, `mt2`, … gehouden? Dan hoef je niets te veranderen. Anders vervang je ze door je eigen codes; die zie je terug in de sensornamen, bijvoorbeeld `sensor.marstek_mt1_capacity_pct`. De namen op de kaarten pas je aan bij `name:`.
@@ -141,7 +143,7 @@ Staat de koppeling aan, dan kijkt de monitor of er een andere SatScan-app is ge�
 ### Aan- en uitzetten
 
 * met de schakelaar **Aansluiten op EMS** in de [knoppenrij](06-dashboard-gallery.nl.md#de-knoppenrij-vanaf-200), of
-* onder **Instellingen → Apparaten en diensten → Marstek Capacity Monitor → Configureren → EMS-koppeling**.
+* onder **Instellingen → Apparaten en diensten → Battery Capacity Pro → Configureren → EMS-koppeling**.
 
 De keuze geldt voor alle batterijen. Vindt de monitor een andere SatScan-app terwijl de koppeling uit staat, dan vraagt hij één keer onder **Instellingen → Reparaties**: *Zal ik aansluiten op het EMS?* Het vakje is aangevinkt; haal het vinkje weg en verzend om nee te antwoorden. De vraag komt dan niet meer terug. Zet je de koppeling uit, dan verdwijnen de extra sensoren weer.
 
@@ -157,3 +159,11 @@ De schakelaar **Aansluiten op EMS** in de knoppenrij heeft een gekleurde stip. H
 | Rood | De koppeling staat aan, maar door fouten wordt er niets gedeeld, of er is geen batterij om te delen. |
 
 Een nieuw geïnstalleerde app wordt binnen tien minuten gezien. Vlak na een herstart kan de stip ongeveer anderhalve minuut oranje zijn.
+
+## Een batterijprofiel delen (vanaf 3.0.0)
+
+We bouwen samen een gedeelde database van merken en modellen op, zodat andere gebruikers hun batterij direct met de juiste gegevens kunnen meten. Delen is vrijwillig.
+
+Heb je bij het toevoegen van een batterij zelf getallen moeten invullen (bijvoorbeeld de reserve of de garantie), dan staat in de instellingen van die batterij een onderdeel **Profiel delen**. Dat toont wat er gedeeld zou worden: alleen merk, model, de integratie, de eindstukken van de sensornamen en de getallen die je invulde. Er gaat niets persoonlijks mee: geen namen, entiteit-id's of adressen. De knop opent het formulier van de profielen-repo in een nieuw tabblad met dit al ingevuld; je kunt daar alles nog aanpassen en je verstuurt het zelf. Er wordt niets automatisch verstuurd.
+
+Een getal dat de fabrikant in een datasheet of in de garantievoorwaarden bevestigt, is in het profiel bevroren: meldingen van gebruikers kunnen het niet wijzigen, alleen een nieuwere bron van de fabrikant kan dat.

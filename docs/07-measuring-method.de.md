@@ -52,5 +52,15 @@ Die echte Reserve ist die Entladetiefe: die Batterie nutzt etwa 90 % ihrer Zelle
 ## Wie sicher ist der Wert auf der Karte?
 
 - **Über 100 %:** grau mit „vorläufig", bis **5 Messungen hintereinander** über 100 % liegen, höchstens 3 Punkte auseinander. Danach grün mit „über neu". Ab 2.0.0 bleibt er grün, bis 3 Messungen hintereinander aus dem Muster fallen; eine einzelne Ausreißermessung ändert nichts.
+- **Sobald es grün ist:** ein oder zwei Messungen, die aus dem Muster fallen (bei oder unter 100 % oder mehr als 3 Punkte von der Mitte der 5 Messungen davor), machen das grüne „über neu“ nicht rückgängig. Erst nach **3 solchen Messungen hintereinander** fällt es auf Grau zurück.
 - **Plötzlich mehr als 5 Punkte tiefer:** grau mit „noch nicht bestätigt". Echter Verschleiß geht langsam; so ein Sprung ist fast immer eine vorübergehend verschobene SOC-Anzeige (siehe oben). Bleibt der tiefere Wert 5 Messungen hintereinander, gilt er als echt. Erholt er sich, verschwindet der Hinweis von selbst.
 - **Seit Beginn der Messung:** die Veränderung gegenüber dem Mittelwert der ersten 3 Messungen dieses Monitors. So spielt es keine Rolle, ob eine Batterie bei 96 % oder bei 105 % begann.
+
+## AC-Messung eines ganzen Zyklus (Experiment)
+
+Unter **Einstellungen → Experiment** kann eine Batterie die **AC-Messung** einschalten. Sie ist standardmäßig aus. Es ist eine Momentmessung, kein Trend: wie viel Energie auf der AC-Seite von leer bis voll in die Batterie geht (*hinein*), wie viel von voll bis leer herauskommt (*heraus*) und der Wirkungsgrad dieses einen Zyklus (*heraus* geteilt durch *hinein*). Die Batteriekarte zeigt eine Zeile mit dem letzten Zyklus.
+
+- **Leer und voll sind dieselben Grenzen wie bei der DC-Messung** (voll ab 95 %, leer bis 15 %). Es gibt nichts Zusätzliches einzustellen. Ein Durchlauf, der mehr als 3 Punkte zurückgeht oder bei dem länger als 5 Minuten kein Leistungswert da ist (wenn die Leistung die einzige Quelle ist), zählt nicht.
+- **Quellen:** die AC-Zähler der Batterie (Energie hinein und Energie heraus), wenn es welche gibt, sonst der AC-Leistungssensor (über die Zeit summiert). Sind beide da, zählen die Zähler und die Leistung ist die Kontrolle: weichen sie mehr als 10 % ab, sagt die Karte *abweichend* und zeigt keinen Wert. Beim Einschalten werden die Sensoren neben der Batterie eingetragen; du kannst sie ändern.
+- **Es zählt nicht** für Garantie, Farben oder Bericht und ändert die DC-Messung nicht. Nur der letzte Zyklus wird gespeichert; es gibt keinen Verlauf und keinen Trend. Das Zurücksetzen der Messungen löscht ihn.
+- Eine Batterie nur mit AC-Seite kann noch nicht hinzugefügt werden: das muss erst auf echter Hardware getestet werden.

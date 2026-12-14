@@ -19,11 +19,11 @@ Which models and integrations work: see [Supported batteries](05-supported-batte
 
 **Via HACS**
 
-[![Open in HACS in your Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=marstek-capacity-monitor&category=integration)
+[![Open in HACS in your Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration)
 
 This button opens the monitor straight in HACS in your own Home Assistant. Or without the button:
 
-1. In HACS, search for **Marstek Capacity Monitor**.
+1. In HACS, search for **Battery Capacity Pro**.
 2. Download it and restart Home Assistant.
 
 Not found in HACS? Add it as a custom repository: three dots → *Custom repositories* → URL of this repo, type *Integration*. Then continue with step 2.
@@ -34,14 +34,16 @@ Copy `custom_components/marstek_capacity_monitor` to `/config/custom_components/
 
 **Adding a battery**
 
-Go to **Settings → Devices & services → Add integration → Marstek Capacity Monitor**.
+Go to **Settings → Devices & services → Add integration → Battery Capacity Pro**.
 
-When the button row is on your dashboard, an administrator can also use the button **Add battery** (after **Settings**). Home Assistant first asks whether you want to set up the integration; then the same steps follow. A blue dot on the button means that the monitor finds a battery in Home Assistant that is not measured yet; the **(i)** next to it names which one. Copies do not count for the dot: a state of charge from a template sensor, and sensors on the device (or with the power sensor) of a battery you already measure. The add form still lists them. Check that it is not a copy of the sensors of a battery you already measure.
+When the button row is on your dashboard, an administrator can also use the button **Add battery** (after **Settings**). Home Assistant first asks whether you want to set up the integration; then the same steps follow. A blue dot on the button means that the monitor finds a battery in Home Assistant that is not measured yet; the **(i)** next to it names which one. Copies do not count for the dot: a state of charge from a template sensor, and sensors on the device (or with the power sensor) of a battery you already measure. The add form still lists them. Check that it is not a copy of the sensors of a battery you already measure. A battery you do not want to add (a sensor you do not use) can be set to **Ignore**: tap the **(i)** and then **Ignore** next to it. It then no longer counts for the dot and is no longer listed. The add form of Home Assistant still lists it. You can put it back under **Settings** (the gear of a battery, part **Ignored batteries**, button **Put back**).
 
 1. Pick a battery that was found, or choose the sensors yourself.
 2. Check the short id (`mt1` … `mt9`), the name and the two sensors. Optional: the highest and lowest cell voltage, for the [cell balance check](03-how-it-works.md#cell-balance). These are filled in when the scan finds them.
 3. Choose the model and fill in the installation date. For a known model (Venus E v1/v2, v3, 4.0, Max or Pro, Venus C or Venus D) the factory data are filled in for you (Venus D and Venus E Pro: also the number of packs). For another model you enter the factory data yourself.
    A **Venus C** can report the same code as a Venus E v1/v2. Then pick **Venus C** yourself, also when Venus E v1 / v2 is already selected.
+
+**Another brand (from 3.0.0).** In the first step of the add form, **＋ Another brand** lists the models that the monitor knows from its battery profiles (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron with Pylontech and Fox ESS; Marstek has its own list as always). A battery of those brands that Home Assistant already shows is offered in the same step, with the brand and model next to it. You then choose the version, the installation date (and the number of packs, if the model has them), and the sensors. Some batteries have one sensor for charging and one for discharging power: you choose both, and the monitor calculates the net power from them. The numbers come from the data sheets of the manufacturers. What a profile does not know, for example the reserve or the capacity left after the cycles, you fill in yourself; the monitor does not fill in a value of another battery. See [Other brands](05-supported-batteries.md#other-brands-from-300) for the list.
 
 You can change all factory data later with the gear ⚙ on the card.
 
@@ -53,7 +55,7 @@ From version 0.4.0 the integration has its own cards. You do not need to install
 
 ### In the sidebar by itself (from 0.5.1)
 
-After adding the first battery and a restart, **Battery capacity** appears in the sidebar by itself, with all your batteries in it (1 to 9, in the [layout](06-dashboard-gallery.md#layout) of the gallery). Nothing to set up. You cannot change this dashboard; for a layout of your own, make a dashboard yourself as described below.
+After adding the first battery and a restart, **BattCap Pro** appears in the sidebar by itself, with all your batteries in it (1 to 9, in the [layout](06-dashboard-gallery.md#layout) of the gallery). Nothing to set up. You cannot change this dashboard; for a layout of your own, make a dashboard yourself as described below.
 
 - **Turn it off:** gear ⚙ on the card → **Menu item in the sidebar**. Off for one battery means the whole menu item disappears.
 - **Hidden or in the wrong place?** Long-press **Home Assistant** at the top of the sidebar (or go to your profile → change the sidebar). There you bring items back, hide them or move them. This is per device: set it separately on your phone.
@@ -62,8 +64,8 @@ After adding the first battery and a restart, **Battery capacity** appears in th
 ### Quickest way: dashboard in one click
 
 1. Go to **Settings → Dashboards → Add dashboard**.
-2. At the bottom, under **Community dashboards**, pick **Marstek battery capacity**.
-3. Give it a name (for example *Battery capacity*) and click **Create**.
+2. At the bottom, under **Community dashboards**, pick **Battery Capacity Pro**.
+3. Give it a name (for example *BattCap Pro*) and click **Create**.
 
 The dashboard puts your batteries in the [layout](06-dashboard-gallery.md#layout) of the gallery by itself, for 1 to 9 batteries. If you add a battery later, it appears by itself too.
 
@@ -78,9 +80,9 @@ strategy:
 
 Open your dashboard, click the **pencil** and then **Add card**. Search for **Marstek**:
 
-- **Marstek capacity (battery)**: one battery, with the chart. Without settings it takes your first battery.
-- **Marstek capacity (overview)**: all your batteries per month.
-- **Marstek capacity (button row)** (from 2.0.0): see [The button row](06-dashboard-gallery.md#the-button-row-from-200).
+- **Battery Capacity Pro (battery)**: one battery, with the chart. Without settings it takes your first battery.
+- **Battery Capacity Pro (overview)**: all your batteries per month.
+- **Battery Capacity Pro (button row)** (from 2.0.0): see [The button row](06-dashboard-gallery.md#the-button-row-from-200).
 
 The cards find your batteries, their names and the Home Assistant language by themselves. To change something, use the card's code editor:
 
@@ -106,7 +108,7 @@ These cards use [button-card](https://github.com/custom-cards/button-card). Inst
 
 [`dashboard/ready-made/en/`](../dashboard/ready-made/en/) has a complete dashboard per number of batteries: `1-battery.yaml` up to `9-batteries.yaml`. Everything is in it, in the [layout](06-dashboard-gallery.md#layout) of the gallery.
 
-1. Go to **Settings → Dashboards → Add dashboard → New dashboard from scratch**. Give it a name, for example *Battery capacity*, and open it.
+1. Go to **Settings → Dashboards → Add dashboard → New dashboard from scratch**. Give it a name, for example *BattCap Pro*, and open it.
 2. Click the **pencil** at the top right, then the **three dots → Raw configuration editor**.
 3. Open the file for your number of batteries on GitHub, copy everything (button *Copy raw file*) and paste it over what is in the editor (Ctrl+A, then Ctrl+V).
 4. Did you keep the suggested codes `mt1`, `mt2`, … when adding the batteries? Then you do not need to change anything. Otherwise replace them with your own codes; you see them in the sensor names, for example `sensor.marstek_mt1_capacity_pct`. Change the names on the cards at `name:`.
@@ -141,7 +143,7 @@ While the connection is on, the monitor looks whether another SatScan app is ins
 ### Turning it on and off
 
 * with the switch **Connect to EMS** in the [button row](06-dashboard-gallery.md#the-button-row-from-200), or
-* under **Settings → Devices & services → Marstek Capacity Monitor → Configure → EMS connection**.
+* under **Settings → Devices & services → Battery Capacity Pro → Configure → EMS connection**.
 
 The choice is for all batteries. When the monitor finds another SatScan app while the connection is off, it asks once under **Settings → Repairs**: *Shall I connect to the EMS?* The box is ticked; untick it and submit to answer no. The question then does not come back. When you turn the connection off, the extra sensors disappear again.
 
@@ -157,3 +159,11 @@ The switch **Connect to EMS** in the button row has a coloured dot. Hold the mou
 | Red | The connection is on, but because of errors nothing is shared, or there is no battery to share. |
 
 A newly installed app is seen within ten minutes. Right after a restart the dot can be orange for about a minute and a half.
+
+## Share a battery profile (from 3.0.0)
+
+We are building a shared database of brands and models together, so that other users can measure their battery straight away with the right data. Sharing is voluntary.
+
+If you had to fill in numbers yourself when you added a battery (for example the reserve or the warranty), the settings of that battery have a part **Share profile**. It shows what would be shared: only brand, model, the integration, the ends of the sensor names and the numbers you filled in. Nothing personal goes with it: no names, entity ids or addresses. The button opens the form of the profiles repository in a new tab with this already filled in; you can still change everything there and you send it yourself. Nothing is sent automatically.
+
+A number that the manufacturer confirms in a data sheet or in the warranty terms is frozen in the profile: reports of users cannot change it, only a newer source of the manufacturer can.
