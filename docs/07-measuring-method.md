@@ -60,6 +60,8 @@ The real reserve is the depth of discharge: the battery uses about 90 % of its c
 
 Under **Settings → Experiment** a battery can switch on **AC measurement**. It is off by default. It is a moment measurement, not a trend: how much energy goes into the battery on the AC side from empty to full (*in*), how much comes out from full to empty (*out*), and the efficiency of that one cycle (*out* divided by *in*). The battery card shows one line with the last cycle.
 
+![Battery card with the AC measurement line (demo battery)](images/08-ac-meting-en.png)
+
 - **Empty and full are the same limits as the DC measurement** (full from 95 %, empty up to 15 %). There is nothing extra to set. A run that goes back by more than 3 points, or that has no power value for more than 5 minutes (when the power is the only source), does not count.
 - **Sources:** the AC counters of the battery (energy in and energy out) when there are any, otherwise the AC power sensor (added up over time). When both are there, the counters count and the power is the check: if they are more than 10 % apart the card says *deviating* and shows no value. When you switch it on, the sensors next to the battery are filled in; you can change them.
 - **It does not count** for the warranty, the colours or the report, and it does not change the DC measurement. Only the last cycle is kept; there is no history or trend. Resetting the measurements clears it.
