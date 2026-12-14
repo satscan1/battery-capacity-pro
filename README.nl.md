@@ -1,6 +1,6 @@
-# Marstek Capacity Monitor
+# Battery Capacity Pro
 
-[![Release](https://img.shields.io/github/v/release/satscan1/marstek-capacity-monitor)](https://github.com/satscan1/marstek-capacity-monitor/releases/latest) [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=marstek-capacity-monitor&category=integration) [![Stars](https://img.shields.io/github/stars/satscan1/marstek-capacity-monitor?style=flat)](https://github.com/satscan1/marstek-capacity-monitor/stargazers) [![Ko-fi](https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/satscan)
+[![Release](https://img.shields.io/github/v/release/satscan1/battery-capacity-pro)](https://github.com/satscan1/battery-capacity-pro/releases/latest) [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration) [![Stars](https://img.shields.io/github/stars/satscan1/battery-capacity-pro?style=flat)](https://github.com/satscan1/battery-capacity-pro/stargazers) [![Ko-fi](https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/satscan)
 
 *[English](README.md) · [Deutsch](README.de.md)* 
 
@@ -8,14 +8,14 @@ Volg in Home Assistant of je Marstek-thuisbatterij zijn capaciteit houdt, gemete
 
 > **Houdt mijn batterij zijn capaciteit vast, vergeleken met wat de fabrikant specificeert?**
 
-![Marstek Capacity Monitor](https://raw.githubusercontent.com/satscan1/marstek-capacity-monitor/main/screenshots/infographic-nl.png)
+![Battery Capacity Pro](https://raw.githubusercontent.com/satscan1/battery-capacity-pro/main/docs/images/infographic-en.png)
 
 ## In het kort
 
 - **Twee sensoren die je al hebt:** laadtoestand en DC-vermogen van de batterij. De integratie vindt ze zelf.
 - **Gemeten bij een volle ontlading** (≥ 95 % → ≤ 15 %) en vergeleken met de bruikbare capaciteit van een nieuwe batterij.
 - **Specificatie van de fabrikant** als maatstaf: 80 % na 6.000 cycli. Groen volgens specificatie, oranje eronder, rood bij 75 % of lager: melden via de Marstek-app.
-- **Elke koppeling die laadtoestand en DC-vermogen levert:** ESPHome, Modbus (RS485 of LAN) of een andere integratie. Venus E v1, v2, v3, 4.0, Max, Pro, Venus A, Venus C, Venus D. **B2500 V2 (test)** via hm2mqtt, met *Enable Extra Battery Data* aan.
+- **Elke koppeling die laadtoestand en DC-vermogen levert:** ESPHome, Modbus (RS485 of LAN) of een andere integratie. Venus E v1, v2, v3, 4.0, Max, Pro, Venus A, Venus C, Venus D. **B2500 V2 (test)** via de MQTT-integratie van de B2500, met *Enable Extra Battery Data* aan.
 - **Plug & play:** kies je model en installatiedatum; de fabrieksgegevens worden voor je ingevuld. De cycli van vóór de monitor komen uit de teller van de batterij als die er is (AC-kant, een schatting). Later gevonden sensoren staan klaar onder Reparaties.
 - **Laat zien of het werkt:** een status per batterij, en "verzamelt data" tot de eerste volledige ontlading.
 - **Optioneel: celbalans:** het verschil tussen de hoogste en laagste cel na een volle lading.
@@ -23,15 +23,17 @@ Volg in Home Assistant of je Marstek-thuisbatterij zijn capaciteit houdt, gemete
 - **Celtemperatuur als context (experimenteel)** en knopjes **Grafiek · SOC · Cellen** op de batterijkaart.
 - **Licht en lokaal:** alles in Home Assistant, geen InfluxDB of cloud.
 - **Knoppenrij** (nieuw in 2.0): rapport, instellingen en **Batterij toevoegen**, met een blauwe stip als er een batterij gevonden is die nog niet gemeten wordt.
+- **Andere merken** (nieuw in 3.0): de monitor kent batterijmodellen uit een lijst met batterijprofielen (ingebouwd, en af en toe bijgewerkt uit de profielen-repo). Bij Batterij toevoegen is er een keuze "Ander merk". Marstek werkt precies als voorheen. De eerste andere modellen zijn de Zendure SolarFlow 2400 AC en de Anker SOLIX Solarbank Max AC. Een batterij die alleen aan de AC-kant te meten is, kun je nog niet toevoegen.
+- **AC-meting van een hele cyclus** (nieuw in 3.0, experiment, **standaard uit**): de energie erin van leeg naar vol, de energie eruit van vol naar leeg en het rendement van die cyclus, met dezelfde grenzen voor leeg en vol als de DC-meting. Het telt niet mee voor de garantie of de kleuren.
 - **EMS-koppeling** (nieuw in 2.0, optioneel, **standaard uit**): deelt de gemeten capaciteit en de cycli van elke batterij met andere SatScan-apps. Geen andere SatScan-apps? Laat hem uit. De stip bij de schakelaar in de knoppenrij geeft de status: groen als alles in orde is en HESC of Batterijplan Pro gevonden is; oranje als een waarde geblokkeerd is of ontbreekt, als een waarde een fout geeft of als er geen andere SatScan-app is gevonden; rood als er door fouten niets wordt gedeeld; grijs als hij uit staat. Houd de muis erboven, of tik op de stip, voor de uitleg. [Zo werkt het](docs/01-installation.nl.md#ems-koppeling).
 
 ## Installeren in 3 stappen
 
-1. Vanaf Home Assistant 2026.11: **Instellingen → Marketplace**, zoek op **Marstek Capacity Monitor**, download hem en herstart Home Assistant. (Niet gevonden? **Add from link** → `satscan1/marstek-capacity-monitor`.) Nog op 2026.10: dezelfde zoekopdracht in HACS.
-2. **Instellingen → Apparaten en diensten → Voeg integratie toe → Marstek Capacity Monitor**.
+1. Zoek in HACS op **Battery Capacity Pro**, download hem en herstart Home Assistant. (Niet gevonden? Drie puntjes → *Custom repositories* → URL van deze repo, type *Integration*.)
+2. **Instellingen → Apparaten en diensten → Voeg integratie toe → Battery Capacity Pro**.
 3. Kies de gevonden batterij, kies het model en vul de installatiedatum in. Klaar.
 
-Herstart daarna Home Assistant en ga naar **Instellingen → Dashboards → Voeg dashboard toe → Marstek battery capacity** (Home Assistant 2026.5 en nieuwer; oudere versies: zie de handleiding). Het dashboard zet je batterijen (1 tot 9) vanzelf goed neer. De kaarten zitten in de integratie zelf; button-card is niet meer nodig. Volledige uitleg: [docs/01-installation.nl.md](docs/01-installation.nl.md).
+Herstart daarna Home Assistant en ga naar **Instellingen → Dashboards → Voeg dashboard toe → Battery Capacity Pro** (Home Assistant 2026.5 en nieuwer; oudere versies: zie de handleiding). Het dashboard zet je batterijen (1 tot 9) vanzelf goed neer. De kaarten zitten in de integratie zelf; button-card is niet meer nodig. Volledige uitleg: [docs/01-installation.nl.md](docs/01-installation.nl.md).
 
 ## Documentatie
 
@@ -49,7 +51,11 @@ Wijzigingen per versie: [CHANGELOG](CHANGELOG.md) (Engels).
 
 ## Schermafbeeldingen
 
-> De schermafbeeldingen gebruiken **demogegevens**: vijf voorbeeldbatterijen (Venus C, Venus E v1, v2, v3 en Venus D) met verzonnen metingen (ongeveer 2 % capaciteitsverlies per jaar). Ze laten zien hoe de schermen eruitzien, niet hoe deze modellen in werkelijkheid verouderen.
+> De schermafbeeldingen gebruiken **demogegevens**: echte modellen van verschillende merken (Marstek, Zendure, Anker SOLIX, Sessy, Huawei, Sungrow en Sigenergy) met verzonnen metingen. Ze laten zien hoe de schermen eruitzien, niet hoe deze modellen in werkelijkheid verouderen.
+
+**Het dashboard: de knoppenrij en het overzicht van alle batterijen**
+
+![Het dashboard: de knoppenrij en het overzicht van alle batterijen](docs/images/01-overzicht-nl.png)
 
 **1. Batterij toevoegen: de scan vindt de sensoren die je al hebt**
 
@@ -79,7 +85,7 @@ Wijzigingen per versie: [CHANGELOG](CHANGELOG.md) (Engels).
 
 **6. De batterijkaart (v0.5.1). Meer voorbeelden, van 1 tot 9 batterijen: [galerij](docs/06-dashboard-gallery.nl.md)**
 
-![Batterijkaart](screenshots/card/nl/1-kaart.png)
+![Batterijkaart met grafiek](docs/images/03-kaart-marstek-nl.png)
 
 Na een klik op **Grafiek**: de capaciteit per maand, afgezet tegen de specificatie
 
@@ -98,6 +104,10 @@ Na een klik op **Cellen**: zijn de cellen nog in balans?
 ![Standaardkaarten](screenshots/09-standard-cards.png)
 
 De installatieschermen van Home Assistant zijn in het Engels gemaakt; in een Nederlandstalige HA staan dezelfde schermen in het Nederlands.
+
+## Vragen en problemen
+
+Maak een melding aan op [GitHub Issues](https://github.com/satscan1/battery-capacity-pro/issues), of vraag het op [Discord](https://discord.gg/eASY4eu7rF).
 
 ## Steun dit project
 

@@ -1,12 +1,31 @@
 # Changelog
 
+## v3.0.0 — 2026-12-14
+
+After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset the frontend cache in the app).
+
+- **New name: Battery Capacity Pro.** The monitor is now called Battery Capacity Pro, and the item in the sidebar *BattCap Pro*. The links go to the new repository (`satscan1/battery-capacity-pro`). Nothing else changes: the integration name `marstek_capacity_monitor`, all sensors and entity ids, the settings, the measurements and the back-ups are the same, and so are the calculations and the trend. The package for HACS keeps its name `marstek_capacity_monitor.zip`.
+- **Support.** Questions and problems: [GitHub Issues](https://github.com/satscan1/battery-capacity-pro/issues) or [Discord](https://discord.gg/eASY4eu7rF).
+- **Other brands, by battery profiles.** The monitor has a built-in set of battery profiles (merk, model, version, the sensors, capacity, reserve and warranty). Five minutes after the start and then every 24 hours it asks the profiles repository whether there is a newer set; a set is used only when all of it is correct, and only for batteries that are added later: a battery that is already measured never changes by itself. Add battery has a choice "Another brand" with a list of brand, model and version, and found batteries of other brands are listed too (and counted by the blue dot). When the profile does not say whether the power sensor measures the battery side (DC) or the AC side, you are asked, with an explanation. The warranty text comes per brand (a model may have its own). Marstek works exactly as before. Nothing about you is sent.
+- **One button "Feedback" in the button row** (administrators; "Melden" in Dutch and German), with three choices: a new device (the profiles repository), a problem or a wish (GitHub Issues) and Discord. The Report window has the issues page and Discord as options too. They only open a page in a new tab; nothing is sent.
+- **A Discord button in the button row**, next to Feedback, for everyone (also in the demo), and the Report window shows the issues page and Discord from its first step. In the demo the Feedback window opens too: it only holds links to public pages.
+- **The dashboard says what is wrong.** A battery whose monitor does not run (sensors unavailable) or is not loaded says so on its card and where to look (Settings → Devices & services), instead of "collecting data".
+- **Back-ups are never overwritten.** A second back-up in the same minute gets a number (`-2`, `-3`). Existing back-ups and their names stay as they are.
+- **More brands (from the profiles).** Sessy, Huawei LUNA2000, Sungrow SBR, Sigenergy SigenStor, Victron GX with Pylontech US5000 and Fox ESS EP5, next to the Zendure SolarFlow 2400 AC and the Anker SOLIX Solarbank Max AC. The numbers come from the data sheets of the manufacturers; what the profile does not know (for example the percentage left after the cycles) you fill in when you add the battery.
+- **Frozen values.** A number that a source of the manufacturer confirms is frozen in the profile, with the source and the date. Reports of users cannot change it; only a newer source of the manufacturer can, with a line in the changelog of the set. The monitor refuses a new set of profiles that breaks this rule.
+- **Share profile.** If you had to fill in numbers yourself when you added a battery, its settings have a part **Share profile**. It shows what would be shared (brand, model, the integration, the ends of the sensor names and the numbers) and opens the form of the profiles repository with that filled in. You send it yourself; nothing goes automatically. We build a shared database of brands and models together, so that other users can measure their battery straight away with the right data.
+- **Two power sensors.** A battery that has one sensor for charging and one for discharging power (both positive), such as the Zendure SolarFlow and the Anker SOLIX Solarbank, is measured on the DC side: the integration calculates the net power from the two (a sensor "Battery power (DC, calculated)"). Add battery has these two models under *Another brand* (the numbers come from the data sheets).
+- **What a profile does not know, you fill in.** If a profile has no value for the reserve, the warranty or the capacity left after the cycles, the form asks for it. No value of another battery is filled in for you.
+- **AC measurement of a whole cycle (experiment).** Under Settings → Experiment a battery can switch on a moment measurement on the AC side: the energy in from empty to full, the energy out from full to empty, and the efficiency of that cycle, in one line on the battery card. Empty and full are the same limits as the DC measurement. The sources are the AC counters (they count) or the AC power (added up; it is the check when both are there: more than 10 % apart shows no value). Off by default; it does not count for the warranty, the colours or the report, and the DC measurement does not change. Only the last cycle is kept.
+- **Ignore a battery that is found.** The list behind the **(i)** of **Add battery** now has a button **Ignore** next to every battery. An ignored battery no longer counts for the blue dot and is no longer in that list. The add form of Home Assistant still shows it. Under **Settings** (the gear of a battery) the part **Ignored batteries** puts it back with **Put back**. Only administrators can do this.
+
 ## v2.0.1 — 2026-12-01
 
 After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset the frontend cache in the app).
 
 - **A status dot instead of the EMS tile.** The tile with the line "EMS coupling" and its (i) are gone. The switch **Connect to EMS** in the button row keeps its place; the dot next to it gives the status. Hold the mouse over the switch, or tap the dot on a phone or tablet, to read what the colour means, what is shared, which apps are found and which value has a problem. If you added the card *Marstek capacity (connect to EMS)* to a dashboard of your own, it now shows nothing: delete it there.
 - **The question on the dashboard went with the tile.** The monitor still asks once under Settings → Repairs.
-- **Colours of the dot.** Green: every shared value is fine and at least one other SatScan app is found (HESC or Batterijplan Pro). Orange: a shared value is blocked, missing or gives an error, or no other SatScan app is found. Red: nothing is shared due to errors. Grey: off. EMS Command Pro does not count, and the card no longer reads whether it is there.
+- **Colours of the dot.** Green: every shared value is fine and at least one other SatScan app is found (HESC or Batterijplan Pro). Orange: a shared value is blocked, missing or gives an error, or no other SatScan app is found. Red: nothing is shared due to errors. Grey: off. A coordinating app does not count, and the card no longer reads whether it is there.
 - **Repairs question "Shall I connect to the EMS?".** The explanation moved into the step of the question, which fixes the hassfest check of the translation files.
 
 ## v2.0.0 — 2026-11-30
@@ -14,7 +33,7 @@ After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset t
 **EMS connection, a button row and Add battery.** The name of the integration is unchanged, and so are your sensors, cards, dashboards and stored measurements. After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset the frontend cache in the app).
 
 - **EMS connection, off by default.** The switch **Connect to EMS** (also under Configure → EMS connection) is one setting for all batteries. On: the monitor shares the capacity and the cycles of every battery with other apps — the measured capacity when the latest measurement is at most 7 days old, otherwise the usable capacity from the settings (marked as such), updated at least once an hour. It adds two sensors per battery, each with a health sensor; the demo battery is never shared. Off: no extra sensors, nothing read from other apps, everything as before. When another app that shares data is found, the monitor asks once under Repairs. If you use no other apps of this kind, leave it off. See the guide.
-- **Status line.** A tile with the line "EMS coupling": grey (off), green (all fine), orange (on, something does not work or EMS Command Pro is missing) or red (on, nothing shared). The (i) shows every shared value per battery. Turning the connection off on the dashboard asks for a yes first.
+- **Status line.** A tile with the line "EMS coupling": grey (off), green (all fine), orange (on, something does not work or the coordination is missing) or red (on, nothing shared). The (i) shows every shared value per battery. Turning the connection off on the dashboard asks for a yes first.
 - **Button row** at the top of the dashboard (card `custom:marstek-capacity-buttons-card`): the switch, Report and Settings with a choice of battery, Experiment (administrators), "New version" when the page runs an older card, and the date and code of the card.
 - **Add battery** in the button row, for administrators: opens the form of Home Assistant. A blue dot shows that a battery is found that is not measured yet; the (i) names its sensors. Copies (template sensors, or a second pair of a measured battery) do not count for the dot.
 - **Last full charge** is now shown before **last full discharge**.
@@ -29,14 +48,14 @@ After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset t
 **Up to 9 batteries, and the Marstek B2500 (test).** Everything since v1.0.0 in one version; the test versions 1.0.1 to 1.1.0-dev2 below show each step.
 
 - **Up to 9 batteries** instead of 6: Marstek couples up to 9 (3 per phase). The dashboard puts batteries 7 to 9 in rows of three under the overview; the overview lists all 9. Ready-made dashboards for 7, 8 and 9 batteries (EN/NL/DE). Thanks to Hammer-NL for the request (#17).
-- **Marstek B2500 V2 (test).** Measured with battery voltage × battery current of the main unit (hm2mqtt, with *Enable Extra Battery Data* on). The monitor checks the sensors when adding, refuses a wrong sensor and gives a message under Repairs when the values stop. Only a real DC measurement counts. Thanks to ZakOyten for testing (#16).
+- **Marstek B2500 V2 (test).** Measured with battery voltage × battery current of the main unit (the MQTT integration of the B2500, with *Enable Extra Battery Data* on). The monitor checks the sensors when adding, refuses a wrong sensor and gives a message under Repairs when the values stop. Only a real DC measurement counts. Thanks to ZakOyten for testing (#16).
 - **From 1.0.1 and 1.0.2:** back in the sidebar after an update, choose the model under the gear ⚙, details of every ⚠ month below the table, *Days charged to 100 %*.
 
 ## v1.1.0-dev2 — 2026-11-04 (test version)
 
 **B2500: plug and play.** The monitor now checks the B2500 itself and says what is missing, instead of staying silent. Thanks to ZakOyten for testing (#16).
 
-- **Check when adding.** The B2500 step looks on the device for *Host Battery Voltage* and *Host Battery Current*. Not there: it says to turn on **Enable Extra Battery Data** in hm2mqtt (off by default). Disabled in Home Assistant: it names them. No value yet: it names them and waits; the battery is only added once both give a number.
+- **Check when adding.** The B2500 step looks on the device for *Host Battery Voltage* and *Host Battery Current*. Not there: it says to turn on **Enable Extra Battery Data** in the MQTT integration of the B2500 (off by default). Disabled in Home Assistant: it names them. No value yet: it names them and waits; the battery is only added once both give a number.
 - **Wrong sensor refused.** An extra pack, a solar input or output, a cell, or a sensor that is not in V or A cannot be chosen.
 - **Message under Repairs.** When the voltage or current gives no number for 15 minutes, a message under **Settings → Repairs** names the sensor and what to do. It disappears by itself when the values are back.
 - **In the report.** The full report (back-up) shows the two B2500 sensors and their value at that moment.
@@ -45,13 +64,13 @@ After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset t
 
 ## v1.1.0-dev1 — 2026-11-02 (test version)
 
-- **Marstek B2500 (test).** The B2500 V2 can be added: it has no battery power sensor, so the monitor calculates the DC power from the battery voltage × battery current of the main unit (hm2mqtt, local MQTT) and finds both sensors itself. Factory data: 2.24 kWh, 6,000 cycles to 80 %, 10 years (depth of discharge 90 % assumed; change it under the gear ⚙). The card shows a small *test* tag: support is new and not tried on a real B2500 yet. A measurement looks wrong? Please open an issue.
+- **Marstek B2500 (test).** The B2500 V2 can be added: it has no battery power sensor, so the monitor calculates the DC power from the battery voltage × battery current of the main unit (the MQTT integration of the B2500, local MQTT) and finds both sensors itself. Factory data: 2.24 kWh, 6,000 cycles to 80 %, 10 years (depth of discharge 90 % assumed; change it under the gear ⚙). The card shows a small *test* tag: support is new and not tried on a real B2500 yet. A measurement looks wrong? Please open an issue.
 - **B2500 V1** is in the list, but cannot be measured yet: it does not report the battery voltage and current. Choosing it says so.
 ## v1.0.2 — 2026-10-31
 
 **Repair release.** No change to how the monitor measures.
 
-- **Back in the sidebar.** The download of v1.0.1 was packed one folder too deep, so Home Assistant did not find the monitor and *Battery capacity* disappeared from the sidebar. Your measurements were not lost. Update to 1.0.2 and restart Home Assistant. Thanks to dannyro for the report.
+- **Back in the sidebar.** The download of v1.0.1 was packed one folder too deep, so Home Assistant did not find the monitor and *BattCap Pro* disappeared from the sidebar. Your measurements were not lost. Update to 1.0.2 and restart Home Assistant. Thanks to dannyro for the report.
 - **Model in the settings window.** Batteries added before the monitor asked for the model showed an empty model in the report. Under the gear ⚙ on the card, section Battery, you can now choose the model. It only changes the name and the advice (such as UPS mode); your factory data and measurements stay as they are. The report says where to set it when it is empty, and shows *Other model* instead of a dash.
 - **Clearer name for a counter.** *Days completely full* is now *Days charged to 100 %*: such a day calibrates the SOC meter, it is not a capacity measurement. The SOC window says so under the table. Thanks to 3DWim for the question.
 - Guide (EN/NL/DE): two new rows in *Troubleshooting*.
@@ -91,7 +110,7 @@ After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset t
 
 **Demo of every situation** (action `marstek_capacity_monitor.demo`) and a guide in English, Dutch and German, with the new page *How the monitor measures*.
 
-Thanks to everyone on Tweakers and the Home Assistant forum who tested and reported, among them dannyro, amvolleb, 3DWim, DeBeginner and Driek.
+Thanks to everyone on the Home Assistant forum who tested and reported, among them dannyro, amvolleb, 3DWim, DeBeginner and Driek.
 
 ## v0.5.5-rc5 — release candidate (not released, became v1.0.0)
 
@@ -111,7 +130,7 @@ Thanks to everyone on Tweakers and the Home Assistant forum who tested and repor
 
 **Just installed? Refresh once.**
 
-- Right after adding the first battery, *Battery capacity* is already in the sidebar, but a page that was open before does not have the card yet. Opening it gave *Timeout waiting for strategy element*, and the Home Assistant app kept that page. Now the window after adding the battery says to refresh the page once, and a notification says the same (it goes away when clicked away or at the next restart). No file to add yourself. Thanks to DeBeginner and Driek on Tweakers.
+- Right after adding the first battery, *BattCap Pro* is already in the sidebar, but a page that was open before does not have the card yet. Opening it gave *Timeout waiting for strategy element*, and the Home Assistant app kept that page. Now the window after adding the battery says to refresh the page once, and a notification says the same (it goes away when clicked away or at the next restart). No file to add yourself. Thanks to DeBeginner and Driek.
 - Guide (EN/NL/DE): new row under Troubleshooting for this message.
 
 ## v0.5.5-rc3 — release candidate (pre-release)
@@ -135,7 +154,7 @@ Thanks to everyone on Tweakers and the Home Assistant forum who tested and repor
 
 - New under **Configure → Change sensors**: pick another state of charge or power sensor for a battery. The scan proposes the pairs it finds, each with its value now (a power sensor that is not at about 0 W while the battery is idle is usually the wrong one); or choose them yourself, with the same checks as when adding a battery (not twice the same sensor, a warning for an AC-side sensor).
 - The measurements stay with the battery. A discharge in progress and the automatic plus/minus detection start again, as they belonged to the old sensor. **Start measuring again** deletes the old measurements, for when they were made with a wrong sensor.
-- Fix: the messages *Check the power sensor* and *impossible power value*, and the guide, sent you to Configure to choose another sensor, but that choice was not there. They now point to **Configure → Change sensors**. Thanks to dannyro on Tweakers for spotting it.
+- Fix: the messages *Check the power sensor* and *impossible power value*, and the guide, sent you to Configure to choose another sensor, but that choice was not there. They now point to **Configure → Change sensors**. Thanks to dannyro for spotting it.
 
 ## v0.5.5-rc1 — release candidate (pre-release)
 
@@ -215,9 +234,9 @@ Thanks to everyone on Tweakers and the Home Assistant forum who tested and repor
 
 ## v0.5.1 — 2026-10-24
 
-**Battery capacity in the sidebar by itself.**
+**BattCap Pro in the sidebar by itself.**
 
-- After adding the first battery, **Battery capacity** (NL *Batterijcapaciteit*, DE *Batteriekapazität*) appears in the sidebar, with all your batteries arranged for you (1 to 6). Nothing to set up. It is read-only; for your own layout, make a dashboard from *Marstek battery capacity* under Add dashboard as before.
+- After adding the first battery, **BattCap Pro** appears in the sidebar, with all your batteries arranged for you (1 to 6). Nothing to set up. It is read-only; for your own layout, make a dashboard from *Marstek battery capacity* under Add dashboard as before.
 - Off under **Configure → Menu item in the sidebar**. Off for one battery = no menu item. An existing dashboard of your own at `/marstek-capacity` is left alone.
 - The one-click dashboard with `lang: nl` (or `de`, `en`) now also gives that language to the cards, not only to the title.
 
@@ -310,7 +329,7 @@ Upgrade: update in HACS, restart Home Assistant and refresh your browser (Ctrl+F
 
 - Fix: a battery standing still (empty or full, around 0 W) no longer shows *no recent data · check the connection*. Its state of charge and power simply do not change for hours. The status now only appears when the battery was charging or discharging (more than 50 W) and no new value came in for an hour. The minutes shown are now updated every hour.
 - Fix: a Home Assistant restart in the middle of a full discharge no longer throws the measurement away. A restart of up to 10 minutes is bridged: the energy in that gap is estimated from the power just before and just after. Such a measurement is marked `bridged_s` (seconds bridged).
-- Fix ([#1](https://github.com/satscan1/marstek-capacity-monitor/issues/1)): when the power sensor was briefly *unavailable* during a discharge, the energy of those minutes was silently missing and the measurement still counted, so the capacity came out too low. An outage of up to 5 minutes is now bridged the same way; a longer one makes the discharge not count. Thanks to @brauwers1981.
+- Fix ([#1](https://github.com/satscan1/battery-capacity-pro/issues/1)): when the power sensor was briefly *unavailable* during a discharge, the energy of those minutes was silently missing and the measurement still counted, so the capacity came out too low. An outage of up to 5 minutes is now bridged the same way; a longer one makes the discharge not count. Thanks to @brauwers1981.
 - New: ready-made dashboards for 1 to 6 batteries, in English and Dutch, in `dashboard/ready-made/`. Paste one into a new dashboard and you are done.
 - Fix: *Reset measurements* (service `reset_measurements`) gave an error and did nothing.
 - Installation guide: step by step how to add the cards, in a new or an existing dashboard.
@@ -353,7 +372,7 @@ Dashboard
 - Standard battery card: monitor status row; cell spread as an optional row.
 
 Documentation
-- Modbus is not required: any connection with state of charge and DC power works. MQTT (hm2mqtt) tested with a simulated Venus E v1/v2, not yet with a real battery.
+- Modbus is not required: any connection with state of charge and DC power works. MQTT (the B2500 integration) tested with a simulated Venus E v1/v2, not yet with a real battery.
 - Factory data per model, with sources.
 - New: [06 – Dashboard and gallery](docs/06-dashboard-gallery.md): layout, the battery card explained with numbers, and screenshots for 1 to 6 batteries with and without chart.
 
