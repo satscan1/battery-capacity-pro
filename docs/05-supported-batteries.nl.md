@@ -6,13 +6,13 @@
 |---|---|---|---|
 | Venus E v1 / v2, Venus C | RS485 via ESPHome (LilyGo, M5Stack) of via een RS485-netwerkbrug (Elfin EW11) met een Modbus-integratie | register 32104 | register 32102 |
 | Venus E v3, Venus A, Venus D | Ingebouwde LAN-poort met Modbus TCP | register 34002 | register 30001 |
-| B2500 V2 (test) | hm2mqtt (lokale MQTT), *Enable Extra Battery Data* aan | *Host Battery SoC* | *Host Battery Voltage* × *Host Battery Current* |
+| B2500 V2 (test) | de MQTT-integratie van de B2500 (lokale MQTT), *Enable Extra Battery Data* aan | *Host Battery SoC* | *Host Battery Voltage* × *Host Battery Current* |
 
 **Modbus is niet nodig.** Elke koppeling werkt, zolang die de laadtoestand en het **DC**-vermogen van de batterij als sensor in Home Assistant levert: ESPHome, Modbus (RS485 of LAN) of een andere integratie. De tabel geeft de gecontroleerde modellen en Modbus-routes; alleen de registers verschillen, de gegevens zijn hetzelfde.
 
-**MQTT (hm2mqtt):** getest met een nagebootste Venus E v1/v2: de scan vindt *Battery State of Charge* en *Battery Power*, en beide tekens werken. Nog niet bevestigd met een echte batterij; of oudere v1/v2-firmware *Battery Power* meestuurt, is onbekend. Voor de celbalans met hm2mqtt: zet in hm2mqtt *Cell Data* aan en schakel in Home Assistant de entiteiten *Max Cell Voltage* en *Min Cell Voltage* in (die staan standaard uit). Ervaringen zijn welkom via Issues.
+**MQTT (de MQTT-integratie van de B2500):** getest met een nagebootste Venus E v1/v2: de scan vindt *Battery State of Charge* en *Battery Power*, en beide tekens werken. Nog niet bevestigd met een echte batterij; of oudere v1/v2-firmware *Battery Power* meestuurt, is onbekend. Voor de celbalans met de MQTT-integratie van de B2500: zet in de MQTT-integratie van de B2500 *Cell Data* aan en schakel in Home Assistant de entiteiten *Max Cell Voltage* en *Min Cell Voltage* in (die staan standaard uit). Ervaringen zijn welkom via Issues.
 
-**Marstek B2500 V2 (test, vanaf 1.1.0):** de B2500 heeft geen sensor voor het accuvermogen, dus de monitor rekent het DC-vermogen uit met *Host Battery Voltage* × *Host Battery Current* (hm2mqtt). Die twee sensoren bestaan alleen als in hm2mqtt **Enable Extra Battery Data** aan staat (optie van de add-on, Docker: `POLL_EXTRA_BATTERY_DATA=true`); standaard staat die uit. Dit blijft een echte DC-meting aan de batterij zelf. Waarden afgeleid van zonne-input min output, of van dagtellers, worden bewust niet gebruikt: dat is geen DC-meting van de batterij. De B2500 V1 geeft geen spanning en stroom door en is niet te meten.
+**Marstek B2500 V2 (test, vanaf 1.1.0):** de B2500 heeft geen sensor voor het accuvermogen, dus de monitor rekent het DC-vermogen uit met *Host Battery Voltage* × *Host Battery Current* (de MQTT-integratie van de B2500). Die twee sensoren bestaan alleen als in de MQTT-integratie van de B2500 **Enable Extra Battery Data** aan staat (optie van de add-on, Docker: `POLL_EXTRA_BATTERY_DATA=true`); standaard staat die uit. Dit blijft een echte DC-meting aan de batterij zelf. Waarden afgeleid van zonne-input min output, of van dagtellers, worden bewust niet gebruikt: dat is geen DC-meting van de batterij. De B2500 V1 geeft geen spanning en stroom door en is niet te meten.
 
 **Celtemperaturen:** sommige koppelingen (waaronder MQTT bij de v1/v2) geven MOSFET-temperaturen door als "celtemperatuur". Deze tool gebruikt alleen echte celtemperaturen (optioneel, als context bij elke meting), nooit MOS-temperaturen; de scan slaat sensoren met MOS, board of internal in de naam over. Voor de celbalans gebruikt hij de hoogste en laagste cel**spanning**.
 
@@ -75,11 +75,21 @@ Geraadpleegd op 20-10-2026 (nieuwe modellen op 22-10-2026). Waar bronnen elkaar 
 | Ontlaaddiepte Venus E (eerdere uitvoering) | 90 % · 5.120 Wh · meer dan 6.000 cycli (25 °C) | Specificatieblad Venus E "plug-in battery", zoals verspreid door verkopers (geen openbare link bij Marstek) |
 | Venus C | 2.560 Wh (51,2 V, LiFePO4 16S) · meer dan 6.000 cycli · 10 jaar garantie · RS485 | [Marstek – Venus C/E](https://marstekenergy.com/en-us/pages/marstek-venus-c-e), [Marstek.de – Venus C](https://marstek.de/en/products/venus-c) |
 | Ontlaaddiepte Venus C | 90 % | [sun.store – Venus C](https://sun.store/en/product/marstek-venus-c-47353) |
-| Registers Venus C | zelfde generatie als Venus E en Venus E Gen 2.0 | [evcc – Marstek Venus C](https://docs.evcc.io/en/meters/marstek-venus-c) |
 | Venus D | 2,56 kWh per unit · meer dan 10.000 cycli · rekenvoorbeelden met 90 % ontlaaddiepte | [Marstek – Venus D](https://marstekenergy.com/en-us/products/marstek-venus-d-ac-version) |
 | Venus E 4.0 | 5.024 Wh (314 Ah, 16 V) · 88 % ontlaaddiepte · meer dan 10.000 cycli (25 °C) | [Marstek – brochure Venus E 4.0 (pdf)](https://cdn.shopify.com/s/files/1/0746/1575/0952/files/MARSTEK_VENUS-4.0.pdf) |
 | Venus E Max | 10.048 Wh (314 Ah, 32 V) · 90 % ontlaaddiepte · meer dan 10.000 cycli (25 °C) | [Marstek – brochure Venus E Max (pdf)](https://cdn.shopify.com/s/files/1/0746/1575/0952/files/VENUS_E_MAX.pdf) |
 | Venus E Pro | 2.080 Wh per pakket (41,6 V), basis plus maximaal 5 extra pakketten · 90 % ontlaaddiepte · meer dan 10.000 cycli (25 °C) · LAN met Modbus | [Marstek – brochure Venus E Pro (pdf)](https://cdn.shopify.com/s/files/1/0746/1575/0952/files/VENUS_E_Pro_EU_EN.pdf), [productpagina](https://marstekenergy.com/de-de/products/venus-e-pro) |
 | Garantie | Materiaal- en fabricagefouten; geen capaciteitspercentage; normale slijtage en aansluiting op hardware/software van derden uitgesloten | [Marstek – Garantiebeleid](https://marstekenergy.com/nl-nl/pages/warranty) |
 
-Controleer je eigen voorwaarden. Je past de waarden aan met het tandwiel ⚙ op de kaart (of via Instellingen → Apparaten en diensten → Marstek Capacity Monitor → Configureren).
+Controleer je eigen voorwaarden. Je past de waarden aan met het tandwiel ⚙ op de kaart (of via Instellingen → Apparaten en diensten → Battery Capacity Pro → Configureren).
+
+## Andere merken (vanaf 3.0.0)
+
+Naast Marstek kent de monitor deze modellen uit zijn batterijprofielen. **Batterij toevoegen → Ander merk** toont ze. De getallen hieronder komen uit de datasheets van de fabrikanten. Wat een profiel niet weet, vul je zelf in bij het toevoegen; de monitor neemt daarvoor nooit de waarden van een andere batterij.
+
+| Model | Capaciteit | Reserve | Cycli | Garantie | Je vult zelf in |
+|---|---|---|---|---|---|
+| Zendure SolarFlow 2400 AC met AB3000X | 2,88 kWh per AB3000X (60 Ah, 48 V) | onbekend | 6.000 | 10 jaar | de reserve en de capaciteit na de cycli |
+| Anker SOLIX Solarbank Max AC | 7,0 kWh | 0 kWh (100 % ontlaaddiepte) | 10.000 | 10 jaar | de capaciteit na de cycli |
+
+Beide geven één sensor voor het laadvermogen en één voor het ontlaadvermogen (allebei positief). De monitor berekent daaruit het nettovermogen (een sensor "Batterijvermogen (DC, berekend)") en meet aan de DC-kant, zoals bij elke batterij.

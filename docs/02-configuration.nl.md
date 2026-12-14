@@ -2,7 +2,7 @@
 
 *[English](02-configuration.md)*
 
-Alle waarden stel je in bij het toevoegen van een batterij. Later wijzigen doe je met het **tandwiel ⚙ op de kaart** van de batterij (vanaf 1.0.0). Er opent een eigen venster met de tabbladen **Standaard** en **Experiment**, in kolommen per onderwerp: sensoren · batterij · meldingen en gegevens. Bij elke instelling staat een (i) met uitleg; **Opslaan** bewaart alles in één keer. Alleen een beheerder kan het venster openen. Het scherm van Home Assistant (**Instellingen → Apparaten en diensten → Marstek Capacity Monitor → Configureren**) blijft werken.
+Alle waarden stel je in bij het toevoegen van een batterij. Later wijzigen doe je met het **tandwiel ⚙ op de kaart** van de batterij (vanaf 1.0.0). Er opent een eigen venster met de tabbladen **Standaard** en **Experiment**, in kolommen per onderwerp: sensoren · batterij · meldingen en gegevens. Bij elke instelling staat een (i) met uitleg; **Opslaan** bewaart alles in één keer. Alleen een beheerder kan het venster openen. Het scherm van Home Assistant (**Instellingen → Apparaten en diensten → Battery Capacity Pro → Configureren**) blijft werken.
 
 **Andere sensor nodig?** Tandwiel ⚙ → **Sensoren** → **Kiezen**. De scan stelt de sensoren voor die hij vindt, met hun waarde van nu; of kies ze zelf. Je metingen blijven bij de batterij. Waren ze met een verkeerde sensor gemaakt, zet dan **Opnieuw beginnen met meten** aan (eerst wordt een volledige back-up gemaakt).
 
@@ -23,7 +23,7 @@ Alle waarden stel je in bij het toevoegen van een batterij. Later wijzigen doe j
 | Hoogste / laagste celspanning | leeg | Optioneel, voor de celbalans. Vul beide in of geen van beide. Alleen cel**spanningen**: sommige koppelingen geven MOSFET-temperaturen door als "celtemperatuur" |
 | Gevoeligheid SOC-drift / celkalibratie | Normaal | Uit (alleen op de kaart), Ruim (SOC 8 %, cellen 3× normaal), Normaal (5 %, 2×) of Extra (3 %, 1,5×). Zie [Hoe het werkt](03-how-it-works.nl.md#seintjes-en-wegklikken-vanaf-05) |
 | Seintjes | aan | Bericht op je telefoon en onder Reparaties bij SOC-drift of celkalibratie, alleen bij een patroon. Uit = geen berichten; de kaart laat het wel zien. Zie [Hoe het werkt](03-how-it-works.nl.md#seintjes-en-wegklikken-vanaf-05) |
-| Menu-item in de zijbalk | aan | Vanaf 0.5.1: **Batterijcapaciteit** in de zijbalk, met al je batterijen. Geldt voor het hele menu-item: uit bij één batterij = geen menu-item. Zie [Installatie](01-installation.nl.md#vanzelf-in-de-zijbalk-vanaf-051) |
+| Menu-item in de zijbalk | aan | Vanaf 0.5.1: **BattCap Pro** in de zijbalk, met al je batterijen. Geldt voor het hele menu-item: uit bij één batterij = geen menu-item. Zie [Installatie](01-installation.nl.md#vanzelf-in-de-zijbalk-vanaf-051) |
 | Aansluiten op EMS | uit | Vanaf 2.0.0, één instelling voor alle batterijen (**Configureren → EMS-koppeling**, of de schakelaar in de knoppenrij). Zie [EMS-koppeling](01-installation.nl.md#ems-koppeling) |
 
 ## Sensoren

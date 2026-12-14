@@ -1,4 +1,4 @@
-# Marstek Capacity Monitor documentation
+# Battery Capacity Pro documentation
 
 | Document | Contents |
 |---|---|

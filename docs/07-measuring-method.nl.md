@@ -52,5 +52,15 @@ De echte reserve is de ontlaaddiepte: de batterij gebruikt ongeveer 90 % van zij
 ## Hoe zeker is de waarde op de kaart?
 
 - **Boven 100 %:** grijs met "voorlopig" tot **5 metingen achter elkaar** boven 100 % liggen, niet meer dan 3 punten uit elkaar. Daarna groen met "boven nieuw". Vanaf 2.0.0 blijft hij groen tot 3 metingen achter elkaar buiten het patroon vallen; één rare meting verandert niets.
+- **Als het eenmaal groen is:** één of twee metingen die uit het patroon vallen (op of onder 100 %, of meer dan 3 punten van het midden van de 5 metingen ervoor) maken het groene "boven nieuw" niet ongedaan. Pas na **3 van zulke metingen achter elkaar** valt het terug naar grijs.
 - **Ineens meer dan 5 punten lager:** grijs met "nog niet bevestigd". Echte slijtage gaat langzaam; zo'n sprong is bijna altijd een tijdelijk verschoven SOC-meter (zie hierboven). Blijft de lagere waarde 5 metingen achter elkaar, dan telt hij als echt. Herstelt hij, dan verdwijnt de melding vanzelf.
 - **Sinds begin meting:** de verandering ten opzichte van het midden van de eerste 3 metingen van deze monitor. Zo maakt het niet uit of een batterij op 96 % of op 105 % begon.
+
+## AC-meting van een hele cyclus (experiment)
+
+Onder **Instellingen → Experiment** kan een batterij de **AC-meting** aanzetten. Hij staat standaard uit. Het is een momentmeting, geen trend: hoeveel energie er aan de AC-kant in de batterij gaat van leeg naar vol (*in*), hoeveel eruit komt van vol naar leeg (*uit*), en het rendement van die ene cyclus (*uit* gedeeld door *in*). De batterijkaart toont één regel met de laatste cyclus.
+
+- **Leeg en vol zijn dezelfde grenzen als bij de DC-meting** (vol vanaf 95 %, leeg tot 15 %). Er is niets extra in te stellen. Een run die meer dan 3 punten terugloopt, of waarbij het vermogen langer dan 5 minuten ontbreekt (als het vermogen de enige bron is), telt niet mee.
+- **Bronnen:** de AC-tellers van de batterij (energie erin en energie eruit) als die er zijn, anders de AC-vermogensensor (in de tijd opgeteld). Zijn ze er allebei, dan tellen de tellers en is het vermogen de controle: wijken ze meer dan 10 % af, dan zegt de kaart *afwijkend* en toont hij geen waarde. Bij het aanzetten worden de sensoren naast de batterij ingevuld; je kunt ze wijzigen.
+- **Het telt niet mee** voor de garantie, de kleuren of het rapport en verandert de DC-meting niet. Alleen de laatste cyclus wordt bewaard; er is geen geschiedenis of trend. Metingen wissen wist ook dit.
+- Een batterij met alleen een AC-kant kun je nog niet toevoegen: dat moet eerst op echte apparatuur getest worden.

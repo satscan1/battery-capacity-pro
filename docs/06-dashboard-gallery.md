@@ -27,7 +27,9 @@ Arranging it yourself? Use Home Assistant's standard **Sections** layout. An exa
 
 ## The button row (from 2.0.0)
 
-The one-click dashboard and the dashboard in the sidebar show a button row at the top. In your own dashboard: **Add card** → search **Marstek** → *Marstek capacity (button row)*. The ready-made button-card dashboards do not have it. The screenshots on this page were made before 2.0.0 and do not show it.
+![Overview: button row and overview](images/01-overzicht-en.png)
+
+The one-click dashboard and the dashboard in the sidebar show a button row at the top. In your own dashboard: **Add card** → search **Marstek** → *Battery Capacity Pro (button row)*. The ready-made button-card dashboards do not have it. The screenshots on this page were made before 2.0.0 and do not show it.
 
 | In the row | What it does |
 |---|---|
@@ -35,6 +37,8 @@ The one-click dashboard and the dashboard in the sidebar show a button row at th
 | **Report** | Choose a battery, then a full back-up (administrator only), anonymous to share, or for Marstek. |
 | **Settings** | The settings window of a battery. Someone who is not an administrator gets the screen of Home Assistant. |
 | **Add battery** | Administrator only. Opens the form to add a battery. A blue dot: a battery is found that is not measured yet; the **(i)** names it. |
+| **Feedback** | Administrator only. A window with three links: a new device (the profiles repository), a problem or a wish (the issues of the repository) and Discord. Nothing is sent; each link only opens a page. |
+| **Discord** | A link to Discord, for questions and chat. For everyone. |
 | **Experiment** | Administrator only. The tab Experiment of the settings window. |
 | **New version — tap to refresh** | Only when the page still runs an older card. |
 | Date and code | Which card the page runs. |
@@ -43,9 +47,11 @@ The one-click dashboard and the dashboard in the sidebar show a button row at th
 
 ## The battery card
 
+![Battery card with chart](images/03-kaart-marstek-en.png)
+
 ![Battery card with numbers](../screenshots/gallery/card-numbered-en.png)
 
-1. **Status**: *Good*, *Below spec*, *Report to Marstek (app)* or *Collecting data*. The colour follows the latest measurement.
+1. **Status**: *Good*, *Below spec*, *Report to the manufacturer* or *Collecting data*. The colour follows the latest measurement.
 2. **Is the monitor working?** Green: working, with the number of full discharges measured. Blue: still collecting data. Orange or red: no new data, or a sensor is missing. While collecting data or during a full discharge, a second line tells the next step; otherwise point at the line to see it.
 3. **Chart · SOC · Cells**: press *Chart* to see the chart in place of the capacities (press again to go back); the card keeps its height. *SOC* and *Cells* open a window in the middle of the screen; ✕ or a click next to it closes it. A ⚠ (attention) or 🔧 (advice) on *SOC* or *Cells* means: look inside. *Cells* only appears when the cell voltages are filled in.
 4. **Settings** (gear): opens the settings window of this battery, with the tabs Standard and Experiment (from 1.0.0). See [Configuration](02-configuration.md).
