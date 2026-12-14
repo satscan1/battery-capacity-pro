@@ -1,0 +1,34 @@
+name: Problem or wish
+description: Something does not work, or an idea for Battery Capacity Pro.
+title: "[Problem or wish] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. For a question, [Discord](https://discord.gg/eASY4eu7rF) is quicker.
+        Please do not paste anything personal (names, addresses, IP addresses, tokens).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown at the right of the button row of the dashboard, and under Settings → Devices & services.
+      placeholder: "3.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options:
+        - Something does not work
+        - Something is unclear
+        - A wish or an idea
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, or what would you like?
+      description: What did you do, what did you expect, what happened? For a battery: the brand and model.
+    validations:
+      required: true
