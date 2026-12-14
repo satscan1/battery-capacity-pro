@@ -22,6 +22,11 @@ from .const import (
     CONF_CELL_MAX_ENTITY,
     CONF_CELL_MIN_ENTITY,
     CONF_MODEL,
+    CONF_POWER_CHARGE_ENTITY,
+    CONF_POWER_DISCHARGE_ENTITY,
+    CONF_PROFILE,
+    CONF_PROFILE_ENTERED,
+    CONF_PROFILE_VARIANT,
     CONF_TEMP_MAX_ENTITY,
     CONF_TEMP_MIN_ENTITY,
     CONF_CELL_SENSITIVITY,
@@ -87,19 +92,19 @@ from .extras import FLOW_NOTE, lang_of, start_cycles
 # B2500 (1.1.0-dev2): what the b2500 step says when something is missing
 B2500_CHECK = {
     "en": {
-        B2500_MISSING: "⚠ **Not found on this B2500.** hm2mqtt only sends *Host Battery Voltage* and *Host Battery Current* when **Enable Extra Battery Data** is on. Turn it on, restart hm2mqtt, wait a minute and press **Submit** again.",
+        B2500_MISSING: "⚠ **Not found on this B2500.** The MQTT integration of the B2500 only sends *Host Battery Voltage* and *Host Battery Current* when **Enable Extra Battery Data** is on. Turn it on, restart the MQTT integration of the B2500, wait a minute and press **Submit** again.",
         B2500_DISABLED: "⚠ **Disabled in Home Assistant:** {entities}. Enable them (Settings → Entities), wait a minute and press **Submit** again.",
-        B2500_NO_VALUE: "⚠ **No value yet:** {entities}. Is **Enable Extra Battery Data** on in hm2mqtt? After turning it on it takes about a minute before the values arrive.",
+        B2500_NO_VALUE: "⚠ **No value yet:** {entities}. Is **Enable Extra Battery Data** on in the MQTT integration of the B2500? After turning it on it takes about a minute before the values arrive.",
     },
     "nl": {
-        B2500_MISSING: "⚠ **Niet gevonden op deze B2500.** hm2mqtt stuurt *Host Battery Voltage* en *Host Battery Current* alleen als **Enable Extra Battery Data** aan staat. Zet die aan, herstart hm2mqtt, wacht een minuut en druk opnieuw op **Verzenden**.",
+        B2500_MISSING: "⚠ **Niet gevonden op deze B2500.** De MQTT-integratie van de B2500 stuurt *Host Battery Voltage* en *Host Battery Current* alleen als **Enable Extra Battery Data** aan staat. Zet die aan, herstart de MQTT-integratie van de B2500, wacht een minuut en druk opnieuw op **Verzenden**.",
         B2500_DISABLED: "⚠ **Uitgeschakeld in Home Assistant:** {entities}. Schakel ze in (Instellingen → Entiteiten), wacht een minuut en druk opnieuw op **Verzenden**.",
-        B2500_NO_VALUE: "⚠ **Nog geen waarde:** {entities}. Staat **Enable Extra Battery Data** aan in hm2mqtt? Na het aanzetten duurt het ongeveer een minuut voordat de waarden binnenkomen.",
+        B2500_NO_VALUE: "⚠ **Nog geen waarde:** {entities}. Staat **Enable Extra Battery Data** aan in de MQTT-integratie van de B2500? Na het aanzetten duurt het ongeveer een minuut voordat de waarden binnenkomen.",
     },
     "de": {
-        B2500_MISSING: "⚠ **Auf diesem B2500 nicht gefunden.** hm2mqtt sendet *Host Battery Voltage* und *Host Battery Current* nur, wenn **Enable Extra Battery Data** eingeschaltet ist. Einschalten, hm2mqtt neu starten, eine Minute warten und erneut auf **Senden** drücken.",
+        B2500_MISSING: "⚠ **Auf diesem B2500 nicht gefunden.** Die MQTT-Integration des B2500 sendet *Host Battery Voltage* und *Host Battery Current* nur, wenn **Enable Extra Battery Data** eingeschaltet ist. Einschalten, die MQTT-Integration des B2500 neu starten, eine Minute warten und erneut auf **Senden** drücken.",
         B2500_DISABLED: "⚠ **In Home Assistant deaktiviert:** {entities}. Aktivieren (Einstellungen → Entitäten), eine Minute warten und erneut auf **Senden** drücken.",
-        B2500_NO_VALUE: "⚠ **Noch kein Wert:** {entities}. Ist **Enable Extra Battery Data** in hm2mqtt eingeschaltet? Nach dem Einschalten dauert es etwa eine Minute, bis die Werte ankommen.",
+        B2500_NO_VALUE: "⚠ **Noch kein Wert:** {entities}. Ist **Enable Extra Battery Data** in der MQTT-Integration des B2500 eingeschaltet? Nach dem Einschalten dauert es etwa eine Minute, bis die Werte ankommen.",
     },
 }
 
@@ -129,6 +134,12 @@ MANUAL_LABEL = {
     "de": "✎ Sensoren selbst wählen",
 }
 
+BRAND_LABEL = {
+    "en": "＋ Another brand",
+    "nl": "＋ Ander merk",
+    "de": "＋ Andere Marke",
+}
+
 CURRENT = "current"
 CURRENT_LABEL = {
     "en": "✓ Keep the current sensors: ",
@@ -149,9 +160,14 @@ def _num(min_v: float, max_v: float, step: float, unit: str | None = None):
     return selector.NumberSelector(cfg)
 
 
-def _spec_schema(values: dict[str, Any]) -> vol.Schema:
+def _spec_schema(values: dict[str, Any], empty: tuple[str, ...] = ()) -> vol.Schema:
     def d(key: str) -> Any:
+        if key in empty and key not in values:
+            return None  # a battery of another brand whose profile does not know this: no standard value, the user fills it in
         return values.get(key, DEFAULTS.get(key))
+
+    def req(key: str) -> Any:
+        return vol.Required(key, default=d(key)) if d(key) is not None else vol.Required(key)
 
     purchase = values.get(CONF_PURCHASE_DATE)
     purchase_key = (
@@ -161,20 +177,20 @@ def _spec_schema(values: dict[str, Any]) -> vol.Schema:
     )
     return vol.Schema(
         {
-            vol.Required(CONF_NOMINAL_KWH, default=d(CONF_NOMINAL_KWH)): _num(
+            req(CONF_NOMINAL_KWH): _num(
                 0.1, 100, 0.01, "kWh"
             ),
-            vol.Required(CONF_RESERVE_KWH, default=d(CONF_RESERVE_KWH)): _num(
+            req(CONF_RESERVE_KWH): _num(
                 0, 50, 0.01, "kWh"
             ),
             purchase_key: selector.DateSelector(),
-            vol.Required(CONF_WARRANTY_YEARS, default=d(CONF_WARRANTY_YEARS)): _num(
+            req(CONF_WARRANTY_YEARS): _num(
                 1, 30, 0.5, "y"
             ),
-            vol.Required(CONF_CYCLE_LIFE, default=d(CONF_CYCLE_LIFE)): _num(
+            req(CONF_CYCLE_LIFE): _num(
                 100, 20000, 100
             ),
-            vol.Required(CONF_CYCLE_EOL, default=d(CONF_CYCLE_EOL)): _num(
+            req(CONF_CYCLE_EOL): _num(
                 1, 100, 1, "%"
             ),
             vol.Required(CONF_INITIAL_CYCLES, default=d(CONF_INITIAL_CYCLES)): _num(
@@ -239,6 +255,13 @@ def _validate_spec(data: dict[str, Any]) -> dict[str, str]:
     return errors
 
 
+from . import profiles as PR
+from .const import pair_power_entity
+from .profiles_update import async_ensure_catalog, find_profile_candidates, get_catalog
+
+BRAND = "brand"  # the choice "another brand" in the first step
+
+
 class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add a battery."""
 
@@ -249,6 +272,10 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
         self._candidates: list[Candidate] = []
         self._proposal: dict[str, Any] = {}
         self._ac_confirmed: str | None = None
+        self._profile_candidates: list[PR.ProfileCandidate] = []
+        self._profile: dict[str, Any] = {}  # another brand (3.0.0): profile_id, variant, connection, dc, pair
+        self._spec_known: dict[str, Any] = {}  # what the profile knows of the settings (shown filled in)
+        self._spec_empty: tuple[str, ...] = ()  # what it does not know: the user fills it in, no standard value
 
     def _default_id(self) -> str:
         used = {e.unique_id for e in self._async_current_entries()}
@@ -265,14 +292,30 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
         if len(existing) >= MAX_BATTERIES:
             return self.async_abort(reason="max_batteries")
 
+        await async_ensure_catalog(self.hass)  # the battery profiles, also before the first battery is added
         if user_input is None:
             configured = {e.data.get(CONF_SOC_ENTITY) for e in existing}
             self._candidates = find_candidates(self.hass, exclude_soc=configured)
-            if not self._candidates:
+            # Other brands (3.0.0), by the battery profiles; never Marstek, that stays on the route above
+            self._profile_candidates = find_profile_candidates(
+                self.hass, exclude_soc=configured | {c.soc_entity for c in self._candidates}
+            )
+            if not self._candidates and not self._profile_candidates and not get_catalog(self.hass).models():
                 return await self.async_step_details()
         else:
             choice = user_input[CONF_CANDIDATE]
-            if choice != MANUAL:
+            if choice == BRAND:
+                return await self.async_step_brand()
+            if choice.startswith("p"):
+                found = self._profile_candidates[int(choice[1:])]
+                self._proposal = {CONF_NAME: found.name, CONF_SOC_ENTITY: found.soc_entity}
+                if found.power_discharge:  # two power sensors: charging and discharging
+                    self._proposal.update({CONF_POWER_CHARGE_ENTITY: found.power_entity, CONF_POWER_DISCHARGE_ENTITY: found.power_discharge})
+                else:
+                    self._proposal[CONF_POWER_ENTITY] = found.power_entity
+                self._profile = {"profile_id": found.profile_id, "variant": found.variant, "connection": found.connection, "dc": found.dc,
+                                 "pair": bool(found.power_discharge)}
+            elif choice != MANUAL:
                 cand = self._candidates[int(choice)]
                 self._proposal = {
                     CONF_NAME: cand.name,
@@ -287,13 +330,21 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
             )
             for i, c in enumerate(self._candidates)
         ]
+        catalog = get_catalog(self.hass)
+        for i, c in enumerate(self._profile_candidates):
+            found = catalog.variant(c.profile_id, c.variant) or (catalog.profiles[c.profile_id], catalog.profiles[c.profile_id]["variants"][0])
+            options.append(
+                selector.SelectOptionDict(value=f"p{i}", label=f"{c.name}  [{catalog.label(*found)}]  ({c.soc_entity} + {c.power_entity})")
+            )
+        if catalog.models():
+            options.append(selector.SelectOptionDict(value=BRAND, label=BRAND_LABEL.get((self.hass.config.language or "en")[:2], BRAND_LABEL["en"])))
         manual = MANUAL_LABEL.get(
             (self.hass.config.language or "en")[:2], MANUAL_LABEL["en"]
         )
         options.append(selector.SelectOptionDict(value=MANUAL, label=manual))
         schema = vol.Schema(
             {
-                vol.Required(CONF_CANDIDATE, default="0"): selector.SelectSelector(
+                vol.Required(CONF_CANDIDATE, default=options[0]["value"]): selector.SelectSelector(
                     selector.SelectSelectorConfig(
                         options=options, mode=selector.SelectSelectorMode.LIST
                     )
@@ -304,7 +355,7 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=schema,
             description_placeholders={
-                "count": str(len(self._candidates)),
+                "count": str(len(self._candidates) + len(self._profile_candidates)),
                 "max": str(MAX_BATTERIES),
             },
         )
@@ -320,6 +371,10 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
             power = user_input.get(CONF_POWER_ENTITY) or ""
             if not SLUG_RE.match(battery_id):
                 errors[CONF_BATTERY_ID] = "invalid_id"
+            elif self._profile.get("pair") and not (user_input.get(CONF_POWER_CHARGE_ENTITY) and user_input.get(CONF_POWER_DISCHARGE_ENTITY)):
+                errors[CONF_POWER_CHARGE_ENTITY] = "power_required"
+            elif self._profile.get("pair") and len({user_input[CONF_SOC_ENTITY], user_input[CONF_POWER_CHARGE_ENTITY], user_input[CONF_POWER_DISCHARGE_ENTITY]}) < 3:
+                errors[CONF_POWER_CHARGE_ENTITY] = "same_entity"
             elif power and user_input[CONF_SOC_ENTITY] == power:
                 errors[CONF_POWER_ENTITY] = "same_entity"
             elif cell_errors := _validate_cells(user_input):
@@ -334,6 +389,8 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(battery_id, raise_on_progress=False)
                 self._abort_if_unique_id_configured()
                 self._data = {**user_input, CONF_BATTERY_ID: battery_id}
+                if self._profile:
+                    return await self.async_step_profile_model()
                 return await self.async_step_model()
 
         default_id = self._default_id()
@@ -363,8 +420,17 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_SOC_ENTITY): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="sensor")
                 ),
-                vol.Optional(CONF_POWER_ENTITY): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain="sensor", device_class="power")
+                **(
+                    {
+                        vol.Required(CONF_POWER_CHARGE_ENTITY): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")),
+                        vol.Required(CONF_POWER_DISCHARGE_ENTITY): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")),
+                    }
+                    if self._profile.get("pair")
+                    else {
+                        vol.Optional(CONF_POWER_ENTITY): selector.EntitySelector(
+                            selector.EntitySelectorConfig(domain="sensor", device_class="power")
+                        )
+                    }
                 ),
                 **{vol.Optional(key): make() for key, make in OPTIONAL_SENSORS},
             }
@@ -428,6 +494,121 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders={"name": self._data[CONF_NAME], "counter": note},
         )
+
+    async def async_step_brand(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Another brand (3.0.0): the model from the battery profiles."""
+        catalog = get_catalog(self.hass)
+        models = catalog.models()
+        if user_input is not None:
+            profile_id, variant_id = user_input[CONF_MODEL].split("|", 1)
+            found = catalog.variant(profile_id, variant_id)
+            if found is not None:
+                self._profile = {"profile_id": profile_id, "variant": variant_id, "connection": None, "dc": PR.effective_dc(*found), "pair": PR.uses_pair(found[0])}
+                return await self.async_step_details()
+        options = [selector.SelectOptionDict(value=f"{p['id']}|{v['id']}", label=catalog.label(p, v)) for p, v in models]
+        schema = vol.Schema({vol.Required(CONF_MODEL): selector.SelectSelector(selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.LIST))})
+        return self.async_show_form(step_id="brand", data_schema=schema)
+
+    async def async_step_profile_model(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Another brand: the version and the installation date. The factory data come from the profile."""
+        catalog = get_catalog(self.hass)
+        profile = catalog.profiles.get(self._profile.get("profile_id"))
+        if profile is None:
+            return self.async_abort(reason="ac_only")
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if not (self._data.get(CONF_POWER_ENTITY) or (self._data.get(CONF_POWER_CHARGE_ENTITY) and self._data.get(CONF_POWER_DISCHARGE_ENTITY))):
+                errors["variant"] = "power_required"
+            else:
+                self._profile["variant"] = user_input["variant"]
+                self._data[CONF_PURCHASE_DATE] = user_input[CONF_PURCHASE_DATE]
+                return await self._profile_next()
+        variants = [selector.SelectOptionDict(value=v["id"], label=v["name"]) for v in profile["variants"]]
+        default = self._profile.get("variant") or profile["variants"][0]["id"]
+        schema = vol.Schema(
+            {
+                vol.Required("variant", default=default): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=variants, mode=selector.SelectSelectorMode.LIST)
+                ),
+                vol.Required(CONF_PURCHASE_DATE): selector.DateSelector(),
+            }
+        )
+        return self.async_show_form(
+            step_id="profile_model", data_schema=schema, errors=errors,
+            description_placeholders={"name": self._data[CONF_NAME], "model": catalog.brand_name(profile["brand"]) + " " + profile["model"]},
+        )
+
+    async def _profile_next(self) -> ConfigFlowResult:
+        """After the version: only DC can be measured (the monitor measures the battery side)."""
+        catalog = get_catalog(self.hass)
+        found = catalog.variant(self._profile["profile_id"], self._profile["variant"])
+        if found is None:
+            return self.async_abort(reason="ac_only")
+        dc = PR.effective_dc(*found, self._profile.get("connection"))
+        if self._profile.get("dc") is False:
+            dc = False  # the sensor that was found is the AC side
+        if dc is False:
+            return self.async_abort(reason="ac_only")
+        if dc is None:
+            return await self.async_step_side()
+        return await self._profile_create()
+
+    async def async_step_side(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The profile does not say which side the power sensor measures: ask (DC, or AC which cannot be measured yet)."""
+        if user_input is not None:
+            if user_input["side"] != "dc":
+                return self.async_abort(reason="ac_only")
+            return await self._profile_create()
+        schema = vol.Schema(
+            {vol.Required("side", default="dc"): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=["dc", "ac"], translation_key="side", mode=selector.SelectSelectorMode.LIST))}
+        )
+        return self.async_show_form(step_id="side", data_schema=schema, description_placeholders={"name": self._data[CONF_NAME]})
+
+    async def _profile_create(self) -> ConfigFlowResult:
+        catalog = get_catalog(self.hass)
+        profile, variant = catalog.variant(self._profile["profile_id"], self._profile["variant"])
+        self._data[CONF_MODEL] = MODEL_OTHER
+        self._data[CONF_PROFILE] = profile["id"]
+        self._data[CONF_PROFILE_VARIANT] = variant["id"]
+        if self._data.get(CONF_POWER_CHARGE_ENTITY) and self._data.get(CONF_POWER_DISCHARGE_ENTITY):
+            # two power sensors: the monitor works with the net power that the integration calculates from them
+            self._data[CONF_POWER_ENTITY] = pair_power_entity(self._data[CONF_BATTERY_ID])
+        if variant["capacity"].get("per_pack"):
+            return await self.async_step_profile_packs()
+        return await self._profile_numbers(variant, 1)
+
+    async def _profile_numbers(self, variant: dict[str, Any], packs: int) -> ConfigFlowResult:
+        """What the profile knows goes in; what it does not know the user fills in (no standard value of another battery is used)."""
+        known = PR.preset(variant, packs)
+        self._spec_known = known
+        self._spec_empty = tuple(PR.unknown_keys(variant))
+        if self._spec_empty:
+            self._data[CONF_PROFILE_ENTERED] = list(self._spec_empty)  # the user fills these in: the settings offer to share the profile
+            return await self.async_step_specs()
+        return self._create(known)
+
+    async def async_step_profile_packs(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Another brand with packs: the number of packs."""
+        catalog = get_catalog(self.hass)
+        profile, variant = catalog.variant(self._profile["profile_id"], self._profile["variant"])
+        if user_input is not None:
+            packs = int(user_input[CONF_PACKS])
+            self._data[CONF_PACKS] = packs
+            return await self._profile_numbers(variant, packs)
+        schema = vol.Schema({vol.Required(CONF_PACKS, default=1): _num(1, MAX_PACKS, 1)})
+        per_pack = variant["capacity"]["nominal_kwh"]
+        lang = (self.hass.config.language or "en")[:2]
+        kwh = "?" if per_pack is None else f"{per_pack:.2f}".replace(".", "," if lang in ("nl", "de") else ".")
+        return self.async_show_form(step_id="profile_packs", data_schema=schema, description_placeholders={"model": catalog.label(profile, variant), "kwh": kwh})
 
     async def async_step_b2500(
         self, user_input: dict[str, Any] | None = None
@@ -538,10 +719,10 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
             errors = _validate_spec(user_input)
             if not errors:
                 return self._entry(self._with_counter({**self._data, **user_input}))
-        values = {CONF_PURCHASE_DATE: self._data.get(CONF_PURCHASE_DATE), **(user_input or {})}
+        values = {CONF_PURCHASE_DATE: self._data.get(CONF_PURCHASE_DATE), **self._spec_known, **(user_input or {})}
         return self.async_show_form(
             step_id="specs",
-            data_schema=_spec_schema(values),
+            data_schema=_spec_schema(values, self._spec_empty),
             errors=errors,
         )
 

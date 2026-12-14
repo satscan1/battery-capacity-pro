@@ -1,4 +1,4 @@
-"""EMS connection of Marstek Capacity Monitor (2.0.0): what it shares and how (no Home Assistant imports).
+"""EMS connection of Battery Capacity Pro (2.0.0): what it shares and how (no Home Assistant imports).
 
 Follows "Koppelstandaard SatScan apps v1.0" and the EMS Compute Unit Contract v1.1. The setting "Connect to the EMS" is off by default;
 off = no extra sensors and the monitor works exactly as in 1.1.0. On = per battery two shared values, each with a health sensor

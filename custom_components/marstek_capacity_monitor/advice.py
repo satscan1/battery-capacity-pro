@@ -10,7 +10,7 @@ from typing import Any
 
 from .const import KIND_CELLS, MODEL_UPS
 
-TITLE = "Marstek Capacity Monitor"
+TITLE = "Battery Capacity Pro"
 
 DISMISS = {"nl": "Wegklikken", "en": "Dismiss", "de": "Ausblenden"}
 

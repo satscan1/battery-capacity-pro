@@ -1,4 +1,4 @@
-"""Constants for Marstek Capacity Monitor."""
+"""Constants for Battery Capacity Pro."""
 
 DOMAIN = "marstek_capacity_monitor"
 # Marstek couples up to 9 batteries (3 per phase)
@@ -48,6 +48,18 @@ DEFAULTS = {
 # Battery model: fills in the factory data, so users only add the install date
 CONF_MODEL = "model"
 CONF_PACKS = "packs"
+# Battery profiles (3.0.0): a battery of another brand keeps which profile and version it was made from (the numbers are copied into its settings)
+CONF_PROFILE = "profile_id"
+CONF_PROFILE_VARIANT = "profile_variant"
+# A battery with two DC power sensors (charging and discharging, both positive): the monitor calculates the net power from them
+CONF_PROFILE_ENTERED = "profile_entered"  # the settings that the user had to fill in because the profile did not know them (offered to share)
+CONF_POWER_CHARGE_ENTITY = "power_charge_entity"
+CONF_POWER_DISCHARGE_ENTITY = "power_discharge_entity"
+# AC measurement of a whole cycle (3.0.0, experiment, off by default): the option and the three AC sources
+CONF_AC_MEASURE = "ac_measure"
+CONF_AC_POWER_ENTITY = "ac_power_entity"
+CONF_AC_IN_ENTITY = "ac_in_entity"
+CONF_AC_OUT_ENTITY = "ac_out_entity"
 MODEL_E_V12 = "venus_e_v12"
 MODEL_C = "venus_c"
 MODEL_E_V3 = "venus_e_v3"
@@ -56,7 +68,7 @@ MODEL_E_MAX = "venus_e_max"
 MODEL_E_PRO = "venus_e_pro"
 MODEL_D = "venus_d"
 # B2500 (balcony storage, 1.1.0): test support. V2 reports battery voltage and
-# current (hm2mqtt), the monitor multiplies them into DC power. V1 does not:
+# current (the MQTT integration of the B2500), the monitor multiplies them into DC power. V1 does not:
 # shown in the list with a message, not measurable yet.
 MODEL_B2500_V2 = "b2500_v2"
 MODEL_B2500_V1 = "b2500_v1"
@@ -86,7 +98,7 @@ MODEL_PRESETS: dict[str, dict[str, float]] = {
     MODEL_E_V12: {CONF_NOMINAL_KWH: 5.12, CONF_RESERVE_KWH: 0.51, **_SPEC_LINE},
     # Venus C: half a Venus E. Marstek (Venus C/E page): 2.56 kWh, > 6000 cycles,
     # 10 years; 90 % DoD from a seller's datasheet (sun.store). Same Modbus
-    # registers as the Venus E v1/v2 ("generation 2", evcc). 80 % after 6000
+    # registers as the Venus E v1/v2 ("generation 2"). 80 % after 6000
     # cycles assumed, as for the Venus E.
     MODEL_C: {CONF_NOMINAL_KWH: 2.56, CONF_RESERVE_KWH: 0.256, **_SPEC_LINE},
     # Venus E 3.0 manual: 5.12 kWh, 90 % DoD, > 6000 cycles
@@ -111,6 +123,11 @@ TEST_MODELS = (MODEL_B2500_V2,)
 # B2500 V2: the two sensors the monitor multiplies into DC battery power
 CONF_B2500_VOLTAGE = "b2500_voltage_entity"
 CONF_B2500_CURRENT = "b2500_current_entity"
+
+
+def pair_power_entity(battery_id: str) -> str:
+    """Entity id of the DC power the monitor calculates from a charging and a discharging power sensor (3.0.0)."""
+    return f"sensor.marstek_{battery_id}_dc_battery_power"
 
 
 def b2500_power_entity(battery_id: str) -> str:
@@ -204,9 +221,10 @@ EVENT_SESSION = f"{DOMAIN}_session"
 # all batteries in it. On by default; off for one battery = no menu item.
 CONF_SIDEBAR = "sidebar"
 DEFAULTS[CONF_SIDEBAR] = True
+DEFAULTS[CONF_AC_MEASURE] = False
 DASHBOARD_URL = "marstek-capacity"
 DASHBOARD_ICON = "mdi:home-battery"
-DASHBOARD_TITLE = {"nl": "Batterijcapaciteit", "de": "Batteriekapazität", "en": "Battery capacity"}
+DASHBOARD_TITLE = {"nl": "BattCap Pro", "de": "BattCap Pro", "en": "BattCap Pro"}
 
 
 # EMS connection (2.0.0): the setting is for the whole installation (see ems.py), the options step only shows and changes it

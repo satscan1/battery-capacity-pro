@@ -1,4 +1,4 @@
-"""Marstek Capacity Monitor.
+"""Battery Capacity Pro.
 
 Tracks the usable capacity of up to nine home batteries, measured on the DC
 side, against factory data and warranty terms.
@@ -145,6 +145,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     from .ems import async_setup_hub
 
     await async_setup_hub(hass)
+    from .ignored import async_setup_ignored
+
+    await async_setup_ignored(hass)
+    from .profiles_update import async_setup_profiles
+
+    await async_setup_profiles(hass)  # 3.0.0: the built-in battery profiles and the daily fetch
     return True
 
 
@@ -172,16 +178,16 @@ class ReportView(HomeAssistantView):
 
 
 REFRESH_NOTICE = {
-    "nl": ("Batterijcapaciteit: vernieuw de pagina",
-           "De monitor is net toegevoegd. Vernieuw de pagina één keer om **Batterijcapaciteit** te openen: "
+    "nl": ("BattCap Pro: vernieuw de pagina",
+           "De monitor is net toegevoegd. Vernieuw de pagina één keer om **BattCap Pro** te openen: "
            "in een browser met **Ctrl+F5**, in de Home Assistant-app door de app helemaal te sluiten en opnieuw te openen. "
            "Anders zie je de melding *Timeout waiting for strategy element*. Dit is alleen de eerste keer nodig."),
-    "de": ("Batteriekapazität: Seite neu laden",
-           "Der Monitor wurde gerade hinzugefügt. Lade die Seite einmal neu, um **Batteriekapazität** zu öffnen: "
+    "de": ("BattCap Pro: Seite neu laden",
+           "Der Monitor wurde gerade hinzugefügt. Lade die Seite einmal neu, um **BattCap Pro** zu öffnen: "
            "im Browser mit **Strg+F5**, in der Home-Assistant-App, indem du die App ganz schließt und neu öffnest. "
            "Sonst erscheint die Meldung *Timeout waiting for strategy element*. Das ist nur beim ersten Mal nötig."),
-    "en": ("Battery capacity: refresh the page",
-           "The monitor was just added. Refresh the page once to open **Battery capacity**: "
+    "en": ("BattCap Pro: refresh the page",
+           "The monitor was just added. Refresh the page once to open **BattCap Pro**: "
            "in a browser with **Ctrl+F5**, in the Home Assistant app by closing the app completely and opening it again. "
            "Otherwise you see the message *Timeout waiting for strategy element*. This is only needed the first time."),
 }

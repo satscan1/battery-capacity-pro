@@ -1,6 +1,6 @@
 {
   "domain": "marstek_capacity_monitor",
-  "name": "Marstek Capacity Monitor",
+  "name": "Battery Capacity Pro",
   "after_dependencies": [
     "recorder"
   ],
@@ -15,10 +15,10 @@
     "lovelace",
     "repairs"
   ],
-  "documentation": "https://github.com/satscan1/marstek-capacity-monitor",
+  "documentation": "https://github.com/satscan1/battery-capacity-pro",
   "integration_type": "device",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/satscan1/marstek-capacity-monitor/issues",
+  "issue_tracker": "https://github.com/satscan1/battery-capacity-pro/issues",
   "requirements": [],
-  "version": "2.0.1"
+  "version": "3.0.0"
 }

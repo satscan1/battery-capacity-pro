@@ -1,4 +1,4 @@
-"""EMS connection of Marstek Capacity Monitor (2.0.0): the Home Assistant side.
+"""EMS connection of Battery Capacity Pro (2.0.0): the Home Assistant side.
 
 The calculations and the contract are in ``ems_koppeling`` (no Home Assistant imports). Here:
 
@@ -284,7 +284,7 @@ class _EmsBase(RestoreEntity, SensorEntity):
         self._attr_unique_id = EK.unique_id(runner.bid, key, health)
         self.entity_id = EK.entity_id(runner.bid, key, health)
         self._attr_translation_key = ("ems_capacity" if key == "capaciteit" else "ems_cycles") + ("_health" if health else "")
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name=entry.title, manufacturer="Marstek Capacity Monitor", model="DC capacity monitor")
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name=entry.title, manufacturer="Battery Capacity Pro", model="DC capacity monitor")
 
     def _version(self) -> str:
         return str(getattr(self._r.monitor, "app_version", "?"))

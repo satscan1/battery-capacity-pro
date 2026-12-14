@@ -1,7 +1,7 @@
 """The integration's own dashboard in the sidebar (0.5.1).
 
-After installing and adding the first battery, "Battery capacity" (NL
-"Batterijcapaciteit") appears in the sidebar by itself. The dashboard is the
+After installing and adding the first battery, "BattCap Pro" (NL
+"BattCap Pro") appears in the sidebar by itself. The dashboard is the
 strategy `custom:marstek-capacity`, so it finds every battery of the monitor and
 arranges 1 to 9 batteries without the user doing anything.
 
