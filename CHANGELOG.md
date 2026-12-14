@@ -1,5 +1,19 @@
 # Changelog
 
+## v3.0.1 — 2026-12-14
+
+After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset the frontend cache in the app).
+
+Repair version after the first tests on a real installation.
+
+- **The Choose window of the AC measurement works.** Under Settings → Experiment → AC measurement, the windows for the AC power sensor and the two AC counters said "Nothing found" at once, also when empty and while typing, so you could not choose yourself. The list was filtered on units, and these three had none. They now list power sensors (W, kW) and energy counters (Wh, kWh, MWh). The windows for the charge level, the power and the cell voltage and temperature were checked: they were fine.
+- **The AC discharge counter is found too.** When the monitor did not know a discharge counter yet (a battery added without one), the AC measurement did not suggest "energy out", also when the sensor was there. It now looks for it by name, as it already did for "energy in" (for example `…total_discharging_energy`). A counter the monitor already knows still goes first.
+- **The (i) text of the AC measurement** showed `\n\n` instead of a blank line, in Dutch, English and German. All other texts were checked for the same mistake.
+- **Report window for another brand.** The choice "For Marstek" is now "For the manufacturer" (nl: "Voor de fabrikant", de: "Für den Hersteller") for a battery of another brand, and the status word in its report is "Report to the manufacturer" instead of "Report to Marstek". Marstek stays as it was.
+- **Red line of another brand.** A battery of another brand that still has the standard red limit (75 %) now has its red line at the end percentage of its own manufacturer (for example 80 % for the Anker SOLIX Solarbank Max AC), in the chart, the colours and the settings. A value you set yourself stays. Marstek stays at 75 %.
+- **Label in the settings.** "Red threshold (report to Marstek)" is "Red threshold (report to the manufacturer)" for a battery of another brand.
+- **A logical order in every Choose window** (charge level, power, cell voltage and temperature, AC power and the AC counters). The sensor that fits best is at the top: first the sensors of the same Home Assistant device as the battery that also fit the field (unit, device class and name, Wh counters too), then the other sensors of that device, then fitting sensors of other devices, then the rest. The current choice is marked with a tick. Searching still works over everything. This is the same for every brand; without a device only the last three groups count.
+
 ## v3.0.0 — 2026-12-14
 
 After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset the frontend cache in the app).
