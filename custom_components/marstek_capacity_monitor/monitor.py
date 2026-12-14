@@ -131,6 +131,16 @@ def entry_setting(entry: ConfigEntry, key: str) -> Any:
     return DEFAULTS.get(key)
 
 
+def red_pct_of(entry: ConfigEntry) -> float:
+    """The red line in % of new (3.0.1). A battery of another brand (profile) that still has the standard 75 % follows the end percentage
+    of its own manufacturer: the line to report at is the one of that manufacturer, not the one of Marstek. Marstek and a value the
+    user set (anything but the standard) stay as they are."""
+    red = float(entry_setting(entry, CONF_RED_PCT))
+    if entry.data.get(CONF_PROFILE) and red == float(DEFAULTS[CONF_RED_PCT]):
+        return float(entry_setting(entry, CONF_CYCLE_EOL))
+    return red
+
+
 def spec_from_entry(entry: ConfigEntry) -> BatterySpec:
     raw_date = entry_setting(entry, CONF_PURCHASE_DATE)
     purchase = None
@@ -144,7 +154,7 @@ def spec_from_entry(entry: ConfigEntry) -> BatterySpec:
         reserve_kwh=float(entry_setting(entry, CONF_RESERVE_KWH)),
         purchase_date=purchase,
         warranty_years=float(entry_setting(entry, CONF_WARRANTY_YEARS)),
-        red_pct=float(entry_setting(entry, CONF_RED_PCT)),
+        red_pct=red_pct_of(entry),
         tolerance_pct=float(entry_setting(entry, CONF_TOLERANCE_PCT)),
         cycle_life=float(entry_setting(entry, CONF_CYCLE_LIFE)),
         cycle_eol_pct=float(entry_setting(entry, CONF_CYCLE_EOL)),
@@ -574,10 +584,17 @@ class BatteryMonitor:
             "app_version": self.app_version,
             "ha_version": ha_version,
             "language": (self.hass.config.language or "en")[:2],
+            "brand": self.brand_name,
         }
         return mcm_export.build(
             variant, self._battery_info(), data if data is not None else self._data(), summary, meta
         )
+
+    @property
+    def brand_name(self) -> str:
+        """The brand of a battery of another brand (3.0.1), the first part of its profile id; empty for Marstek. The report and the card
+        only use it to know that this is not a Marstek battery."""
+        return str(self.profile[0]).split(".")[0] if self.profile else ""
 
     def report_html(self, variant: str) -> str:
         return mcm_export.render_html(self.export(variant))

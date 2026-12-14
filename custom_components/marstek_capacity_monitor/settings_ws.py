@@ -65,6 +65,7 @@ from .const import (
 )
 from .discovery import find_candidates, looks_like_ac
 from .ignored import KEY as IGNORED_KEY, ignored_ids
+from .monitor import entry_setting, red_pct_of
 from .profiles_update import find_profile_candidates
 
 # Number fields: (min, max, step). The same limits as the options form.
@@ -120,6 +121,17 @@ def _texts(lang: str) -> dict[str, Any]:
     return _TEXTS.get(lang) or _TEXTS.get("en", {})
 
 
+def _texts_for(entry, lang: str) -> dict[str, Any]:
+    """The texts of the window. A battery of another brand has no "report to Marstek": its red line is the one of its manufacturer (3.0.1)."""
+    texts = _texts(lang)
+    if not entry.data.get(CONF_PROFILE):
+        return texts
+    label, help_ = dict(texts["label"]), dict(texts["help"])
+    label[CONF_RED_PCT] = label.get("red_pct_brand", label.get(CONF_RED_PCT))
+    help_[CONF_RED_PCT] = help_.get("red_pct_brand", help_.get(CONF_RED_PCT))
+    return {**texts, "label": label, "help": help_}
+
+
 def _entry(hass: HomeAssistant, entry_id: str):
     entry = hass.config_entries.async_get_entry(entry_id)
     if entry is None or entry.domain != DOMAIN:
@@ -149,6 +161,7 @@ def _current(entry) -> dict[str, Any]:
         if key in BOOLS:
             value = bool(value)
         out[key] = value if value is not None else ("" if key in CELL_SENSORS or key in AC_SENSORS or key == CONF_PURCHASE_DATE else None)
+    out[CONF_RED_PCT] = red_pct_of(entry)  # the window shows the line the monitor really uses (another brand: the end percentage of the manufacturer)
     return out
 
 
@@ -193,7 +206,7 @@ def ws_get(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
             "ignored": _ignored_list(hass),
             "share": _share_info(hass, entry),
             "ac": {"sensors": {key: _sensor(hass, values.get(key)) for key in AC_SENSORS}, "suggest": _ac_suggest(hass, entry)},
-            "texts": _texts(msg.get("lang") or (hass.config.language or "en")[:2]),
+            "texts": _texts_for(entry, msg.get("lang") or (hass.config.language or "en")[:2]),
         },
     )
 
@@ -273,6 +286,9 @@ def ws_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     if values.get(CONF_MODEL) is None:
         values.pop(CONF_MODEL, None)  # never store an empty model
         current.pop(CONF_MODEL, None)
+    # Another brand that follows the end percentage of its manufacturer keeps following it, unless the user moved the red line
+    if values[CONF_RED_PCT] == current[CONF_RED_PCT] and red_pct_of(entry) != float(entry_setting(entry, CONF_RED_PCT)):
+        values[CONF_RED_PCT] = current[CONF_RED_PCT] = float(DEFAULTS[CONF_RED_PCT])
     if values != current:
         # Saving reloads the battery (update listener), as the form does
         hass.config_entries.async_update_entry(entry, options={**kept, **values})

@@ -246,6 +246,7 @@ STATUS_SENSOR = CapacitySensorDescription(
     status_only=True,
     value_fn=lambda m: m.status.get("state"),
     attrs_fn=lambda m: {k: v for k, v in m.status.items() if k != "state"}
+    | {"brand": m.brand_name}  # 3.0.1: the brand of a battery of another brand, empty for Marstek
     | {"version": m.hass.data.get(f"{DOMAIN}_version"), "card_code": m.hass.data.get(f"{DOMAIN}_card_code")},
 )
 

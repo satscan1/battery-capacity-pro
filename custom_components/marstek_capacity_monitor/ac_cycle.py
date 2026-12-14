@@ -146,6 +146,7 @@ class AcCycleTracker:
 
 # ---------------------------------------------------------------- finding the sources next to a battery
 CHARGE_COUNTER_RE = re.compile(r"total_charg(ing|e)_energy|energy_charged|charged_energy_total|total_energy_in")
+DISCHARGE_COUNTER_RE = re.compile(r"total_discharg(ing|e)_energy|energy_discharged|discharged_energy_total|total_energy_out")
 AC_POWER_RE = re.compile(r"(^|_)ac_power($|_)")
 ENERGY_UNITS = ("Wh", "kWh", "MWh")
 POWER_UNITS = ("W", "kW")
@@ -170,6 +171,8 @@ def suggest(entities: list[dict[str, Any]], soc_entity: str, out_counter: str | 
             found.setdefault("power", eid)
         elif CHARGE_COUNTER_RE.search(oid) and e.get("unit") in ENERGY_UNITS:
             found.setdefault("charge", eid)
-    if out_counter:
+        elif DISCHARGE_COUNTER_RE.search(oid) and e.get("unit") in ENERGY_UNITS:
+            found.setdefault("discharge", eid)
+    if out_counter:  # the counter the monitor already knows goes before what the name search found
         found["discharge"] = out_counter
     return found
