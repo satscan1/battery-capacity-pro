@@ -140,6 +140,8 @@ BRAND_LABEL = {
     "de": "＋ Andere Marke",
 }
 
+VIA_EMS_LABEL = {"en": "via EMS", "nl": "via EMS", "de": "über EMS"}
+
 CURRENT = "current"
 CURRENT_LABEL = {
     "en": "✓ Keep the current sensors: ",
@@ -256,8 +258,9 @@ def _validate_spec(data: dict[str, Any]) -> dict[str, str]:
 
 
 from . import profiles as PR
-from .const import pair_power_entity
-from .profiles_update import async_ensure_catalog, find_profile_candidates, get_catalog
+from .const import MODEL_PRESETS, pair_power_entity
+from .ems_lezen import SPECS, SharedBattery, find_shared, merge_specs
+from .profiles_update import async_ensure_catalog, find_profile_candidates, get_catalog, not_measurable_sensors
 
 BRAND = "brand"  # the choice "another brand" in the first step
 
@@ -276,6 +279,9 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
         self._profile: dict[str, Any] = {}  # another brand (3.0.0): profile_id, variant, connection, dc, pair
         self._spec_known: dict[str, Any] = {}  # what the profile knows of the settings (shown filled in)
         self._spec_empty: tuple[str, ...] = ()  # what it does not know: the user fills it in, no standard value
+        self._shared_candidates: list[SharedBattery] = []  # connected to the EMS (3.1.0): the batteries that another app knows
+        self._shared: SharedBattery | None = None  # the one that was chosen: it only fills in, what the user enters goes first
+        self._shared_side_asked = False
 
     def _default_id(self) -> str:
         used = {e.unique_id for e in self._async_current_entries()}
@@ -295,17 +301,23 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
         await async_ensure_catalog(self.hass)  # the battery profiles, also before the first battery is added
         if user_input is None:
             configured = {e.data.get(CONF_SOC_ENTITY) for e in existing}
-            self._candidates = find_candidates(self.hass, exclude_soc=configured)
+            self._candidates = find_candidates(self.hass, exclude_soc=configured | not_measurable_sensors(self.hass))
             # Other brands (3.0.0), by the battery profiles; never Marstek, that stays on the route above
             self._profile_candidates = find_profile_candidates(
                 self.hass, exclude_soc=configured | {c.soc_entity for c in self._candidates}
             )
-            if not self._candidates and not self._profile_candidates and not get_catalog(self.hass).models():
+            shared = find_shared(self.hass, existing, get_catalog(self.hass))  # (nothing when not connected to the EMS)
+            self._shared_candidates = shared.offered
+            self._candidates = [c for c in self._candidates if not shared.covers(c.soc_entity)]
+            self._profile_candidates = [c for c in self._profile_candidates if not shared.covers(c.soc_entity)]
+            if not self._candidates and not self._profile_candidates and not self._shared_candidates and not get_catalog(self.hass).models():
                 return await self.async_step_details()
         else:
             choice = user_input[CONF_CANDIDATE]
             if choice == BRAND:
                 return await self.async_step_brand()
+            if choice.startswith("e"):
+                return await self._shared_start(self._shared_candidates[int(choice[1:])])
             if choice.startswith("p"):
                 found = self._profile_candidates[int(choice[1:])]
                 self._proposal = {CONF_NAME: found.name, CONF_SOC_ENTITY: found.soc_entity}
@@ -324,7 +336,14 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
                 }
             return await self.async_step_details()
 
+        via = VIA_EMS_LABEL.get((self.hass.config.language or "en")[:2], VIA_EMS_LABEL["en"])
         options = [
+            selector.SelectOptionDict(
+                value=f"e{i}", label=f"{c.name}  " + (f"[{c.label}]  " if c.label else "") + f"({c.soc_entity} + {c.power_entity})  · {via}"
+            )
+            for i, c in enumerate(self._shared_candidates)
+        ]
+        options += [
             selector.SelectOptionDict(
                 value=str(i), label=f"{c.name}  ({c.soc_entity} + {c.power_entity})"
             )
@@ -355,7 +374,7 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=schema,
             description_placeholders={
-                "count": str(len(self._candidates) + len(self._profile_candidates)),
+                "count": str(len(self._candidates) + len(self._profile_candidates) + len(self._shared_candidates)),
                 "max": str(MAX_BATTERIES),
             },
         )
@@ -383,12 +402,16 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
                 # Warn once; submitting again with the same sensor accepts it.
                 self._ac_confirmed = power
                 errors[CONF_POWER_ENTITY] = "looks_like_ac"
+            elif self._shared is not None and not self._shared.legacy and not self._profile and not power:
+                errors[CONF_POWER_ENTITY] = "power_required"
             else:
                 # raise_on_progress=False: an earlier, abandoned attempt with the
                 # same id must not block a new one.
                 await self.async_set_unique_id(battery_id, raise_on_progress=False)
                 self._abort_if_unique_id_configured()
                 self._data = {**user_input, CONF_BATTERY_ID: battery_id}
+                if self._shared is not None and not self._profile.get("profile_id"):
+                    return await self._shared_next()
                 if self._profile:
                     return await self.async_step_profile_model()
                 return await self.async_step_model()
@@ -411,6 +434,7 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
             CONF_NAME: default_id.upper(),
             **self._proposal,
             **cells,
+            **self._shared_temps(),
             **(user_input or {}),
         }
         schema = vol.Schema(
@@ -460,6 +484,9 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors[CONF_MODEL] = "power_required"
         if user_input is not None and not errors:
             model = user_input[CONF_MODEL]
+            if self._shared is not None:
+                if (done := await self._shared_model(model)) is not None:
+                    return done
             if model in PACK_MODELS:
                 return await self.async_step_packs()
             if model == MODEL_OTHER:
@@ -467,6 +494,8 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
             return self._create(preset_for(model))
 
         guess = guess_model(self.hass, self._data[CONF_SOC_ENTITY]) or MODEL_E_V12
+        if self._shared is not None and self._shared.legacy_model:
+            guess = self._shared.legacy_model
         schema = vol.Schema(
             {
                 vol.Required(CONF_MODEL, default=guess): selector.SelectSelector(
@@ -517,7 +546,8 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
         """Another brand: the version and the installation date. The factory data come from the profile."""
         catalog = get_catalog(self.hass)
         profile = catalog.profiles.get(self._profile.get("profile_id"))
-        if profile is None:
+        offered = PR.measurable_variants(profile, self._profile.get("connection")) if profile else []
+        if not offered:
             return self.async_abort(reason="ac_only")
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -527,8 +557,8 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._profile["variant"] = user_input["variant"]
                 self._data[CONF_PURCHASE_DATE] = user_input[CONF_PURCHASE_DATE]
                 return await self._profile_next()
-        variants = [selector.SelectOptionDict(value=v["id"], label=v["name"]) for v in profile["variants"]]
-        default = self._profile.get("variant") or profile["variants"][0]["id"]
+        variants = [selector.SelectOptionDict(value=v["id"], label=v["name"]) for v in offered]
+        default = self._profile.get("variant") or offered[0]["id"]
         schema = vol.Schema(
             {
                 vol.Required("variant", default=default): selector.SelectSelector(
@@ -551,6 +581,8 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
         dc = PR.effective_dc(*found, self._profile.get("connection"))
         if self._profile.get("dc") is False:
             dc = False  # the sensor that was found is the AC side
+        if self._shared is not None and dc is not False:
+            dc = self._shared.dc  # what the other app says of this connection
         if dc is False:
             return self.async_abort(reason="ac_only")
         if dc is None:
@@ -560,16 +592,80 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_side(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """The profile does not say which side the power sensor measures: ask (DC, or AC which cannot be measured yet)."""
+        """The profile does not say which side the power sensor measures: ask. Only DC is measured."""
         if user_input is not None:
             if user_input["side"] != "dc":
                 return self.async_abort(reason="ac_only")
+            if self._shared is not None and not self._profile.get("profile_id"):
+                self._shared_side_asked = True
+                return await self._shared_next()
             return await self._profile_create()
         schema = vol.Schema(
             {vol.Required("side", default="dc"): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=["dc", "ac"], translation_key="side", mode=selector.SelectSelectorMode.LIST))}
         )
         return self.async_show_form(step_id="side", data_schema=schema, description_placeholders={"name": self._data[CONF_NAME]})
+
+    # ---- a battery that another app knows (3.1.0, only when connected to the EMS): the steps of always, filled in with what that app says
+    async def _shared_start(self, battery: SharedBattery) -> ConfigFlowResult:
+        self._shared = battery
+        self._proposal = {CONF_NAME: battery.name, CONF_SOC_ENTITY: battery.soc_entity}
+        if battery.power_discharge:
+            self._proposal.update({CONF_POWER_CHARGE_ENTITY: battery.power_entity, CONF_POWER_DISCHARGE_ENTITY: battery.power_discharge})
+            self._profile = {"pair": True}
+        else:
+            self._proposal[CONF_POWER_ENTITY] = battery.power_entity
+        if not battery.legacy and battery.profile_id in get_catalog(self.hass).profiles:
+            self._profile = {"profile_id": battery.profile_id, "variant": battery.variant, "connection": None, "dc": battery.dc, "pair": bool(battery.power_discharge)}
+        return await self.async_step_details()
+
+    def _shared_temps(self) -> dict[str, str]:
+        if self._shared is None:
+            return {}
+        found = {CONF_TEMP_MAX_ENTITY: self._shared.temp_max, CONF_TEMP_MIN_ENTITY: self._shared.temp_min}
+        return {k: v for k, v in found.items() if v}
+
+    async def _shared_next(self) -> ConfigFlowResult:
+        """After the sensors, for a battery without a profile here: the side when it is not known, then the models of Marstek or the numbers."""
+        if self._shared.dc is None and not self._shared_side_asked:
+            return await self.async_step_side()
+        if self._data.get(CONF_POWER_CHARGE_ENTITY) and self._data.get(CONF_POWER_DISCHARGE_ENTITY):
+            self._data[CONF_POWER_ENTITY] = pair_power_entity(self._data[CONF_BATTERY_ID])
+        if self._shared.legacy:
+            return await self.async_step_model()
+        self._data[CONF_MODEL] = MODEL_OTHER
+        return await self._shared_numbers({})
+
+    async def _shared_model(self, model: str) -> ConfigFlowResult | None:
+        """A model of Marstek was chosen: with the numbers of the other app, unless the user chose another model than that app says."""
+        if self._shared.legacy_model not in (None, model):
+            return None
+        if model not in PACK_MODELS:
+            return await self._shared_numbers(preset_for(model))
+        packs = self._shared_packs(MODEL_PRESETS[model][CONF_NOMINAL_KWH], self._shared.variant)
+        if not packs:
+            return None
+        self._data[CONF_PACKS] = packs
+        return await self._shared_numbers(preset_for(model, packs))
+
+    def _shared_packs(self, per_pack: float | None, variant: str | None) -> int | None:
+        """The number of packs that fits the capacity the other app gives, or None (then the user is asked)."""
+        total = self._shared.specs.get(CONF_NOMINAL_KWH) if self._shared is not None and self._shared.variant in (None, variant) else None
+        if not total or not per_pack:
+            return None
+        packs = round(total / per_pack)
+        return packs if 1 <= packs <= MAX_PACKS and abs(packs * per_pack - total) <= 0.02 * total else None
+
+    async def _shared_numbers(self, known: dict[str, Any]) -> ConfigFlowResult:
+        """The numbers of the other app go over the factory data. Where they differ, or where something is not known, the user sees them first."""
+        numbers = merge_specs(known, self._shared.specs)
+        empty = tuple(k for k in SPECS if k not in numbers)
+        if numbers == known and not empty:
+            return self._create(known)
+        self._spec_known, self._spec_empty = numbers, empty
+        if empty and self._data.get(CONF_PROFILE):
+            self._data[CONF_PROFILE_ENTERED] = list(empty)
+        return await self.async_step_specs()
 
     async def _profile_create(self) -> ConfigFlowResult:
         catalog = get_catalog(self.hass)
@@ -581,12 +677,17 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
             # two power sensors: the monitor works with the net power that the integration calculates from them
             self._data[CONF_POWER_ENTITY] = pair_power_entity(self._data[CONF_BATTERY_ID])
         if variant["capacity"].get("per_pack"):
+            if packs := self._shared_packs(variant["capacity"]["nominal_kwh"], variant["id"]):
+                self._data[CONF_PACKS] = packs
+                return await self._profile_numbers(variant, packs)
             return await self.async_step_profile_packs()
         return await self._profile_numbers(variant, 1)
 
     async def _profile_numbers(self, variant: dict[str, Any], packs: int) -> ConfigFlowResult:
         """What the profile knows goes in; what it does not know the user fills in (no standard value of another battery is used)."""
         known = PR.preset(variant, packs)
+        if self._shared is not None and self._shared.variant in (None, variant["id"]):
+            return await self._shared_numbers(known)
         self._spec_known = known
         self._spec_empty = tuple(PR.unknown_keys(variant))
         if self._spec_empty:

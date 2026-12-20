@@ -1,7 +1,7 @@
-"""Battery profiles (3.0.0, klus 3; no Home Assistant imports).
+"""Battery profiles (3.0.0; no Home Assistant imports).
 
 A profile describes a battery model: how to recognise it, which sensor is which, factory capacity and reserve, warranty. The files are
-plain JSON in the format of ``satscan-battery-profiles`` (schema_version 1). A copy is built in (``profile_data/``); a newer set is fetched
+plain JSON in the format of ``satscan-battery-profiles`` (schema_version 2). A copy is built in (``profile_data/``); a newer set is fetched
 now and then (``profiles_update.py``). Everything is checked against the schema first: a file that does not fit is left out.
 
 Marstek stays on the old route (``discovery.py`` and the list of models in ``const.py``): the brands in ``LEGACY_BRANDS`` are never
@@ -15,7 +15,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+# ``meetbaar`` of a connection or variant. True: the battery side (DC) can be measured. False: it can not (only the AC side, or certainly nothing);
+# such a battery is in the database for the other apps and is not shown here. None: not known, the add form asks.
+SIDES = {"dc": True, "alleen_ac": False, "geen": False, "onbekend": None}
 LEGACY_BRANDS = frozenset({"marstek"})
 DATA_DIR = Path(__file__).parent / "profile_data"
 PATH_OK = re.compile(r"^(?:profiles/[a-z0-9_]+/[a-z0-9_]+|brands/[a-z0-9_]+)\.json$")
@@ -102,13 +105,19 @@ class Catalog:
         return (self.brands.get(brand) or {}).get("name") or brand
 
     def models(self, skip: frozenset[str] = LEGACY_BRANDS) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-        """(profile, variant) of every model that is not on the old route, by brand, model and the order of the variants."""
+        """(profile, variant) of every model that can be added here (the battery side can be measured, or it is not known) and is not on the old route,
+        by brand, model and the order of the variants."""
         out = []
         for p in sorted(self.profiles.values(), key=lambda p: (self.brand_name(p["brand"]).lower(), p["model"].lower())):
             if p["brand"] in skip:
                 continue
-            out += [(p, v) for v in p["variants"]]
+            out += [(p, v) for v in measurable_variants(p)]
         return out
+
+    @staticmethod
+    def can_be_measured(profile: dict[str, Any]) -> bool:
+        """The battery side of at least one version can be measured, or that is not known."""
+        return bool(measurable_variants(profile))
 
     def variant(self, profile_id: str, variant_id: str | None) -> tuple[dict[str, Any], dict[str, Any]] | None:
         p = self.profiles.get(profile_id)
@@ -140,11 +149,22 @@ class Catalog:
 
 
 def effective_dc(profile: dict[str, Any], variant: dict[str, Any] | None, connection_id: str | None = None) -> bool | None:
-    """True: the battery side (DC) can be measured. False: only the AC side. None: not known. A variant can say it itself."""
-    if variant is not None and "dc_measurement" in variant:
-        return variant["dc_measurement"]
+    """True: the battery side (DC) can be measured. False: it can not. None: not known. A variant can say it itself."""
+    if variant is not None and "meetbaar" in variant:
+        return SIDES[variant["meetbaar"]]
     conns = [c for c in profile["connections"] if connection_id is None or c["id"] == connection_id]
-    values = {c["dc_measurement"] for c in conns}
+    values = {SIDES[c["meetbaar"]] for c in conns}
+    return values.pop() if len(values) == 1 else None
+
+
+def measurable_variants(profile: dict[str, Any], connection_id: str | None = None) -> list[dict[str, Any]]:
+    """The variants whose battery side (DC) can be measured, or of which that is not known."""
+    return [v for v in profile["variants"] if effective_dc(profile, v, connection_id) is not False]
+
+
+def _found_dc(profile: dict[str, Any], variant: dict[str, Any] | None, connection_id: str) -> bool | None:
+    """``effective_dc`` of a battery that was found. The version is not known: what all versions say, or None when they differ."""
+    values = {effective_dc(profile, v, connection_id) for v in ([variant] if variant else profile["variants"])}
     return values.pop() if len(values) == 1 else None
 
 
@@ -181,7 +201,7 @@ def known_numbers(variant: dict[str, Any]) -> bool:
     return variant["capacity"]["nominal_kwh"] is not None and variant["capacity"]["reserve_kwh"] is not None
 
 
-# ---------------------------------------------------------------- frozen values (3.0.0, klus 9)
+# ---------------------------------------------------------------- frozen values (3.0.0)
 # A value confirmed by a source of the manufacturer (data sheet, warranty terms, manual) is frozen: ``frozen`` of the variant names the field, the
 # source and the date. A frozen value is the truth. Reports of users cannot change it. Only a newer source of the manufacturer can, and the change
 # is told in the changelog of the set (``changes``: profile, variant, field, source).
@@ -310,7 +330,7 @@ class ProfileCandidate:
     profile_id: str
     variant: str | None
     connection: str
-    dc: bool | None  # of the power sensor that was found: True = battery side, False = AC side, None = not known
+    dc: bool | None  # of the power sensor that was found: True = battery side, None = not known (False = AC side: never offered)
     power_discharge: str = ""  # a battery with two power sensors (charging, discharging; both positive): the second one (``power_entity`` is the first)
 
 
@@ -346,7 +366,8 @@ def find(catalog: Catalog, entities: list[dict[str, Any]], exclude_soc: set[str]
     """The batteries of the models in the catalog (without the old route) that are in ``entities``.
 
     ``entities``: dicts with ``entity_id``, ``platform``, ``unique_id``, ``device_id`` and ``device_text`` (name, model and maker of the device).
-    A battery needs its charge sensor and a power sensor (DC when the profile has one, else AC) of the same device."""
+    A battery needs its charge sensor and a power sensor of the battery side (DC) of the same device. A battery that can only be measured on the
+    AC side, or not at all, is left out (3.1.0)."""
     found: list[ProfileCandidate] = []
     used_power: set[str] = set()
     for p in sorted(catalog.profiles.values(), key=lambda p: p["id"]):
@@ -360,7 +381,6 @@ def find(catalog: Catalog, entities: list[dict[str, Any]], exclude_soc: set[str]
                     and (not only or re.search(only, re.sub(r"\s+", "_", (e.get("device_text") or "").lower())))]
             socs = [(e, h) for e in pool if e["entity_id"] not in exclude_soc and (h := _role_hit(roles["soc"], e)) is not None]
             for soc, hit in sorted(socs, key=lambda x: x[0]["entity_id"]):
-                side, power = None, None
                 if "power_dc_charge" in roles and "power_dc_discharge" in roles and "power_dc" not in roles:
                     # two power sensors, one for charging and one for discharging (3.0.0): both are needed
                     pair = []
@@ -371,31 +391,51 @@ def find(catalog: Catalog, entities: list[dict[str, Any]], exclude_soc: set[str]
                         continue
                     text = re.sub(r"\s+", "_", (soc.get("device_text") or "").lower())
                     variant = next((v for v in p["variants"] if v.get("match") and re.search(v["match"], text)), None)
+                    dc = _found_dc(p, variant, conn["id"])
+                    if dc is False:
+                        continue
                     used_power.update(e["entity_id"] for e in pair)
                     name = soc.get("device_name") or (catalog.label(p, variant) if variant else f"{catalog.brand_name(p['brand'])} {p['model']}")
                     found.append(ProfileCandidate(name, soc["entity_id"], pair[0]["entity_id"], p["id"], variant["id"] if variant else None, conn["id"],
-                                                  effective_dc(p, variant, conn["id"]), pair[1]["entity_id"]))
+                                                  dc, pair[1]["entity_id"]))
                     continue
-                for name, is_dc in (("power_dc", True), ("power_ac", False)):
-                    if name not in roles:
-                        continue
-                    for e in pool:
-                        h = _role_hit(roles[name], e)
-                        if h is not None and e["entity_id"] != soc["entity_id"] and e["entity_id"] not in used_power and _same_group(soc, e, hit, h):
-                            side, power = is_dc, e
-                            break
-                    if power:
-                        break
+                if "power_dc" not in roles:
+                    continue
+                power = next((e for e in pool if (h := _role_hit(roles["power_dc"], e)) is not None and e["entity_id"] != soc["entity_id"]
+                              and e["entity_id"] not in used_power and _same_group(soc, e, hit, h)), None)
                 if power is None:
                     continue
                 text = re.sub(r"\s+", "_", (soc.get("device_text") or "").lower())
                 variant = next((v for v in p["variants"] if v.get("match") and re.search(v["match"], text)), None)
-                dc = side if side is False else effective_dc(p, variant, conn["id"])
+                dc = _found_dc(p, variant, conn["id"])
+                if dc is False:
+                    continue
                 used_power.add(power["entity_id"])
                 name = soc.get("device_name") or (catalog.label(p, variant) if variant else f"{catalog.brand_name(p['brand'])} {p['model']}")
                 found.append(ProfileCandidate(name, soc["entity_id"], power["entity_id"], p["id"], variant["id"] if variant else None, conn["id"], dc))
     return found
 
+
+def not_measurable(catalog: Catalog, entities: list[dict[str, Any]], skip: frozenset[str] = LEGACY_BRANDS) -> set[str]:
+    """The sensors of batteries that the catalog knows and whose battery side (DC) can not be measured: the search by name must not offer them either.
+
+    Only a profile that names its integration counts. The sensors of that integration on the same device go along; a device that also fits a
+    profile that can be measured (or of which that is not known) is left alone."""
+    no: set[tuple[str, str]] = set()
+    yes: set[tuple[str, str]] = set()
+    for p in catalog.profiles.values():
+        if p["brand"] in skip:
+            continue
+        for conn in p["connections"]:
+            for e in entities:
+                if e.get("platform") not in conn["integrations"] or _role_hit(conn["roles"]["soc"], e) is None:
+                    continue
+                text = re.sub(r"\s+", "_", (e.get("device_text") or "").lower())
+                if conn.get("device_match") and not re.search(conn["device_match"], text):
+                    continue
+                variant = next((v for v in p["variants"] if v.get("match") and re.search(v["match"], text)), None)
+                (no if _found_dc(p, variant, conn["id"]) is False else yes).add((e["platform"], e.get("device_id") or e["entity_id"]))
+    return {e["entity_id"] for e in entities if (e.get("platform"), e.get("device_id") or e["entity_id"]) in no - yes}
 
 
 # ---------------------------------------------------------------- a battery with a charging and a discharging power sensor
@@ -417,7 +457,7 @@ def net_power(charge_w: float | None, discharge_w: float | None) -> float | None
     return round(charge_w - discharge_w, 1)
 
 
-# ---------------------------------------------------------------- sharing a profile (3.0.0, klus 9)
+# ---------------------------------------------------------------- sharing a profile (3.0.0)
 def sensor_tail(entity_id: str, device_name: str | None) -> str:
     """The end of an entity id without the name of the device in front of it (letters, digits and underscores only). The user sees it and can change it."""
     oid = entity_id.split(".", 1)[-1].lower()

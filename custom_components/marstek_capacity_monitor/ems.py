@@ -29,11 +29,12 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import ems_koppeling as EK
-from .const import CONF_BATTERY_ID, DOMAIN, EXTRAS_RECHECK_S
+from . import ems_lezen as EL
+from .const import CONF_BATTERY_ID, DOMAIN, EXTRAS_RECHECK_S, PROFILE_OF_MODEL
 
 _LOGGER = logging.getLogger(__name__)
 
-HUB_KEY = f"{DOMAIN}_ems_hub"
+HUB_KEY = EK.HUB_KEY
 ISSUE_ID = "ems_aansluiten"
 FIRST_CHECK_S = 90  # the first search, after the other apps have had time to start
 
@@ -69,6 +70,8 @@ class EmsHub:
         self.gevonden: dict[str, Any] = {"gevonden": False, "apps": [], "ems_namen": 0}
         self._store: Store = Store(hass, 1, f"{DOMAIN}.ems")
         self._listeners: list[Any] = []
+        self.runners: dict[str, Any] = {}  # battery id -> its runner, only while the setting is on
+        self._gelezen: dict[str, dict[str, str]] = {}
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
@@ -94,6 +97,20 @@ class EmsHub:
         return lambda: self._listeners.remove(cb) if cb in self._listeners else None
 
     @callback
+    def gelezen(self) -> dict[str, dict[str, str]]:
+        """What is read from other apps, per battery (3.1.0), for the explanation of the dot. Off: nothing."""
+        return {bid: r.read_status() for bid, r in self.runners.items()} if self.aan else {}
+
+    @callback
+    def read_changed(self) -> None:
+        """Tell the switch (and so the card) only when something changed."""
+        now = self.gelezen()
+        if now != self._gelezen:
+            self._gelezen = now
+            for cb in list(self._listeners):
+                cb()
+
+    @callback
     def scan(self) -> dict[str, Any]:
         """Another SatScan app installed, or a sensor with the attribute ``ems_naam`` (not our own)."""
         domains = [d for d in EK.APPS if self.hass.config_entries.async_entries(d)]
@@ -109,6 +126,7 @@ class EmsHub:
         if found != before:
             for cb in list(self._listeners):
                 cb()
+        self.read_changed()
         if found["gevonden"] and not self.aan and not self.gevraagd:
             ir.async_create_issue(self.hass, DOMAIN, ISSUE_ID, is_fixable=True, is_persistent=False, severity=ir.IssueSeverity.WARNING,
                                   translation_key=ISSUE_ID, translation_placeholders={"found": describe(self.hass.config.language, found)})
@@ -170,6 +188,7 @@ class EmsRunner:
         self.units = {k: EK.Eenheid(k, self.bid) for k in EK.KEYS}
         self.ents: dict[tuple[str, bool], Any] = {}
         self._sig: dict[str, Any] = {}
+        self.profile_source: str | None = None  # the sensor of another app that gave the battery profile
         self._last_write: dict[str, float] = {}
         self._t0 = time.monotonic()
         self._unsubs: list[Any] = []
@@ -177,6 +196,8 @@ class EmsRunner:
     # -- life cycle
     @callback
     def start(self) -> None:
+        if (hub := get_hub(self.hass)) is not None:
+            hub.runners[self.bid] = self
         self._unsubs.append(async_dispatcher_connect(self.hass, self.monitor.signal, self._on_news))
         self._unsubs.append(async_dispatcher_connect(self.hass, self.monitor.status_signal, self._on_news))
         self._unsubs.append(async_track_time_interval(self.hass, self._on_cadence, timedelta(seconds=EK.CADANS[0])))
@@ -187,6 +208,8 @@ class EmsRunner:
         for u in self._unsubs:
             u()
         self._unsubs.clear()
+        if (hub := get_hub(self.hass)) is not None and hub.runners.get(self.bid) is self:
+            del hub.runners[self.bid]
 
     @callback
     def register(self, key: str, health: bool, entity: Any) -> None:
@@ -229,14 +252,31 @@ class EmsRunner:
         return {"usable_kwh": r.get("usable_kwh"), "nominal_kwh": r.get("nominal_kwh"), "measured_kwh": r.get("measured_kwh"),
                 "last_ts": lm.timestamp() if hasattr(lm, "timestamp") else None, "cycles": r.get("cycles"), "now_ts": time.time()}
 
+    def identity(self) -> dict[str, str]:
+        """Which battery this is (section 2a): its device in Home Assistant and its battery profile. The profile of another app is used only when the monitor
+        does not know it itself."""
+        device = EL.device_of(self.hass, self.soc)
+        profile = getattr(self.monitor, "profile", None) or PROFILE_OF_MODEL.get(getattr(self.monitor, "model", None) or "")
+        shared = None if profile else EL.shared_profile(self.hass, device)
+        self.profile_source = shared[0] if shared else None
+        return {"apparaat_id": device or EK.GEEN, "profiel": profile[0] if profile else shared[1] if shared else EK.ONBEKEND}
+
     def bronnen(self, key: str) -> list[dict[str, Any]]:
-        return EK.bronnen_lijst(key, self.soc, self.power, self.counter)
+        """The own sensors, and what is read from another app for this battery now: never required (section 5)."""
+        shared = [self.profile_source] + ([getattr(self.monitor, "temp_shared", None)] if key == "capaciteit" else [])
+        return EK.bronnen_lijst(key, self.soc, self.power, self.counter) + EK.contract.bronnen([(e, "canoniek", False) for e in shared if e])
+
+    def read_status(self) -> dict[str, str]:
+        """What became of the battery profile and the cell temperature of another app for this battery."""
+        return EL.read_status(self.hass, self.soc, self.profile_source is not None, getattr(self.monitor, "temp_max_entity", None))
 
     @callback
     def tick(self, forced: bool = False) -> None:
         for key in EK.KEYS:
             if (key, False) in self.ents and (key, True) in self.ents:
                 self.tick_key(key, forced)
+        if (hub := get_hub(self.hass)) is not None:
+            hub.read_changed()
 
     @callback
     def tick_key(self, key: str, forced: bool = False) -> None:
@@ -244,6 +284,7 @@ class EmsRunner:
         nu = dt_util.now().isoformat()
         start = time.monotonic()
         try:
+            u.identiteit = self.identity()
             weg, tijden = EK.bronnen_controle(key, self.soc, self.power, self.counter, self._get)
             if weg:
                 if time.monotonic() - self._t0 < EK.GRACE_S:
@@ -262,7 +303,7 @@ class EmsRunner:
 
     def _publish(self, key: str, forced: bool) -> None:
         u = self.units[key]
-        sig = (u.waarde, u.kwaliteit, u.status, u.fout, u.gebeurtenis, repr(sorted(u.extra.items())), u.bron_tot if u.status != "gezond" else "")
+        sig = (u.waarde, u.kwaliteit, u.status, u.fout, u.gebeurtenis, repr(sorted({**u.extra, **u.identiteit}.items())), repr(self.bronnen(key)), u.bron_tot if u.status != "gezond" else "")
         now = time.monotonic()
         if forced or sig != self._sig.get(key) or now - self._last_write.get(key, -1e9) >= EK.CADANS[0]:  # a forced tick (the hourly one, the first one) always writes
             self._sig[key], self._last_write[key] = sig, now

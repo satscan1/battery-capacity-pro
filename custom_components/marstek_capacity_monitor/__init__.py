@@ -26,7 +26,8 @@ from homeassistant.loader import async_get_integration
 
 from homeassistant.helpers.http import KEY_HASS
 
-from .const import BACKUP_URL, DOMAIN, KIND_CELLS, KIND_SOC, NOTIFY_ACTION_PREFIX, REPORT_URL
+from .const import BACKUP_URL, DOMAIN, KIND_CELLS, KIND_SOC, NOTIFY_ACTION_PREFIX, REPORT_MADE_KEY, REPORT_URL
+from .ems_koppeling import HUB_KEY
 from .export import VARIANTS
 from .dashboard import async_update_sidebar
 from .monitor import BatteryMonitor
@@ -140,6 +141,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     await _register_settings(hass)
     hass.http.register_view(ReportView())
+    hass.http.register_view(AppReportView())
     hass.http.register_view(BackupView())
     # EMS connection (2.0.0): the one setting for the installation; off by default
     from .ems import async_setup_hub
@@ -173,7 +175,52 @@ class ReportView(HomeAssistantView):
         monitor = _find_monitor(hass, entry_id, None)
         if monitor is None:
             return web.Response(status=404)
-        html = monitor.report_html(variant)
+        from .profiles_update import brand_label
+
+        html = monitor.report_html(variant, brand_label(monitor))
+        return web.Response(text=html, content_type="text/html", charset="utf-8")
+
+
+def render_app_report(hass: HomeAssistant) -> str:
+    """The report of the whole app (3.1.0): every battery except the demo one and the ones that were switched off. Made when it is opened; nothing is stored."""
+    from homeassistant.util import dt as dt_util
+
+    from . import app_report as page
+
+    runners = getattr(hass.data.get(HUB_KEY), "runners", {})
+    items = []
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if entry.data.get("battery_id") == "demo" or getattr(entry, "disabled_by", None):
+            continue
+        monitor = getattr(entry, "runtime_data", None)
+        if not isinstance(monitor, BatteryMonitor):
+            items.append({"name": entry.title, "export": None})
+            continue
+        runner = runners.get(str(entry.data.get("battery_id")))
+        shared = {k: u.status for k, u in runner.units.items() if u.status in ("geblokkeerd", "gefaald")} if runner else {}
+        items.append({"name": entry.title, "export": monitor.export("full"), "temp_days": monitor.temperature_days(), "missing": list(monitor.status.get("missing") or []), "ems": shared})
+    now = dt_util.now()
+    return page.render(items, {"created": now.isoformat(timespec="seconds"), "version": hass.data.get(f"{DOMAIN}_version") or "", "language": hass.config.language,
+                               "filename": f"battery-capacity-pro-{now:%Y%m%d-%H%M}.html"})
+
+
+class AppReportView(HomeAssistantView):
+    """The report of the whole app (3.1.0), behind the button Report in the button row. Behind the login of Home Assistant, opened with a short-lived signed link;
+    only for an administrator, because it holds names and sensor names."""
+
+    url = REPORT_URL
+    name = f"api:{DOMAIN}:app_report"
+    requires_auth = True
+
+    async def get(self, request: web.Request) -> web.Response:
+        hass: HomeAssistant = request.app[KEY_HASS]
+        user = request.get("hass_user")
+        if user is None or not user.is_admin:
+            return web.Response(status=403, text="Only an administrator can open the report.")
+        html = render_app_report(hass)
+        from homeassistant.util import dt as dt_util
+
+        hass.data[REPORT_MADE_KEY] = dt_util.now().isoformat(timespec="seconds")  # shown as "Report made"; gone after a restart, like the rest of the window
         return web.Response(text=html, content_type="text/html", charset="utf-8")
 
 

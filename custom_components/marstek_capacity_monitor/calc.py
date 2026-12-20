@@ -253,6 +253,17 @@ def confidence(pcts: list[float], measured_pct: float | None) -> dict[str, Any]:
     return out
 
 
+def temperature_words(recs: list[dict[str, Any]]) -> dict[str, str]:
+    """What the temperatures of these measurements are (3.1.0, only of measurements made while connected to the EMS): ``temp_kind`` (of the cells or
+    of the battery) and ``temp_source`` (another app or the own sensor), each only when it is the same for all of them."""
+    out = {}
+    for key in ("temp_kind", "temp_source"):
+        words = {r.get(key) for r in recs}
+        if len(words) == 1 and None not in words:
+            out[key] = words.pop()
+    return out
+
+
 def capacity_from_record(spec: BatterySpec, rec: dict[str, Any]) -> float | None:
     """Measured usable capacity (kWh) from one session record."""
     delta = rec.get("delta_soc") or 0
@@ -816,6 +827,7 @@ def evaluate(
         )
         m_pct = pct(median(mc))
         temps = [r["temp_c"] for r in recs if r.get("temp_c") is not None]
+        said = temperature_words([r for r in recs if r.get("temp_c") is not None])
         rel = [reliability(r, tops or [], soc_since) for r in recs]
         good = sum(1 for x in rel if x["reliable"])
         whys = [x["why"] for x in rel if not x["reliable"]]
@@ -828,6 +840,7 @@ def evaluate(
                 "status": classify(spec, m_pct, m_exp),
                 "n": len(mc),
                 "temp_c": round(median(temps), 1) if temps else None,
+                **said,
                 "reliable": good * 2 >= len(rel),
                 "why": max(set(whys), key=whys.count) if whys and good * 2 < len(rel) else None,
                 "ref_age_d": round(median(ages), 1) if ages else None,
@@ -871,6 +884,7 @@ def evaluate(
                 "soc": f"{r['soc_start']:.0f}->{r['soc_end']:.0f}",
                 "e_dc_kwh": r["e_dc_kwh"],
                 "temp_c": r.get("temp_c"),
+                **temperature_words([r]),
             }
         )
 

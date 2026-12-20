@@ -1,4 +1,4 @@
-"""The battery profiles in Home Assistant (3.0.0, klus 3): the built-in set, a cache of a newer set, the daily fetch, and the search.
+"""The battery profiles in Home Assistant (3.0.0): the built-in set, a cache of a newer set, the daily fetch, and the search.
 
 The built-in copy (``profile_data/``) always works, also without internet. Five minutes after the start and then every 24 hours the index of
 ``satscan-battery-profiles`` is fetched; only when its ``set_version`` is higher, the files of the set are fetched too. A set is used only when
@@ -18,7 +18,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.storage import Store
 
 from . import profiles as P
-from .const import DOMAIN
+from .const import CONF_PROFILE_VARIANT, DOMAIN, MODEL_OTHER
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -145,3 +145,57 @@ def find_profile_candidates(hass: HomeAssistant, exclude_soc: set[str] | frozens
     if not cat.models():
         return []
     return P.find(cat, entity_records(hass), exclude_soc)
+
+
+def not_measurable_sensors(hass: HomeAssistant) -> set[str]:
+    """The sensors of batteries that can not be measured on the battery side (3.1.0): not offered, also not by the search by name."""
+    cat = get_catalog(hass)
+    return P.not_measurable(cat, entity_records(hass)) if cat.profiles else set()
+
+
+def brand_label(monitor: Any) -> str:
+    """The name of the brand of a battery, from the battery profiles (3.1.0), for "For <brand>" on the card and in that report. Empty when the brand is not
+    known: a battery that was added with "Other model" and its own numbers. A battery on the old route is a Marstek."""
+    catalog = get_catalog(monitor.hass)
+    if monitor.profile:
+        brand = (catalog.profiles.get(monitor.profile[0]) or {}).get("brand") or monitor.brand_name
+        return str((catalog.brands.get(brand) or {}).get("name") or "")
+    return "" if monitor.model == MODEL_OTHER else str((catalog.brands.get("marstek") or {}).get("name") or "Marstek")
+
+
+# What to do when the capacity stays below the red line, for the message on the phone. The app of Marstek only for a Marstek (3.1.0).
+_CRITICAL_TODO = {
+    "critical": {
+        "nl": "Download het Marstek-rapport (knop Rapport op de kaart) en meld het via de Marstek-app.",
+        "en": "Download the Marstek report (Report button on the card) and report it via the Marstek app.",
+        "de": "Laden Sie den Marstek-Bericht herunter (Taste Bericht auf der Karte) und melden Sie es über die Marstek-App.",
+    },
+    "critical_brand": {
+        "nl": "Download het rapport voor {brand} (knop Rapport op de kaart) en meld het bij {brand} of je verkoper. {warranty}",
+        "en": "Download the report for {brand} (Report button on the card) and report it to {brand} or your seller. {warranty}",
+        "de": "Lade den Bericht für {brand} herunter (Taste Bericht auf der Karte) und melde es {brand} oder deinem Verkäufer. {warranty}",
+    },
+    "critical_maker": {
+        "nl": "Download het rapport voor de fabrikant (knop Rapport op de kaart) en meld het bij de fabrikant of je verkoper. Controleer je garantievoorwaarden.",
+        "en": "Download the report for the manufacturer (Report button on the card) and report it to the manufacturer or your seller. Check your warranty terms.",
+        "de": "Lade den Bericht für den Hersteller herunter (Taste Bericht auf der Karte) und melde es dem Hersteller oder deinem Verkäufer. Prüfe deine Garantiebedingungen.",
+    },
+}
+
+
+def critical_notice(monitor: Any, lang: str) -> tuple[str, dict[str, str], str]:
+    """The message "below the red line" of this battery: the key of its text under Repairs, the words of the brand for that text, and what to do for the
+    message on the phone. The warranty text is the one of the model, otherwise the one of the brand. A brand that is not known gets the general text."""
+    brand = brand_label(monitor)
+    if brand and (not monitor.profile or monitor.brand_name == "marstek"):
+        return "critical", {}, _CRITICAL_TODO["critical"][lang]
+    catalog = get_catalog(monitor.hass)
+    text = None
+    if brand:
+        variant = monitor.entry.data.get(CONF_PROFILE_VARIANT)
+        own = ((catalog.brands.get(monitor.brand_name) or {}).get("warranty") or {}).get("text")  # also when the set does not know this version any more
+        text = catalog.warranty_text(monitor.profile[0], variant) or own
+    if not text:
+        return "critical_maker", {}, _CRITICAL_TODO["critical_maker"][lang]
+    words = {"brand": brand, "warranty": text.get(lang) or text["en"]}
+    return "critical_brand", words, _CRITICAL_TODO["critical_brand"][lang].format(**words)

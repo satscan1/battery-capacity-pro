@@ -55,11 +55,6 @@ CONF_PROFILE_VARIANT = "profile_variant"
 CONF_PROFILE_ENTERED = "profile_entered"  # the settings that the user had to fill in because the profile did not know them (offered to share)
 CONF_POWER_CHARGE_ENTITY = "power_charge_entity"
 CONF_POWER_DISCHARGE_ENTITY = "power_discharge_entity"
-# AC measurement of a whole cycle (3.0.0, experiment, off by default): the option and the three AC sources
-CONF_AC_MEASURE = "ac_measure"
-CONF_AC_POWER_ENTITY = "ac_power_entity"
-CONF_AC_IN_ENTITY = "ac_in_entity"
-CONF_AC_OUT_ENTITY = "ac_out_entity"
 MODEL_E_V12 = "venus_e_v12"
 MODEL_C = "venus_c"
 MODEL_E_V3 = "venus_e_v3"
@@ -69,7 +64,7 @@ MODEL_E_PRO = "venus_e_pro"
 MODEL_D = "venus_d"
 # B2500 (balcony storage, 1.1.0): test support. V2 reports battery voltage and
 # current (the MQTT integration of the B2500), the monitor multiplies them into DC power. V1 does not:
-# shown in the list with a message, not measurable yet.
+# shown in the list with a message, it cannot be measured.
 MODEL_B2500_V2 = "b2500_v2"
 MODEL_B2500_V1 = "b2500_v1"
 MODEL_OTHER = "other"
@@ -142,6 +137,19 @@ PACK_MODELS = (MODEL_D, MODEL_E_PRO)
 MODEL_UPS: dict[str, bool | None] = {
     MODEL_E_V3: True,
     MODEL_E_V12: None,  # a Homey app tested with a v2.0 has a card for it
+}
+
+
+# The battery profile (profile id, version) of each model in the list of the add form
+PROFILE_OF_MODEL: dict[str, tuple[str, str]] = {
+    MODEL_E_V12: ("marstek.venus_e", "v1_v2"),
+    MODEL_E_V3: ("marstek.venus_e", "v3"),
+    MODEL_E_V4: ("marstek.venus_e", "v4"),
+    MODEL_E_MAX: ("marstek.venus_e", "max"),
+    MODEL_E_PRO: ("marstek.venus_e", "pro"),
+    MODEL_C: ("marstek.venus_c", "standard"),
+    MODEL_D: ("marstek.venus_d", "standard"),
+    MODEL_B2500_V2: ("marstek.b2500", "v2"),
 }
 
 
@@ -221,7 +229,6 @@ EVENT_SESSION = f"{DOMAIN}_session"
 # all batteries in it. On by default; off for one battery = no menu item.
 CONF_SIDEBAR = "sidebar"
 DEFAULTS[CONF_SIDEBAR] = True
-DEFAULTS[CONF_AC_MEASURE] = False
 DASHBOARD_URL = "marstek-capacity"
 DASHBOARD_ICON = "mdi:home-battery"
 DASHBOARD_TITLE = {"nl": "BattCap Pro", "de": "BattCap Pro", "en": "BattCap Pro"}
@@ -234,5 +241,6 @@ CONF_EMS = "ems_aan"
 # Back-up and report (0.5.5): served behind the login, opened by the card with
 # a short-lived signed link.
 REPORT_URL = f"/api/{DOMAIN}/report"
+REPORT_MADE_KEY = f"{DOMAIN}_report_made"  # hass.data: when the report of the app was last opened (not stored: gone after a restart)
 BACKUP_URL = f"/api/{DOMAIN}/backup"
 RESTORE_MODES = ["merge", "replace"]

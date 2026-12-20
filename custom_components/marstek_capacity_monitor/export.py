@@ -10,10 +10,10 @@ One format, three forms:
 * anonymous   - to share: no names, entity ids or installation ids; the
                 battery gets a random fixed code; installation date as year
                 and month only
-* marstek     - the readable part that matters for a report to Marstek:
+* marstek     - the readable part that matters for a report to the manufacturer (the report names the brand, 3.1.0):
                 summary, capacity per month, measurements
 
-The file is an HTML report in the house style (as the HESC report) with the
+The file is an HTML report in the house style with the
 data embedded as JSON. A person reads the report; the monitor (restore) and
 the shared collection read the embedded data. What you see is what you share.
 
@@ -153,6 +153,8 @@ def build(
     }
     if meta.get("brand"):
         out["brand"] = str(meta["brand"])  # a battery of another brand (3.0.1): the report does not say "Marstek"
+    if variant == "marstek":
+        out["brand_label"] = str(meta.get("brand_label") or "")  # 3.1.0: the name of the brand, empty when it is not known
     purchase = battery.get("purchase_date")
     bat = dict(battery)
     bat["purchase_month"] = str(purchase)[:7] if purchase else None
@@ -162,6 +164,7 @@ def build(
         out["summary"] = _jsonable(summary)
         return out
     shared = {k: bat.get(k) for k in BATTERY_KEYS_SHARED}
+    shared.update({k: bat[k] for k in ("temp_source", "temp_kind") if k in bat})  # only there when connected to the EMS
     shared["share_id"] = battery.get("share_id")
     out["battery"] = shared
     keys = DATA_KEYS_SHARED if variant == "anonymous" else DATA_KEYS_MARSTEK
@@ -313,7 +316,7 @@ def merge(current: dict[str, Any], incoming: dict[str, Any], mode: str) -> dict[
 
 
 # ---------------------------------------------------------------------------
-# Report (HTML, house style of the HESC report)
+# Report (HTML, house style)
 # ---------------------------------------------------------------------------
 
 _CSS = (
@@ -364,7 +367,7 @@ _L: dict[str, dict[str, Any]] = {
               "first": "Eerste meting", "last": "Laatste meting", "installed": "Installatie", "code": "Code (anoniem)",
               "nominal": "Opgegeven capaciteit", "usable": "Bruikbaar (100 % van nieuw)", "red": "Rode grens",
               "tol": "Tolerantie", "spec": "Specificatie", "init": "Cycli vóór de monitor",
-              "conn": "Koppeling", "sign": "Teken vermogen", "cells": "Celspanning", "temps": "Celtemperatuur",
+              "conn": "Koppeling", "sign": "Teken vermogen", "cells": "Celspanning", "temps": "Celtemperatuur", "temps_bat": "Batterijtemperatuur", "src": {"ems": "via EMS", "eigen": "eigen meting"},
               "sens": "Gevoeligheid SOC / cellen", "notify": "Seintjes", "app": "Monitor-versie", "ha": "Home Assistant",
               "made": "Gemaakt op", "monitor": "Status meting", "phase": "Volgende stap", "invalid": "Afgekeurde rondes",
               "soc_level": "SOC-drift", "cell_level": "Celkalibratie"},
@@ -408,7 +411,7 @@ _L: dict[str, dict[str, Any]] = {
               "first": "First measurement", "last": "Latest measurement", "installed": "Installed", "code": "Code (anonymous)",
               "nominal": "Rated capacity", "usable": "Usable (100 % of new)", "red": "Red threshold",
               "tol": "Tolerance", "spec": "Spec", "init": "Cycles before the monitor",
-              "conn": "Connection", "sign": "Power sign", "cells": "Cell voltage", "temps": "Cell temperature",
+              "conn": "Connection", "sign": "Power sign", "cells": "Cell voltage", "temps": "Cell temperature", "temps_bat": "Battery temperature", "src": {"ems": "via EMS", "eigen": "own measurement"},
               "sens": "Sensitivity SOC / cells", "notify": "Notifications", "app": "Monitor version", "ha": "Home Assistant",
               "made": "Made on", "monitor": "Monitor status", "phase": "Next step", "invalid": "Rejected swings",
               "soc_level": "SOC drift", "cell_level": "Cell calibration"},
@@ -452,7 +455,7 @@ _L: dict[str, dict[str, Any]] = {
               "first": "Erste Messung", "last": "Letzte Messung", "installed": "Inbetriebnahme", "code": "Code (anonym)",
               "nominal": "Nennkapazität", "usable": "Nutzbar (100 % von neu)", "red": "Rote Grenze",
               "tol": "Toleranz", "spec": "Herstellerangabe", "init": "Zyklen vor dem Monitor",
-              "conn": "Anbindung", "sign": "Vorzeichen Leistung", "cells": "Zellspannung", "temps": "Zelltemperatur",
+              "conn": "Anbindung", "sign": "Vorzeichen Leistung", "cells": "Zellspannung", "temps": "Zelltemperatur", "temps_bat": "Batterietemperatur", "src": {"ems": "über EMS", "eigen": "eigene Messung"},
               "sens": "Empfindlichkeit SOC / Zellen", "notify": "Hinweise", "app": "Monitor-Version", "ha": "Home Assistant",
               "made": "Erstellt am", "monitor": "Status Messung", "phase": "Nächster Schritt", "invalid": "Verworfene Zyklen",
               "soc_level": "SOC-Drift", "cell_level": "Zellkalibrierung"},
@@ -540,37 +543,44 @@ def _capacity(rec: dict[str, Any], bat: dict[str, Any]) -> float | None:
     return rec.get("e_dc_kwh", 0) / delta * (usable / nom * 100)
 
 
-def render_html(export: dict[str, Any]) -> str:
-    """The report, with the export itself embedded."""
-    lang = _lang(export)
-    L = _L[lang]
-    K = L["k"]
-    v = export.get("variant", "full")
-    bat = export.get("battery") or {}
-    s = export.get("summary") or {}
-    data = export.get("data") or {}
-    n = lambda x, d=1: _num(x, d, lang)  # noqa: E731
-
+def _full_discharges(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """The measurements that count, newest first."""
     full = [r for r in data.get("records") or [] if r.get("direction") == "discharge"
             and r.get("valid", True) and r.get("soc_start", 0) >= 95 and r.get("soc_end", 100) <= 15]
-    full.sort(key=lambda r: r.get("ts", 0), reverse=True)
+    return sorted(full, key=lambda r: r.get("ts", 0), reverse=True)
 
+
+def _maker(export: dict[str, Any]) -> str:
+    """The name in the report for the manufacturer (always English): the brand, or "the manufacturer" when it is not known."""
+    return str(export.get("brand_label") or "the manufacturer")
+
+
+def _status_text(export: dict[str, Any], L: dict[str, Any], lang: str) -> str:
+    """The status in words, as HTML."""
+    s = export.get("summary") or {}
     status = s.get("status")
     st = L["state"].get(status or "", status or "–")
-    if status == "critical" and export.get("brand"):
+    if status == "critical" and export.get("variant") == "marstek":
+        st = escape(f"Report to {_maker(export)}")
+    elif status == "critical" and export.get("brand"):
         st = _OTHER_BRAND_CRITICAL[lang]
     ds = s.get("display_state")
     if ds in L["ds"] and status != "unconfirmed":
         st += f' <span class="mut">· {L["ds"][ds]}</span>'
+    return st
+
+
+def _summary_rows(export: dict[str, Any], L: dict[str, Any], lang: str, full: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    K = L["k"]
+    bat, s = export.get("battery") or {}, export.get("summary") or {}
+    n = lambda x, d=1: _num(x, d, lang)  # noqa: E731
     since = s.get("since_start_pct")
     since_txt = "–" if since is None else ("+" if since > 0 else "−" if since < 0 else "± ") + n(abs(since)) + " %"
     name = escape(str(bat.get("name") or bat.get("battery_id") or bat.get("share_id") or "–"))
-
-    sections: list[tuple[str, str]] = []
-    summary_rows = [
-        (K["battery"] if v == "full" else K["code"], name),
+    return [
+        (K["battery"] if export.get("variant", "full") == "full" else K["code"], name),
         (K["model"], escape(_model_name(bat.get("model"), K))),
-        (K["status"], f'<span class="{_cls(status)}">{st}</span>'),
+        (K["status"], f'<span class="{_cls(s.get("status"))}">{_status_text(export, L, lang)}</span>'),
         (K["measured"], f'{n(s.get("measured_kwh"), 2)} kWh · {n(s.get("measured_pct"))} %'),
         (K["expected"], f'{n(s.get("expected_kwh"), 2)} kWh · {n(s.get("expected_pct"))} %'),
         (K["margin"], f'{n(s.get("margin_kwh"), 2)} kWh'),
@@ -582,7 +592,69 @@ def render_html(export: dict[str, Any]) -> str:
         (K["last"], _date(full[0]["ts"], lang) if full else "–"),
         (K["made"], escape(str(export.get("created") or "–"))[:16].replace("T", " ")),
     ]
-    sections.append(("summary", _kv(summary_rows)))
+
+
+def _settings_rows(export: dict[str, Any], L: dict[str, Any], lang: str) -> list[tuple[str, str]]:
+    K = L["k"]
+    v, bat = export.get("variant", "full"), export.get("battery") or {}
+    n = lambda x, d=1: _num(x, d, lang)  # noqa: E731
+    yn = lambda x: L["yes"] if x else L["no"]  # noqa: E731
+    settings = [
+        (K["model"], escape(_model_name(bat.get("model"), K))),
+        (K["nominal"], f'{n(bat.get("nominal_kwh"), 2)} kWh'),
+        (K["usable"], f'{n(bat.get("usable_kwh"), 2)} kWh'),
+        (K["spec"], L["after"].format(eol=n(bat.get("cycle_eol_pct"), 0), life=n(bat.get("cycle_life"), 0))),
+        (K["red"], f'{n(bat.get("red_pct"), 0)} %'),
+        (K["tol"], f'{n(bat.get("tolerance_pct"), 0)} %'),
+        (K["installed"], escape(str((bat.get("purchase_date") if v == "full" else bat.get("purchase_month")) or "–"))),
+        (K["init"], n(bat.get("initial_cycles"), 0)),
+    ]
+    if v != "marstek":
+        settings += [
+            (K["conn"], escape(str(bat.get("connection") or "–"))),
+            (K["sign"], escape(str(bat.get("power_sign") or "–"))),
+            (K["cells"], yn(bat.get("has_cells"))),
+            (K["temps_bat"] if bat.get("temp_kind") == "batterij" else K["temps"],
+             yn(bat.get("has_temps")) + (f' · {K["src"][bat["temp_source"]]}' if bat.get("temp_source") in K["src"] else "")),
+            (K["sens"], escape(f'{bat.get("soc_sensitivity") or "–"} / {bat.get("cell_sensitivity") or "–"}')),
+            (K["notify"], yn(bat.get("notify"))),
+        ]
+    if v == "full":
+        for key in ("soc_entity", "power_entity", "cell_max_entity", "cell_min_entity", "temp_max_entity", "temp_min_entity", "b2500_voltage_entity", "b2500_current_entity"):
+            if bat.get(key):
+                settings.append((escape(key), escape(str(bat[key]))))
+        for entity, value in (bat.get("b2500_values") or {}).items():
+            settings.append((escape(f"{entity} (now)"), escape(str(value))))
+    settings += [(K["app"], escape(str(export.get("app_version") or "–"))), (K["ha"], escape(str(export.get("ha_version") or "–")))]
+    return settings
+
+
+def _invalid_text(data: dict[str, Any]) -> str:
+    """The rejected swings, per reason."""
+    reasons: dict[str, int] = {}
+    for r in data.get("records") or []:
+        if not r.get("valid", True):
+            reasons[str(r.get("reason") or "?")] = reasons.get(str(r.get("reason") or "?"), 0) + 1
+    return escape(", ".join(f"{k} {c}×" for k, c in sorted(reasons.items())) or "0")
+
+
+def render_html(export: dict[str, Any]) -> str:
+    """The report, with the export itself embedded."""
+    lang = _lang(export)
+    L = _L[lang]
+    K = L["k"]
+    v = export.get("variant", "full")
+    bat = export.get("battery") or {}
+    s = export.get("summary") or {}
+    data = export.get("data") or {}
+    n = lambda x, d=1: _num(x, d, lang)  # noqa: E731
+
+    full = _full_discharges(data)
+
+    name = escape(str(bat.get("name") or bat.get("battery_id") or bat.get("share_id") or "–"))
+
+    sections: list[tuple[str, str]] = []
+    sections.append(("summary", _kv(_summary_rows(export, L, lang, full))))
 
     if v == "anonymous":
         # Two blocks: what is in the file (green) and what stays out (grey)
@@ -632,55 +704,26 @@ def render_html(export: dict[str, Any]) -> str:
             lvl = L["level"].get(cells.get("level", "ok"), cells.get("level"))
             sections.append(("cells", f'<p>{K["cell_level"]}: <b>{escape(str(lvl))}</b></p>' + _table(L["th_cells"], rows)))
 
-    yn = lambda x: L["yes"] if x else L["no"]  # noqa: E731
-    settings = [
-        (K["model"], escape(_model_name(bat.get("model"), K))),
-        (K["nominal"], f'{n(bat.get("nominal_kwh"), 2)} kWh'),
-        (K["usable"], f'{n(bat.get("usable_kwh"), 2)} kWh'),
-        (K["spec"], L["after"].format(eol=n(bat.get("cycle_eol_pct"), 0), life=n(bat.get("cycle_life"), 0))),
-        (K["red"], f'{n(bat.get("red_pct"), 0)} %'),
-        (K["tol"], f'{n(bat.get("tolerance_pct"), 0)} %'),
-        (K["installed"], escape(str(bat.get("purchase_date") if v == "full" else bat.get("purchase_month") or "–"))),
-        (K["init"], n(bat.get("initial_cycles"), 0)),
-    ]
-    if v != "marstek":
-        settings += [
-            (K["conn"], escape(str(bat.get("connection") or "–"))),
-            (K["sign"], escape(str(bat.get("power_sign") or "–"))),
-            (K["cells"], yn(bat.get("has_cells"))),
-            (K["temps"], yn(bat.get("has_temps"))),
-            (K["sens"], escape(f'{bat.get("soc_sensitivity") or "–"} / {bat.get("cell_sensitivity") or "–"}')),
-            (K["notify"], yn(bat.get("notify"))),
-        ]
-    if v == "full":
-        for key in ("soc_entity", "power_entity", "cell_max_entity", "cell_min_entity", "temp_max_entity", "temp_min_entity", "b2500_voltage_entity", "b2500_current_entity"):
-            if bat.get(key):
-                settings.append((escape(key), escape(str(bat[key]))))
-        for entity, value in (bat.get("b2500_values") or {}).items():
-            settings.append((escape(f"{entity} (now)"), escape(str(value))))
-    settings += [(K["app"], escape(str(export.get("app_version") or "–"))), (K["ha"], escape(str(export.get("ha_version") or "–")))]
-    sections.append(("settings", _kv(settings)))
+    sections.append(("settings", _kv(_settings_rows(export, L, lang))))
 
     if v != "marstek":
         mon = s.get("monitor") or {}
-        invalid = [r for r in data.get("records") or [] if not r.get("valid", True)]
-        reasons: dict[str, int] = {}
-        for r in invalid:
-            reasons[str(r.get("reason") or "?")] = reasons.get(str(r.get("reason") or "?"), 0) + 1
         sections.append(("runtime", _kv([
             (K["monitor"], escape(str(mon.get("state") or "–"))),
             (K["phase"], escape(str(mon.get("phase") or "–"))),
-            (K["invalid"], escape(", ".join(f"{k} {c}×" for k, c in sorted(reasons.items())) or "0")),
+            (K["invalid"], _invalid_text(data)),
         ])))
 
     sections.append(("about", f'<div class="note">{escape(L["about_" + v])}</div>'))
 
     chips = "".join(f'<a href="#{k}">{L["chips"][k]}</a>' for k, _ in sections)
     body = "".join(f'<h2 id="{k}">{L["sec"][k]}</h2><div class="box">{html}</div>' for k, html in sections)
-    title = L["title"][v]
+    title = L["title"][v] + (f" — for {_maker(export)}" if v == "marstek" else "")
     created = escape(str(export.get("created") or ""))[:16].replace("T", " ")
     payload = json.dumps(export, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    fname = f"marstek-capacity-{v}-{escape(str(bat.get('battery_id') or bat.get('share_id') or 'battery'))}-{created[:10]}.html"
+    # the report for the manufacturer carries the name of the brand (3.1.0)
+    kind = v if v != "marstek" else (re.sub(r"[^a-z0-9]+", "-", str(export.get("brand_label") or "").lower()).strip("-") or "manufacturer")
+    fname = f"marstek-capacity-{kind}-{escape(str(bat.get('battery_id') or bat.get('share_id') or 'battery'))}-{created[:10]}.html"
     # Back button (0.5.5): only when opened from Home Assistant. On a phone
     # the report replaces the app view, so this is the way back; in a
     # downloaded copy it is removed (there is no Home Assistant to go to).

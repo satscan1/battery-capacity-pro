@@ -10,6 +10,9 @@ Shared values per battery ``<b>`` (the battery id of the monitor, for example ``
 * ``ems.batterij.capaciteit_<b>`` (kWh, 2 decimals): the measured capacity when the newest measurement is at most 7 days old (``capaciteit_soort`` gemeten),
   otherwise the usable capacity from the settings (``capaciteit_soort`` instelling). A battery that was never measured gives the setting.
 * ``ems.batterij.cycli_<b>`` (cycles since purchase, 1 decimal): the cycles of the monitor (start value plus the counted discharge).
+
+Both say which battery it is (3.1.0, section 2a): ``apparaat_id``, its device in Home Assistant (``geen`` without one), and ``profiel``, its battery profile
+(``onbekend`` when not known). Another app recognises the battery by its device, not by ``<b>``. Reading from another app is in ``ems_lezen``.
 """
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ except ImportError:  # pragma: no cover
     import contract  # type: ignore[no-redef]
 
 EIGENAAR = "marstek_capacity_monitor"
+HUB_KEY = f"{EIGENAAR}_ems_hub"  # where the setting is kept while Home Assistant runs (see ``ems.EmsHub``)
 DOMEIN = "batterij"
 APPS = ("hesc_v4", "batterijplan_pro")  # the integrations that count as "another SatScan app is installed"
 BAD = ("unknown", "unavailable", "none", "None", "", "nan")
@@ -29,17 +33,19 @@ GEMETEN_MAX_S = 7 * 86400  # a measurement older than this is no longer "gemeten
 GRACE_S = 300  # after a start the source sensors may still be missing: the restored value stays (herstel, overgeslagen) for this long
 PREFIX = "ems_"
 KEYS = ("capaciteit", "cycli")
+GEEN, ONBEKEND = "geen", "onbekend"
+IDENTITEIT = {"apparaat_id": GEEN, "profiel": ONBEKEND}  # section 2a: on every shared value of a battery (its device in Home Assistant, its battery profile)
 
 DEFS: dict[str, dict[str, Any]] = {
     "capaciteit": {
         "naam": "ems.batterij.capaciteit_", "eenheid": "kWh",
-        "uit": ("ems_naam", "eenheid", "capaciteit_soort", "gemeten_capaciteit", "gemeten_op", "bruikbare_capaciteit", "nominale_capaciteit"),
+        "uit": ("ems_naam", "eenheid", "capaciteit_soort", "gemeten_capaciteit", "gemeten_op", "bruikbare_capaciteit", "nominale_capaciteit", *IDENTITEIT),
         "tekst": "Capaciteit van de batterij in kWh: de gemeten capaciteit als de laatste meting niet ouder is dan 7 dagen, anders de bruikbare capaciteit uit de instelling. "
                  "Beantwoordt: hoeveel kan deze batterij werkelijk opslaan?",
     },
     "cycli": {
         "naam": "ems.batterij.cycli_", "eenheid": "cycli",
-        "uit": ("ems_naam", "eenheid"),
+        "uit": ("ems_naam", "eenheid", *IDENTITEIT),
         "tekst": "Aantal volledige cycli van de batterij sinds aankoop (startwaarde plus geteld ontladen). Beantwoordt: hoe oud is deze batterij in cycli?",
     },
 }
@@ -161,6 +167,7 @@ class Eenheid:
         self.battery_id = str(battery_id)
         self.waarde: Any = None
         self.extra: dict[str, Any] = {}
+        self.identiteit: dict[str, str] = dict(IDENTITEIT)  # which battery it is: set by the runner at every calculation
         self.laatst_berekend: str | None = None
         self.bron_tot: str = "onbekend"
         self.kwaliteit = "niet-actueel"
@@ -207,7 +214,7 @@ class Eenheid:
 
     def uitkomst(self, berekening_id: str, versie: str, bronnen: list[dict[str, Any]], nu: str) -> dict[str, Any]:
         """The sensor section: ``state`` and the attributes (contract attributes + ``ems_naam`` + ``eenheid`` + the own extensions); no other attribute."""
-        extra = {"ems_naam": self.ems_naam, "eenheid": DEFS[self.key]["eenheid"], **self.extra}
+        extra = {"ems_naam": self.ems_naam, "eenheid": DEFS[self.key]["eenheid"], **self.extra, **self.identiteit}
         c = contract.canon(berekening_id=berekening_id, versie=versie, eigenaar=EIGENAAR, cadans_s=CADANS[0], cadans_tekst=CADANS[1], bronnen=bronnen, bron_tot=self.bron_tot,
                            kwaliteit=self.kwaliteit, gebeurtenis=self.gebeurtenis, laatst_berekend=self.laatst_berekend or nu, extra=extra)
         return {"state": self.waarde if self.beschikbaar else None, **extra, **c}

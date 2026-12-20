@@ -59,9 +59,10 @@ class EmsSwitch(SwitchEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """For the card: what was found (another app or shared data) and whether the question was answered."""
+        """For the card: what was found (another app or shared data) and whether the question was answered. On: also what is read per battery (3.1.0)."""
         f = self._hub.gevonden
-        return {"gevonden": bool(f.get("gevonden")), "apps": list(f.get("apps") or []), "ems_namen": int(f.get("ems_namen") or 0), "gevraagd": self._hub.gevraagd}
+        return {"gevonden": bool(f.get("gevonden")), "apps": list(f.get("apps") or []), "ems_namen": int(f.get("ems_namen") or 0), "gevraagd": self._hub.gevraagd,
+                **({"gelezen": read} if (read := self._hub.gelezen()) else {})}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self._hub.async_set(aan=True, gevraagd=True)

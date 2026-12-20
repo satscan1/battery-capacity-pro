@@ -20,6 +20,7 @@ from homeassistant.const import (
     UnitOfPower,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_state_change_event
@@ -35,6 +36,7 @@ from .health import LEVELS
 from .monitor import BatteryMonitor
 
 STATUS_OPTIONS = ["good", "attention", "critical", "no_measurement", "check_model", "unconfirmed", "check_power"]
+REMOVED_SENSORS = ("ac_cycle",)  # keys of sensors that older versions made
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -46,6 +48,12 @@ class CapacitySensorDescription(SensorEntityDescription):
 
 def _r(m: BatteryMonitor, key: str) -> Any:
     return m.result.get(key)
+
+
+def _brand_label(m: Any) -> str:
+    from .profiles_update import brand_label
+
+    return brand_label(m)
 
 
 def _warranty_text(m: BatteryMonitor) -> dict[str, Any]:
@@ -247,6 +255,7 @@ STATUS_SENSOR = CapacitySensorDescription(
     value_fn=lambda m: m.status.get("state"),
     attrs_fn=lambda m: {k: v for k, v in m.status.items() if k != "state"}
     | {"brand": m.brand_name}  # 3.0.1: the brand of a battery of another brand, empty for Marstek
+    | {"brand_label": _brand_label(m)}  # 3.1.0: the name of the brand, also for Marstek; empty when it is not known
     | {"version": m.hass.data.get(f"{DOMAIN}_version"), "card_code": m.hass.data.get(f"{DOMAIN}_card_code")},
 )
 
@@ -298,6 +307,10 @@ def _cell_attrs(m: BatteryMonitor) -> dict[str, Any]:
         {**t, "rest_h": rest.get(t["month"]), "temp_c": temp.get(t["month"])}
         for t in m.cell_result.get("trend", [])
     ]
+    kind = {t["month"]: t["temp_kind"] for t in m.result.get("trend", []) if t.get("temp_kind")}  # 3.1.0: only when connected to the EMS
+    for t in trend:
+        if t["month"] in kind:
+            t["temp_kind"] = kind[t["month"]]
     return {
         "since": _dt(r.get("since")),
         "count": r.get("count"),
@@ -333,37 +346,28 @@ CELL_HEALTH_SENSOR = CapacitySensorDescription(
 )
 
 
-# AC measurement of a whole cycle (3.0.0, experiment, only with the option on): the efficiency of the last cycle; in and out are attributes.
-# A moment measurement, not used for the warranty, the colours or the report.
-AC_CYCLE_SENSOR = CapacitySensorDescription(
-    key="ac_cycle",
-    translation_key="ac_cycle",
-    native_unit_of_measurement=PERCENTAGE,
-    suggested_display_precision=1,
-    entity_category=EntityCategory.DIAGNOSTIC,
-    icon="mdi:swap-vertical-circle-outline",
-    value_fn=lambda m: m.ac_result.get("rte_pct"),
-    attrs_fn=lambda m: {
-        **{k: v for k, v in m.ac_result.items() if k != "rte_pct"},
-        "experiment": True,
-        "counts_for_warranty": False,
-        "ac_power_entity": m.ac_power_entity,
-        "ac_in_entity": m.ac_in_entity,
-        "ac_out_entity": m.ac_out_entity,
-    },
-)
+@callback
+def drop_removed_sensors(hass: HomeAssistant, battery_id: str) -> None:
+    """Sensors of an older version that no longer exist leave the registry, so nothing stays behind as unavailable.
+
+    3.1.0: the AC cycle (an experiment of 3.0). Only exactly that sensor of this battery."""
+    reg = er.async_get(hass)
+    for key in REMOVED_SENSORS:
+        entity_id = reg.async_get_entity_id("sensor", DOMAIN, f"{battery_id}_{key}")
+        if entity_id:
+            reg.async_remove(entity_id)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: MonitorConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
+    drop_removed_sensors(hass, entry.data[CONF_BATTERY_ID])
     monitor = entry.runtime_data
     descriptions = [*SENSORS, STATUS_SENSOR, SOC_HEALTH_SENSOR]
     if monitor.has_cells:
         descriptions += [CELL_SENSOR, CELL_HEALTH_SENSOR]
-    if monitor.ac_enabled:
-        descriptions += [AC_CYCLE_SENSOR]
     async_add_entities(CapacitySensor(monitor, d) for d in descriptions)
     if monitor.entry.data.get(CONF_B2500_VOLTAGE) and monitor.entry.data.get(CONF_B2500_CURRENT):
         async_add_entities([B2500PowerSensor(monitor)])

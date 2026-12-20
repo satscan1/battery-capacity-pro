@@ -31,7 +31,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from . import advice, export as mcm_export
+from . import advice, ems_lezen, export as mcm_export
 from .extras import find_extras
 from .health import (
     SocHealthTracker,
@@ -40,7 +40,6 @@ from .health import (
     evaluate_soc,
     note_day,
 )
-from .ac_cycle import AcCycleTracker
 from .calc import (
     HISTORY_DAYS,
     MAX_CELL_RECORDS,
@@ -66,10 +65,6 @@ from .const import (
     EXTRAS_RECHECK_S,
     CONF_CELL_MAX_ENTITY,
     CONF_CELL_MIN_ENTITY,
-    CONF_AC_IN_ENTITY,
-    CONF_AC_MEASURE,
-    CONF_AC_OUT_ENTITY,
-    CONF_AC_POWER_ENTITY,
     CONF_MODEL,
     CONF_PROFILE,
     CONF_PROFILE_VARIANT,
@@ -191,6 +186,30 @@ class MonitorStore(Store):
         return migrate_stored(old_major_version, old_minor_version, old_data)
 
 
+TEMP_WINDOW_S = 24 * 3600  # the temperature over a period (3.1.0): the window, the step in which it is kept and when it says enough
+TEMP_STEP_S = 300
+TEMP_ENOUGH_S = 12 * 3600
+TEMP_DAYS = 14
+
+
+def _clean_window(raw: Any) -> list[list[float]]:
+    """The stored window of 24 hours; anything that is not [start, lowest, highest] numbers is left out."""
+    out: list[list[float]] = []
+    for row in raw if isinstance(raw, list) else []:
+        if isinstance(row, (list, tuple)) and len(row) == 3 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in row):
+            out.append([float(x) for x in row])
+    return sorted(out)[-(TEMP_WINDOW_S // TEMP_STEP_S + 1):]
+
+
+def _clean_days(raw: Any) -> dict[str, list[float]]:
+    """The stored lowest and highest per calendar day."""
+    out: dict[str, list[float]] = {}
+    for key, row in (raw.items() if isinstance(raw, dict) else []):
+        if isinstance(row, (list, tuple)) and len(row) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in row):
+            out[str(key)] = [float(row[0]), float(row[1])]
+    return dict(sorted(out.items())[-TEMP_DAYS:])
+
+
 def migrate_stored(major: int, minor: int, data: dict) -> dict:
     """Convert stored data from an older layout. Version 1 is the first
     layout; add a step here whenever STORAGE_VERSION goes up."""
@@ -212,12 +231,6 @@ class BatteryMonitor:
             (entry.data[CONF_PROFILE], entry.data.get(CONF_PROFILE_VARIANT) or "") if entry.data.get(CONF_PROFILE) else None
         )
         self.cycle_counter: str | None = entry_setting(entry, CONF_CYCLE_COUNTER) or None
-        # AC measurement of a whole cycle (3.0.0, experiment, off by default): separate from everything above, it only reads
-        self.ac_enabled: bool = bool(entry_setting(entry, CONF_AC_MEASURE))
-        self.ac_power_entity: str | None = (entry_setting(entry, CONF_AC_POWER_ENTITY) or None) if self.ac_enabled else None
-        self.ac_in_entity: str | None = (entry_setting(entry, CONF_AC_IN_ENTITY) or None) if self.ac_enabled else None
-        self.ac_out_entity: str | None = ((entry_setting(entry, CONF_AC_OUT_ENTITY) or self.cycle_counter) if self.ac_enabled else None)
-        self.ac = AcCycleTracker()
         self.cell_max_entity: str | None = entry_setting(entry, CONF_CELL_MAX_ENTITY) or None
         self.cell_min_entity: str | None = entry_setting(entry, CONF_CELL_MIN_ENTITY) or None
         self.temp_max_entity: str | None = entry_setting(entry, CONF_TEMP_MAX_ENTITY) or None
@@ -231,6 +244,16 @@ class BatteryMonitor:
         self._b2500_bad_since: float | None = None
         # (ts, lowest, highest) once a minute; 2 days is enough for any swing
         self._temps: deque[tuple[float, float | None, float | None]] = deque(maxlen=2880)
+        # Connected to the EMS (3.1.0): the sensor of another app that gives the temperature now, where the last one came from and what it is
+        # (of the cells or of the battery). None = not connected: nothing is said about it.
+        self.temp_shared: str | None = None
+        self.temp_source: str | None = None
+        self.temp_kind: str | None = None
+        self._temp_sources: deque[tuple[float, str]] = deque(maxlen=2880)  # (ts, source), next to _temps
+        # The temperature the monitor uses (the highest one, else the lowest) over a period (3.1.0): a sliding window of 24 hours as
+        # [start of 5 minutes, lowest, highest], and per calendar day [lowest, highest]. Both are stored, so a restart does not empty them.
+        self._temp_window: list[list[float]] = []
+        self.temp_days: dict[str, list[float]] = {}
         self.cells = CellBalanceTracker()
         self.cell_records: list[dict[str, Any]] = []
         self.cell_result: dict[str, Any] = evaluate_cells([])
@@ -292,13 +315,81 @@ class BatteryMonitor:
             value = (value - 32) * 5 / 9
         return value if -40 <= value <= 100 else None
 
+    def _read_temps(self) -> tuple[float | None, float | None]:
+        """(lowest, highest) now. Connected to the EMS and another app reads the same sensor: its value; otherwise the own sensors."""
+        lo, hi = self._temp_c(self.temp_min_entity), self._temp_c(self.temp_max_entity)
+        self.temp_shared = None
+        if self.entry.data.get(CONF_BATTERY_ID) == "demo" or not ems_lezen.is_on(self.hass):
+            self.temp_source = self.temp_kind = None
+            return lo, hi
+        shared = ems_lezen.shared_temperature(self.hass, ems_lezen.device_of(self.hass, self.soc_entity), self.temp_max_entity)
+        if shared is None:
+            self.temp_source, self.temp_kind = ems_lezen.EIGEN, self.temp_kind or ems_lezen.CEL  # the same sensor, so what it measures stays what it was
+            return lo, hi
+        self.temp_shared, self.temp_source, self.temp_kind = shared["entity"], ems_lezen.VIA_EMS, shared["soort"]
+        return (shared["laagste"] if shared["laagste"] is not None else lo), shared["hoogste"]
+
+    def temperature_now(self) -> dict[str, Any] | None:
+        """For the settings window: the highest temperature now, where it comes from and what it is. None when not connected or without a sensor."""
+        if not self.has_temps:
+            return None
+        lo, hi = self._read_temps()
+        if self.temp_source is None:
+            return None
+        value = hi if hi is not None else lo
+        return {"value": None if value is None else round(value, 1), "source": self.temp_source, "kind": self.temp_kind}
+
     def _sample_temps(self) -> None:
         if not self.has_temps:
             return
-        lo, hi = self._temp_c(self.temp_min_entity), self._temp_c(self.temp_max_entity)
+        lo, hi = self._read_temps()
         if lo is None and hi is None:
             return
         self._temps.append((self._now_ts(), lo, hi))
+        if self.temp_source:
+            self._temp_sources.append((self._now_ts(), self.temp_source))
+        used = hi if hi is not None else lo
+        self._note_period(self._now_ts(), used)
+
+    def _note_period(self, ts: float, value: float) -> None:
+        """Add the temperature in use to the window of 24 hours and to its calendar day."""
+        start = ts - ts % TEMP_STEP_S
+        if self._temp_window and self._temp_window[-1][0] == start:
+            last = self._temp_window[-1]
+            last[1], last[2] = min(last[1], value), max(last[2], value)
+        else:
+            self._temp_window.append([start, value, value])
+        cut = ts - TEMP_WINDOW_S
+        while self._temp_window and self._temp_window[0][0] < cut:
+            self._temp_window.pop(0)
+        day = dt_util.as_local(dt_util.utc_from_timestamp(ts)).date()
+        key = day.isoformat()
+        low, high = self.temp_days.get(key, (value, value))
+        self.temp_days[key] = [min(low, value), max(high, value)]
+        oldest = (day - timedelta(days=TEMP_DAYS - 1)).isoformat()
+        for old in [k for k in self.temp_days if k < oldest]:
+            del self.temp_days[old]
+
+    def temperature_period(self) -> dict[str, Any] | None:
+        """For the settings window: the temperature now and the lowest and highest of the last 24 hours. ``enough``: the window covers at least
+        half a day; before that the numbers say little. None without a temperature sensor."""
+        if not self.has_temps:
+            return None
+        lo, hi = self._read_temps()
+        now = hi if hi is not None else lo
+        cut = self._now_ts() - TEMP_WINDOW_S
+        rows = [r for r in self._temp_window if r[0] >= cut]
+        enough = bool(rows) and self._now_ts() - rows[0][0] >= TEMP_ENOUGH_S
+        return {
+            "now": None if now is None else round(now, 1),
+            "low": round(min(r[1] for r in rows), 1) if rows and enough else None,
+            "high": round(max(r[2] for r in rows), 1) if rows and enough else None,
+            "enough": enough,
+        }
+
+    def temperature_days(self) -> list[dict[str, Any]]:
+        """For the report: the lowest and highest temperature per calendar day, newest first, the last 14 days."""
+        return [{"day": k, "low": round(v[0], 1), "high": round(v[1], 1)} for k, v in sorted(self.temp_days.items(), reverse=True)[:TEMP_DAYS]]
 
     def _temps_between(self, start: float, end: float) -> dict[str, float]:
         """Average, lowest and highest cell temperature during a swing."""
@@ -320,7 +411,6 @@ class BatteryMonitor:
     def _apply(self, data: dict[str, Any]) -> None:
         """Take over stored data (start, or a restored back-up)."""
         self.tracker = self._new_tracker(data.get("tracker"))
-        self.ac = AcCycleTracker(data.get("ac"))
         self.records = data.get("records", [])
         self.cells = CellBalanceTracker(data.get("cells"))
         self.cell_records = data.get("cell_records", [])
@@ -333,6 +423,8 @@ class BatteryMonitor:
         self.dismissed = data.get("dismissed", {})
         self.notified = data.get("notified", {})
         self.share_id = data.get("share_id") or self.share_id
+        self._temp_window = _clean_window(data.get("temp_window"))
+        self.temp_days = _clean_days(data.get("temp_days"))
 
     async def async_start(self) -> None:
         data = await self._store.async_load()
@@ -400,9 +492,6 @@ class BatteryMonitor:
                     self._on_cell,
                 )
             )
-        ac_sources = [e for e in (self.ac_power_entity, self.ac_in_entity, self.ac_out_entity) if e]
-        if self.ac_enabled and ac_sources:
-            self._unsubs.append(async_track_state_change_event(self.hass, ac_sources, self._on_ac))
         # Seed with current values
         self._handle_power(self.hass.states.get(self.power_entity))
         self._handle_soc(self.hass.states.get(self.soc_entity))
@@ -501,9 +590,10 @@ class BatteryMonitor:
         self._history_until = None
         self.records = []
         self.tracker = self._new_tracker()
-        self.ac = AcCycleTracker()
         self.cell_records = []
         self._temps.clear()
+        self._temp_sources.clear()
+        self._temp_window, self.temp_days = [], {}
         self.cells = CellBalanceTracker()
         self.cell_result = evaluate_cells([])
         self.health = self._new_health()
@@ -555,6 +645,7 @@ class BatteryMonitor:
             "connection": ent.platform if ent else None,
             "has_cells": self.has_cells,
             "has_temps": self.has_temps,
+            **({"temp_source": self.temp_source, "temp_kind": self.temp_kind} if self.temp_source and self.has_temps else {}),
             "soc_sensitivity": entry_setting(self.entry, CONF_SOC_SENSITIVITY),
             "cell_sensitivity": entry_setting(self.entry, CONF_CELL_SENSITIVITY),
             "notify": self.notify,
@@ -569,8 +660,8 @@ class BatteryMonitor:
             "b2500_values": self.b2500_values() or None,
         }
 
-    def export(self, variant: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
-        """One export of this battery (full / anonymous / marstek)."""
+    def export(self, variant: str, data: dict[str, Any] | None = None, brand_label: str = "") -> dict[str, Any]:
+        """One export of this battery (full / anonymous / marstek). ``brand_label``: the name of the brand, for the report to the manufacturer."""
         from homeassistant.const import __version__ as ha_version
 
         summary = {
@@ -585,6 +676,7 @@ class BatteryMonitor:
             "ha_version": ha_version,
             "language": (self.hass.config.language or "en")[:2],
             "brand": self.brand_name,
+            "brand_label": brand_label,
         }
         return mcm_export.build(
             variant, self._battery_info(), data if data is not None else self._data(), summary, meta
@@ -596,8 +688,8 @@ class BatteryMonitor:
         only use it to know that this is not a Marstek battery."""
         return str(self.profile[0]).split(".")[0] if self.profile else ""
 
-    def report_html(self, variant: str) -> str:
-        return mcm_export.render_html(self.export(variant))
+    def report_html(self, variant: str, brand_label: str = "") -> str:
+        return mcm_export.render_html(self.export(variant, brand_label=brand_label))
 
     async def async_write_backup(self, data: dict[str, Any] | None, label: str) -> Path:
         """Write a full back-up (report with the data in it) under
@@ -717,7 +809,8 @@ class BatteryMonitor:
             "dismissed": self.dismissed,
             "notified": self.notified,
             "share_id": self.share_id,
-            **({"ac": self.ac.s} if self.ac_enabled else {}),  # only with the experiment on: otherwise the store is what it was
+            "temp_window": self._temp_window,
+            "temp_days": self.temp_days,
         }
 
     @staticmethod
@@ -916,7 +1009,7 @@ class BatteryMonitor:
     def _critical_issue(self) -> None:
         """Red, confirmed by CONFIRM_N measurements in a row (0.5.5): one
         message under Settings -> Repairs and on the phone, with a pointer to
-        the Marstek report. Then it is up to Marstek to look into it."""
+        the report for the manufacturer, by the name of the brand (3.1.0)."""
         old = self.notified.get("critical")
         if not self.result.get("red_confirmed") or not self.notify:
             for domain, issue_id in list(ir.async_get(self.hass).issues):
@@ -931,6 +1024,9 @@ class BatteryMonitor:
         dec = "," if lang in ("nl", "de") else "."
         pct = f"{self.result.get('measured_pct') or 0:.1f}".replace(".", dec)
         red = f"{self.spec.red_pct:.0f}"
+        from .profiles_update import critical_notice  # noqa: PLC0415
+
+        key, extra, todo = critical_notice(self, lang)  # where to report it: the app of Marstek, or the warranty of the brand
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -938,12 +1034,13 @@ class BatteryMonitor:
             is_fixable=False,
             is_persistent=False,
             severity=ir.IssueSeverity.ERROR,
-            translation_key="critical",
+            translation_key=key,
             translation_placeholders={
                 "name": self.entry.title,
                 "pct": pct,
                 "red": red,
                 "count": str(self.result.get("red_count") or 0),
+                **extra,
             },
         )
         since = self.result.get("red_since")
@@ -952,9 +1049,9 @@ class BatteryMonitor:
         self.notified["critical"] = since
         self._store.async_delay_save(self._data, 5)
         text = {
-            "nl": f"{self.entry.title}: capaciteit {pct} %, {self.result.get('red_count')} metingen op rij onder de rode lijn van {red} %. Download het Marstek-rapport (knop Rapport op de kaart) en meld het via de Marstek-app.",
-            "en": f"{self.entry.title}: capacity {pct} %, {self.result.get('red_count')} measurements in a row below the red line of {red} %. Download the Marstek report (Report button on the card) and report it via the Marstek app.",
-            "de": f"{self.entry.title}: Kapazität {pct} %, {self.result.get('red_count')} Messungen in Folge unter der roten Linie von {red} %. Laden Sie den Marstek-Bericht herunter (Taste Bericht auf der Karte) und melden Sie es über die Marstek-App.",
+            "nl": f"{self.entry.title}: capaciteit {pct} %, {self.result.get('red_count')} metingen op rij onder de rode lijn van {red} %. {todo}",
+            "en": f"{self.entry.title}: capacity {pct} %, {self.result.get('red_count')} measurements in a row below the red line of {red} %. {todo}",
+            "de": f"{self.entry.title}: Kapazität {pct} %, {self.result.get('red_count')} Messungen in Folge unter der roten Linie von {red} %. {todo}",
         }[lang]
         for name in self._phones():
             self.hass.async_create_task(
@@ -1345,7 +1442,6 @@ class BatteryMonitor:
             )
         )
         self._check_cells()
-        self._ac_feed()
         self._update_status()
         if record is None:
             self._store.async_delay_save(self._data, SAVE_DELAY_SECONDS)
@@ -1357,6 +1453,11 @@ class BatteryMonitor:
         if self.has_temps:
             self._sample_temps()
             record.update(self._temps_between(record["start_ts"], record["ts"]))
+            if "temp_c" in record and self.temp_source:  # connected to the EMS: say what it is and where it came from
+                record["temp_kind"] = self.temp_kind
+                sources = {s for ts, s in self._temp_sources if record["start_ts"] <= ts <= record["ts"]}
+                if len(sources) == 1:  # partly the one and partly the other: the source is left out
+                    record["temp_source"] = sources.pop()
         self.records.append(record)
         self.records = prune_records(self.records)
         self.last_session = record
@@ -1400,47 +1501,6 @@ class BatteryMonitor:
     def _on_cell(self, _event: Event[EventStateChangedData]) -> None:
         self._check_cells()
 
-    # -- AC measurement of a whole cycle (3.0.0, experiment) ------------------
-    _ENERGY_KWH = {"Wh": 0.001, "kWh": 1.0, "MWh": 1000.0}
-
-    def _energy_kwh(self, entity_id: str | None) -> float | None:
-        state = self.hass.states.get(entity_id) if entity_id else None
-        if state is None or state.state in BAD_STATES:
-            return None
-        factor = self._ENERGY_KWH.get(state.attributes.get("unit_of_measurement"))
-        try:
-            return float(state.state) * factor if factor else None
-        except ValueError:
-            return None
-
-    def _ac_power_w(self) -> float | None:
-        state = self.hass.states.get(self.ac_power_entity) if self.ac_power_entity else None
-        if state is None or state.state in BAD_STATES:
-            return None
-        try:
-            value = float(state.state)
-        except ValueError:
-            return None
-        return value * 1000 if state.attributes.get("unit_of_measurement") == UnitOfPower.KILO_WATT else value
-
-    def _ac_feed(self) -> None:
-        """Give the AC tracker the values of now. Reads only: nothing of the DC measurement changes."""
-        if not self.ac_enabled:
-            return
-        soc = self._soc(self.hass.states.get(self.soc_entity))
-        record = self.ac.feed(self._now_ts(), soc, self._ac_power_w(), self._energy_kwh(self.ac_in_entity), self._energy_kwh(self.ac_out_entity))
-        if record is not None:
-            self._store.async_delay_save(self._data, SAVE_DELAY_SECONDS)
-            async_dispatcher_send(self.hass, self.signal)
-
-    @property
-    def ac_result(self) -> dict[str, Any]:
-        return self.ac.result()
-
-    @callback
-    def _on_ac(self, _event: Event[EventStateChangedData]) -> None:
-        self._ac_feed()
-
     @callback
     def _on_tick(self, _now: datetime) -> None:
         ts = self._now_ts()
@@ -1451,7 +1511,6 @@ class BatteryMonitor:
         self._sample_temps()
         self._check_cells()
         self._check_b2500(ts)
-        self._ac_feed()
         if record is not None:
             self._process_record(record)
         self._update_status()

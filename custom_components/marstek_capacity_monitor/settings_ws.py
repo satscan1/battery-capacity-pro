@@ -29,10 +29,6 @@ from .const import (
     CONF_CYCLE_EOL,
     CONF_CYCLE_LIFE,
     CONF_INITIAL_CYCLES,
-    CONF_AC_IN_ENTITY,
-    CONF_AC_MEASURE,
-    CONF_AC_OUT_ENTITY,
-    CONF_AC_POWER_ENTITY,
     CONF_MODEL,
     CONF_POWER_CHARGE_ENTITY,
     CONF_POWER_DISCHARGE_ENTITY,
@@ -59,6 +55,7 @@ from .const import (
     HIDDEN_OPTIONS,
     MAX_BATTERIES,
     MODELS,
+    REPORT_MADE_KEY,
     RESTORE_MODES,
     SENSITIVITIES,
     SIGN_MODES,
@@ -66,7 +63,8 @@ from .const import (
 from .discovery import find_candidates, looks_like_ac
 from .ignored import KEY as IGNORED_KEY, ignored_ids
 from .monitor import entry_setting, red_pct_of
-from .profiles_update import find_profile_candidates
+from .ems_lezen import find_shared
+from .profiles_update import find_profile_candidates, get_catalog, not_measurable_sensors
 
 # Number fields: (min, max, step). The same limits as the options form.
 NUMBERS: dict[str, tuple[float, float, float]] = {
@@ -80,8 +78,7 @@ NUMBERS: dict[str, tuple[float, float, float]] = {
     CONF_TOLERANCE_PCT: (0, 25, 0.5),
 }
 CELL_SENSORS = (CONF_CELL_MAX_ENTITY, CONF_CELL_MIN_ENTITY, CONF_TEMP_MAX_ENTITY, CONF_TEMP_MIN_ENTITY)
-BOOLS = (CONF_NOTIFY, CONF_SIDEBAR, CONF_AC_MEASURE)
-AC_SENSORS = (CONF_AC_POWER_ENTITY, CONF_AC_IN_ENTITY, CONF_AC_OUT_ENTITY)
+BOOLS = (CONF_NOTIFY, CONF_SIDEBAR)
 CHOICES = {
     # B2500 V1 cannot be measured: only offered when adding, with a message
     CONF_MODEL: [m for m in MODELS if m != "b2500_v1"],
@@ -89,7 +86,7 @@ CHOICES = {
     CONF_SOC_SENSITIVITY: SENSITIVITIES,
     CONF_CELL_SENSITIVITY: SENSITIVITIES,
 }
-SETTINGS = (*NUMBERS, CONF_PURCHASE_DATE, *CHOICES, *BOOLS, *CELL_SENSORS, *AC_SENSORS)
+SETTINGS = (*NUMBERS, CONF_PURCHASE_DATE, *CHOICES, *BOOLS, *CELL_SENSORS)
 
 _TEXTS: dict[str, dict[str, Any]] = {}
 
@@ -160,9 +157,21 @@ def _current(entry) -> dict[str, Any]:
             value = float(value)
         if key in BOOLS:
             value = bool(value)
-        out[key] = value if value is not None else ("" if key in CELL_SENSORS or key in AC_SENSORS or key == CONF_PURCHASE_DATE else None)
+        out[key] = value if value is not None else ("" if key in CELL_SENSORS or key == CONF_PURCHASE_DATE else None)
     out[CONF_RED_PCT] = red_pct_of(entry)  # the window shows the line the monitor really uses (another brand: the end percentage of the manufacturer)
     return out
+
+
+def _temperature(entry) -> dict[str, Any] | None:
+    """The temperature with where it comes from, only when connected to the EMS (3.1.0)."""
+    monitor = getattr(entry, "runtime_data", None)
+    return monitor.temperature_now() if monitor is not None else None
+
+
+def _temperature_period(entry) -> dict[str, Any] | None:
+    """The temperature now and over the last 24 hours, with or without the EMS (3.1.0)."""
+    monitor = getattr(entry, "runtime_data", None)
+    return monitor.temperature_period() if monitor is not None else None
 
 
 def _admin(connection) -> bool:
@@ -203,9 +212,10 @@ def ws_get(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
             "cells": {key: _sensor(hass, values.get(key)) for key in CELL_SENSORS},
             "numbers": {k: list(v) for k, v in NUMBERS.items()},
             "choices": {k: list(v) for k, v in CHOICES.items()},
+            **({"temperature": now} if (now := _temperature(entry)) else {}),
+            **({"temp_period": period} if (period := _temperature_period(entry)) else {}),
             "ignored": _ignored_list(hass),
             "share": _share_info(hass, entry),
-            "ac": {"sensors": {key: _sensor(hass, values.get(key)) for key in AC_SENSORS}, "suggest": _ac_suggest(hass, entry)},
             "texts": _texts_for(entry, msg.get("lang") or (hass.config.language or "en")[:2]),
         },
     )
@@ -253,8 +263,6 @@ def validate(current: dict[str, Any], changes: dict[str, Any]) -> tuple[dict[str
             values[key] = str(raw or "")
     if CONF_RESERVE_KWH not in errors and values[CONF_RESERVE_KWH] >= values[CONF_NOMINAL_KWH]:
         errors[CONF_RESERVE_KWH] = "reserve_too_large"
-    if values.get(CONF_AC_MEASURE) and not (values.get(CONF_AC_POWER_ENTITY) or (values.get(CONF_AC_IN_ENTITY) and values.get(CONF_AC_OUT_ENTITY))):
-        errors[CONF_AC_MEASURE] = "ac_sources_missing"  # the AC measurement needs the AC power, or both AC counters
     has_max, has_min = bool(values[CONF_CELL_MAX_ENTITY]), bool(values[CONF_CELL_MIN_ENTITY])
     if has_max != has_min:
         errors[CONF_CELL_MAX_ENTITY if not has_max else CONF_CELL_MIN_ENTITY] = "cells_both"
@@ -415,19 +423,6 @@ def _share_info(hass: HomeAssistant, entry) -> dict[str, Any]:
     return {"available": True, "brand": brand, "model": model, "integration": (reg.platform if reg else "") or "", "sensors": sensors, "specs": specs, "entered": entered}
 
 
-def _ac_suggest(hass: HomeAssistant, entry) -> dict[str, dict[str, Any] | None]:
-    """The AC power sensor and the two counters next to the battery, as the window can fill them in (3.0.0)."""
-    from .ac_cycle import suggest
-    from .profiles_update import entity_records
-
-    records = []
-    for r in entity_records(hass):
-        st = hass.states.get(r["entity_id"])
-        records.append({**r, "unit": st.attributes.get("unit_of_measurement") if st else None})
-    found = suggest(records, entry.data[CONF_SOC_ENTITY], entry.data.get(CONF_CYCLE_COUNTER) or None)
-    return {key: _sensor(hass, entity_id) for key, entity_id in found.items()}
-
-
 def _ignored_list(hass: HomeAssistant) -> list[dict[str, str]]:
     """The ignored charge sensors with a name to read: the name of the state, else the entity id."""
     out = []
@@ -456,17 +451,19 @@ def _new_batteries(hass: HomeAssistant, entries: list) -> list:
     devices = {device(entity_id) for entity_id in measured} - {None}
     found = [
         c
-        for c in find_candidates(hass, exclude_soc=soc | templates | left_out)
+        for c in find_candidates(hass, exclude_soc=soc | templates | left_out | not_measurable_sensors(hass))
         if c.power_entity not in measured and device(c.soc_entity) not in devices
     ]
-    # Other brands (3.0.0): by the battery profiles, never Marstek (that stays on the route above). Only what can be added now: not AC only.
+    # Other brands (3.0.0): by the battery profiles, never Marstek (that stays on the route above). Only what can be measured on the battery side.
     seen = {c.soc_entity for c in found} | soc | templates | left_out
     found += [
         c
         for c in find_profile_candidates(hass, exclude_soc=seen)
         if c.dc is not False and c.power_entity not in measured and device(c.soc_entity) not in devices
     ]
-    return found
+    # Connected to the EMS (3.1.0): what another app knows goes first, and the own search does not repeat it
+    shared = find_shared(hass, entries, get_catalog(hass))
+    return [c for c in shared.offered if c.soc_entity not in left_out] + [c for c in found if not shared.covers(c.soc_entity)]
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/discover"})
@@ -482,6 +479,14 @@ def ws_discover(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         msg["id"],
         {"batteries": [{"name": c.name, "soc_entity": c.soc_entity, "power_entity": c.power_entity} for c in found]},
     )
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/report_info"})
+@websocket_api.require_admin
+@callback
+def ws_report_info(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """When the report of the app was last opened, for the window Report (3.1.0). Not stored: nothing after a restart."""
+    connection.send_result(msg["id"], {"made": hass.data.get(REPORT_MADE_KEY)})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ignore", vol.Required("soc_entity"): str, vol.Optional("undo", default=False): bool})
@@ -512,4 +517,5 @@ async def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_sensors)
     websocket_api.async_register_command(hass, ws_restore)
     websocket_api.async_register_command(hass, ws_discover)
+    websocket_api.async_register_command(hass, ws_report_info)
     websocket_api.async_register_command(hass, ws_ignore)
