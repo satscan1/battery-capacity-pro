@@ -43,7 +43,7 @@ Staat de knoppenrij al op je dashboard, dan kan het als beheerder ook met de kno
 3. Kies het model en vul de installatiedatum in. Bij een bekend model (Venus E v1/v2, v3, 4.0, Max of Pro, Venus C of Venus D) worden de fabrieksgegevens voor je ingevuld (Venus D en Venus E Pro: ook het aantal pakketten). Bij een ander model vul je de fabrieksgegevens zelf in.
    Een **Venus C** kan zich melden met dezelfde code als een Venus E v1/v2. Kies dan zelf **Venus C**, ook als Venus E v1 / v2 al is aangevinkt.
 
-**Ander merk (vanaf 3.0.0).** In de eerste stap van het toevoegscherm toont **＋ Ander merk** de modellen die de monitor uit zijn batterijprofielen kent (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron met Pylontech en Fox ESS; Marstek heeft zoals altijd een eigen lijst). Een batterij van die merken die Home Assistant al toont, wordt in dezelfde stap aangeboden, met merk en model erbij. Daarna kies je de versie, de installatiedatum (en het aantal pakketten, als het model die heeft) en de sensoren. Sommige batterijen hebben één sensor voor het laadvermogen en één voor het ontlaadvermogen: je kiest allebei en de monitor berekent daaruit het nettovermogen. De getallen komen uit de datasheets van de fabrikanten. Wat een profiel niet weet, bijvoorbeeld de reserve of de capaciteit na de cycli, vul je zelf in; de monitor vult geen waarde van een andere batterij in. De lijst staat bij [Andere merken](05-supported-batteries.nl.md#andere-merken-vanaf-300).
+**Ander merk (vanaf 3.0.0).** In de eerste stap van het toevoegscherm toont **＋ Ander merk** de modellen die de monitor uit zijn batterijprofielen kent (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron met Pylontech en Fox ESS; Marstek heeft zoals altijd een eigen lijst). Een batterij van die merken die Home Assistant al toont, wordt in dezelfde stap aangeboden, met merk en model erbij. Daarna kies je de versie, de installatiedatum (en het aantal pakketten, als het model die heeft) en de sensoren. Sommige batterijen hebben één sensor voor het laadvermogen en één voor het ontlaadvermogen: je kiest allebei en de monitor berekent daaruit het nettovermogen. De getallen komen uit de datasheets van de fabrikanten. Wat een profiel niet weet, bijvoorbeeld de reserve of de capaciteit na de cycli, vul je zelf in; de monitor vult geen waarde van een andere batterij in. De lijst staat bij [Andere merken](05-supported-batteries.nl.md#andere-merken-vanaf-300). **Alleen de batterijkant.** De monitor meet alleen aan de batterijkant (DC). Een batterij die alleen aan de AC-kant te meten is, staat daarom niet in de lijst en telt niet mee voor de blauwe stip. Weet het profiel niet welke kant de vermogensensor meet, dan vraagt het scherm het; de batterij wordt alleen toegevoegd als je DC kiest.
 
 Alle fabrieksgegevens kun je later aanpassen met het tandwiel ⚙ op de kaart.
 
@@ -138,6 +138,15 @@ Staat de koppeling aan, dan deelt de monitor per batterij:
 
 Daarvoor komen er per batterij twee sensoren bij, elk met een gezondheidssensor: `sensor.marstek_mt1_ems_capaciteit` en `sensor.marstek_mt1_ems_cycli` (gezondheid: dezelfde naam met `_health`). Ze worden bijgewerkt als er iets verandert, en minstens elk uur. De demobatterij wordt nooit gedeeld. Er gaat niets buiten je Home Assistant.
 
+Elke gedeelde waarde zegt ook bij welke batterij hij hoort: het apparaat in Home Assistant (`apparaat_id`) en het batterijprofiel (`profiel`). Andere apps herkennen de batterij aan het apparaat, dus de korte namen hoeven niet gelijk te zijn.
+
+*Vanaf 3.1.0* leest de monitor ook, als Batterijplan Pro dit deelt (de koppeling met Batterijplan Pro loopt via het EMS):
+
+* het **batterijprofiel**: een batterij die de andere app kent en die je hier nog niet meet, staat bij **Batterij toevoegen** met "via EMS" erachter. De sensoren en de fabrieksgegevens zijn dan al ingevuld. Wat je zelf invult, gaat altijd voor;
+* de **celtemperatuur** (experiment): alleen als de andere app dezelfde sensor leest als de monitor. In het instellingenvenster, tabblad Experiment, staat of het de temperatuur van de cellen of van de batterij is, en of die "via EMS" of uit een "eigen meting" komt.
+
+Is de andere app weg of is de waarde niet actueel, dan zoekt en meet de monitor zelf, zoals zonder de koppeling.
+
 Staat de koppeling aan, dan kijkt de monitor of er een andere SatScan-app is geïnstalleerd (HESC of Batterijplan Pro).
 
 ### Aan- en uitzetten
@@ -149,7 +158,7 @@ De keuze geldt voor alle batterijen. Vindt de monitor een andere SatScan-app ter
 
 ### De statusstip
 
-De schakelaar **Aansluiten op EMS** in de knoppenrij heeft een gekleurde stip. Houd de muis boven de schakelaar of de stip en je leest wat de kleur betekent, wat er gedeeld wordt, welke apps gevonden zijn en, bij oranje of rood, welke waarde het probleem geeft. Op een telefoon of tablet tik op de stip: je ziet dezelfde uitleg en de schakelaar wordt niet bediend.
+De schakelaar **Aansluiten op EMS** in de knoppenrij heeft een gekleurde stip. Houd de muis boven de schakelaar of de stip en je leest wat de kleur betekent, wat er gedeeld wordt, welke apps gevonden zijn en, bij oranje of rood, welke waarde het probleem geeft. Op een telefoon of tablet tik op de stip: je ziet dezelfde uitleg en de schakelaar wordt niet bediend. Vanaf 3.1.0 staat er ook per batterij bij wat er van andere apps gelezen wordt (batterijprofiel en celtemperatuur) en of die waarde gebruikt wordt. Een waarde die er niet is, is geen fout en verandert de kleur niet.
 
 | Kleur | Betekenis |
 |---|---|

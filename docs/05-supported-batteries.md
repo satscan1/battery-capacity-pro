@@ -85,11 +85,13 @@ Check your own terms. You can change the values with the gear ⚙ on the card (o
 
 ## Other brands (from 3.0.0)
 
-Besides Marstek, the monitor knows these models from its battery profiles. **Add battery → Another brand** lists them. The numbers below come from the data sheets of the manufacturers. What a profile does not know, you fill in yourself when you add the battery; the monitor never takes the values of another battery for it.
+Besides Marstek, the monitor knows these models from its battery profiles. **Add battery → Another brand** lists them. The numbers below come from the data sheets of the manufacturers. What a profile does not know, you fill in yourself when you add the battery; the monitor never takes the values of another battery for it. The monitor only measures on the battery side (DC): a battery that can only be measured on the AC side is not in the list.
 
 | Model | Capacity | Reserve | Cycles | Warranty | You fill in |
 |---|---|---|---|---|---|
 | Zendure SolarFlow 2400 AC with AB3000X | 2.88 kWh per AB3000X (60 Ah, 48 V) | unknown | 6,000 | 10 years | the reserve and the capacity left after the cycles |
 | Anker SOLIX Solarbank Max AC | 7.0 kWh | 0 kWh (100 % depth of discharge) | 10,000 | 10 years | the capacity left after the cycles |
+
+The database also holds these models, offered in the same way and filled with their own numbers when you add the battery: Sessy, Huawei LUNA2000, Sungrow SBR, Sigenergy SigenStor, Victron GX (Pylontech US5000), Fox ESS EP5 and Hoymiles MS-A2. AECC and HomeWizard are in the database too, and so is the Marstek B2500 V1, but they can only be measured on the AC side, so the monitor does not offer them.
 
 Both give one sensor for the charging power and one for the discharging power (both positive). The monitor calculates the net power from them (a sensor "Battery power (DC, calculated)") and measures on the DC side, as for every battery.

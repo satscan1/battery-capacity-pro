@@ -43,7 +43,7 @@ Steht die Knopfreihe schon auf deinem Dashboard, kann ein Administrator auch den
 3. Wähle das Modell und gib das Datum der Inbetriebnahme ein. Bei einem bekannten Modell (Venus E v1/v2, v3, 4.0, Max oder Pro, Venus C oder Venus D) werden die Herstellerdaten für dich ausgefüllt (Venus D und Venus E Pro: auch die Anzahl der Packs). Bei einem anderen Modell gibst du die Herstellerdaten selbst ein.
    Eine **Venus C** kann sich mit demselben Code melden wie eine Venus E v1/v2. Wähle dann selbst **Venus C**, auch wenn Venus E v1 / v2 schon ausgewählt ist.
 
-**Andere Marke (ab 3.0.0).** Im ersten Schritt des Formulars zum Hinzufügen zeigt **＋ Andere Marke** die Modelle, die der Monitor aus seinen Batterieprofilen kennt (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron mit Pylontech und Fox ESS; Marstek hat wie immer eine eigene Liste). Eine Batterie dieser Marken, die Home Assistant schon zeigt, wird im selben Schritt angeboten, mit Marke und Modell daneben. Danach wählst du die Version, das Installationsdatum (und die Anzahl der Pakete, wenn das Modell welche hat) und die Sensoren. Manche Batterien haben einen Sensor für die Ladeleistung und einen für die Entladeleistung: du wählst beide, und der Monitor berechnet daraus die Nettoleistung. Die Zahlen stammen aus den Datenblättern der Hersteller. Was ein Profil nicht kennt, zum Beispiel die Reserve oder die Kapazität nach den Zyklen, trägst du selbst ein; der Monitor setzt keinen Wert einer anderen Batterie ein. Die Liste steht unter [Other brands](05-supported-batteries.md#other-brands-from-300) (Englisch).
+**Andere Marke (ab 3.0.0).** Im ersten Schritt des Formulars zum Hinzufügen zeigt **＋ Andere Marke** die Modelle, die der Monitor aus seinen Batterieprofilen kennt (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron mit Pylontech und Fox ESS; Marstek hat wie immer eine eigene Liste). Eine Batterie dieser Marken, die Home Assistant schon zeigt, wird im selben Schritt angeboten, mit Marke und Modell daneben. Danach wählst du die Version, das Installationsdatum (und die Anzahl der Pakete, wenn das Modell welche hat) und die Sensoren. Manche Batterien haben einen Sensor für die Ladeleistung und einen für die Entladeleistung: du wählst beide, und der Monitor berechnet daraus die Nettoleistung. Die Zahlen stammen aus den Datenblättern der Hersteller. Was ein Profil nicht kennt, zum Beispiel die Reserve oder die Kapazität nach den Zyklen, trägst du selbst ein; der Monitor setzt keinen Wert einer anderen Batterie ein. Die Liste steht unter [Other brands](05-supported-batteries.md#other-brands-from-300) (Englisch). **Nur die Batterieseite.** Der Monitor misst nur auf der Batterieseite (DC). Eine Batterie, die nur auf der AC-Seite messbar ist, steht deshalb nicht in der Liste und zählt nicht für den blauen Punkt. Weiß das Profil nicht, welche Seite der Leistungssensor misst, fragt das Formular danach; die Batterie wird nur hinzugefügt, wenn du DC wählst.
 
 Alle Herstellerdaten kannst du später über das Zahnrad ⚙ auf der Karte ändern.
 
@@ -138,6 +138,15 @@ Ist die Anbindung an, teilt der Monitor für jede Batterie:
 
 Dafür kommen pro Batterie zwei Sensoren hinzu, jeder mit einem Zustandssensor: `sensor.marstek_mt1_ems_capaciteit` und `sensor.marstek_mt1_ems_cycli` (Zustand: derselbe Name mit `_health`). Sie werden aktualisiert, wenn sich etwas ändert, und mindestens jede Stunde. Die Demobatterie wird nie geteilt. Nichts verlässt dein Home Assistant.
 
+Jeder geteilte Wert sagt auch, zu welcher Batterie er gehört: das Gerät in Home Assistant (`apparaat_id`) und das Batterieprofil (`profiel`). Andere Apps erkennen die Batterie am Gerät, die Kurznamen müssen also nicht gleich sein.
+
+*Ab 3.1.0* liest der Monitor auch, wenn Batterijplan Pro es teilt (die Verbindung mit Batterijplan Pro läuft über das EMS):
+
+* das **Batterieprofil**: Eine Batterie, die die andere App kennt und die du hier noch nicht misst, steht bei **Batterie hinzufügen** mit dem Zusatz „über EMS“. Die Sensoren und die Werksdaten sind dann schon ausgefüllt. Was du selbst eingibst, hat immer Vorrang;
+* die **Zelltemperatur** (Experiment): nur wenn die andere App denselben Sensor liest wie der Monitor. Im Einstellungsfenster, Reiter Experiment, steht, ob es die Temperatur der Zellen oder der Batterie ist und ob sie „über EMS“ oder aus „eigener Messung“ kommt. Bei der Venus E v1/v2 sind höchste und niedrigste Zelltemperatur meist gleich. Das liegt an einer Einschränkung der Firmware, nicht an der Messung selbst.
+
+Ist die andere App weg oder der Wert nicht aktuell, sucht und misst der Monitor selbst, wie ohne die Anbindung.
+
 Ist die Anbindung an, prüft der Monitor, ob eine andere SatScan-App installiert ist (HESC oder Batterijplan Pro).
 
 ### Ein- und ausschalten
@@ -149,7 +158,7 @@ Die Wahl gilt für alle Batterien. Findet der Monitor eine andere SatScan-App, w
 
 ### Der Statuspunkt
 
-Der Schalter **Mit EMS verbinden** in der Knopfreihe hat einen farbigen Punkt. Halte die Maus über den Schalter oder den Punkt, dann liest du, was die Farbe bedeutet, was geteilt wird, welche Apps gefunden wurden und bei Orange oder Rot, welcher Wert das Problem macht. Auf dem Telefon oder Tablet tippe auf den Punkt: Du siehst dieselbe Erklärung, und der Schalter wird nicht betätigt.
+Der Schalter **Mit EMS verbinden** in der Knopfreihe hat einen farbigen Punkt. Halte die Maus über den Schalter oder den Punkt, dann liest du, was die Farbe bedeutet, was geteilt wird, welche Apps gefunden wurden und bei Orange oder Rot, welcher Wert das Problem macht. Auf dem Telefon oder Tablet tippe auf den Punkt: Du siehst dieselbe Erklärung, und der Schalter wird nicht betätigt. Ab 3.1.0 steht dort auch pro Batterie, was von anderen Apps gelesen wird (Batterieprofil und Zelltemperatur) und ob der Wert genutzt wird. Ein fehlender Wert ist kein Fehler und ändert die Farbe nicht.
 
 | Farbe | Bedeutung |
 |---|---|

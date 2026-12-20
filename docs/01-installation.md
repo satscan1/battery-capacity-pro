@@ -43,7 +43,7 @@ When the button row is on your dashboard, an administrator can also use the butt
 3. Choose the model and fill in the installation date. For a known model (Venus E v1/v2, v3, 4.0, Max or Pro, Venus C or Venus D) the factory data are filled in for you (Venus D and Venus E Pro: also the number of packs). For another model you enter the factory data yourself.
    A **Venus C** can report the same code as a Venus E v1/v2. Then pick **Venus C** yourself, also when Venus E v1 / v2 is already selected.
 
-**Another brand (from 3.0.0).** In the first step of the add form, **＋ Another brand** lists the models that the monitor knows from its battery profiles (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron with Pylontech and Fox ESS; Marstek has its own list as always). A battery of those brands that Home Assistant already shows is offered in the same step, with the brand and model next to it. You then choose the version, the installation date (and the number of packs, if the model has them), and the sensors. Some batteries have one sensor for charging and one for discharging power: you choose both, and the monitor calculates the net power from them. The numbers come from the data sheets of the manufacturers. What a profile does not know, for example the reserve or the capacity left after the cycles, you fill in yourself; the monitor does not fill in a value of another battery. See [Other brands](05-supported-batteries.md#other-brands-from-300) for the list.
+**Another brand (from 3.0.0).** In the first step of the add form, **＋ Another brand** lists the models that the monitor knows from its battery profiles (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron with Pylontech and Fox ESS; Marstek has its own list as always). A battery of those brands that Home Assistant already shows is offered in the same step, with the brand and model next to it. You then choose the version, the installation date (and the number of packs, if the model has them), and the sensors. Some batteries have one sensor for charging and one for discharging power: you choose both, and the monitor calculates the net power from them. The numbers come from the data sheets of the manufacturers. What a profile does not know, for example the reserve or the capacity left after the cycles, you fill in yourself; the monitor does not fill in a value of another battery. See [Other brands](05-supported-batteries.md#other-brands-from-300) for the list. **Battery side only.** The monitor only measures on the battery side (DC). A battery that can only be measured on the AC side is therefore not in the list, and the blue dot does not count it. If the profile does not know which side the power sensor measures, the form asks; the battery is only added when you choose DC.
 
 You can change all factory data later with the gear ⚙ on the card.
 
@@ -138,6 +138,15 @@ When the connection is on, the monitor shares for every battery:
 
 For this it adds two sensors per battery, each with a health sensor: `sensor.marstek_mt1_ems_capaciteit` and `sensor.marstek_mt1_ems_cycli` (health: the same name with `_health`). They are updated when something changes, and at least once an hour. The demo battery is never shared. Nothing leaves your Home Assistant.
 
+Every shared value also says which battery it belongs to: the device in Home Assistant (`apparaat_id`) and the battery profile (`profiel`). Other apps recognise the battery by its device, so the short names do not have to be the same.
+
+*From 3.1.0* the monitor also reads, when Batterijplan Pro shares it (the link with Batterijplan Pro runs through the EMS):
+
+* the **battery profile**: a battery that Batterijplan Pro knows and that you do not measure here yet is listed under **Add battery**, followed by "via EMS". Its sensors and factory data are then already filled in. What you enter yourself always goes first;
+* the **cell temperature** (experiment): only when the other app reads the same sensor as the monitor. The settings window, tab Experiment, says whether it is the temperature of the cells or of the battery, and whether it comes "via EMS" or from its "own measurement".
+
+When the other app is gone or its value is not up to date, the monitor searches and measures by itself, as without the connection.
+
 While the connection is on, the monitor looks whether another SatScan app is installed (HESC or Batterijplan Pro).
 
 ### Turning it on and off
@@ -149,7 +158,7 @@ The choice is for all batteries. When the monitor finds another SatScan app whil
 
 ### The status dot
 
-The switch **Connect to EMS** in the button row has a coloured dot. Hold the mouse over the switch or the dot to read what the colour means, what is shared, which apps are found and, when it is orange or red, which value has the problem. On a phone or tablet, tap the dot: that shows the same explanation and does not press the switch.
+The switch **Connect to EMS** in the button row has a coloured dot. Hold the mouse over the switch or the dot to read what the colour means, what is shared, which apps are found and, when it is orange or red, which value has the problem. On a phone or tablet, tap the dot: that shows the same explanation and does not press the switch. From 3.1.0 it also says per battery what is read from other apps (battery profile and cell temperature) and whether that value is used. A value that is not there is not a fault and does not change the colour.
 
 | Colour | Meaning |
 |---|---|

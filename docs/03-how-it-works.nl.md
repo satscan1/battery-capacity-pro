@@ -51,7 +51,7 @@ Dit is een **specificatie, geen garantie**. Marstek geeft geen capaciteitsgarant
 |---|---|
 | 🟢 Groen | Volgens specificatie, of maximaal 5 punten eronder |
 | 🟠 Oranje | Onder specificatie, maar boven 75 % |
-| 🔴 Rood | **75 % of lager**: meld het bij Marstek **via de Marstek-app**. Vanaf 1.0.0: na 5 volledige ontladingen op rij op of onder 75 % één melding onder Instellingen → Reparaties en op de telefoon, met de tip het Marstek-rapport mee te sturen |
+| 🔴 Rood | **75 % of lager**: meld het bij de fabrikant (bij Marstek **via de Marstek-app**). Vanaf 1.0.0: na 5 volledige ontladingen op rij op of onder 75 % één melding onder Instellingen → Reparaties en op de telefoon, met de tip het rapport voor de fabrikant mee te sturen (vanaf 3.1.0 met de merknaam en de garantietekst van dat merk) |
 
 De marge laat zien hoeveel kWh de batterij boven of onder de specificatie zit. Alle grenzen kun je aanpassen.
 
@@ -131,7 +131,9 @@ Optioneel. Als je de hoogste en/of laagste celtemperatuur instelt, bewaart de mo
 
 Waarom: een koude batterij geeft minder af. Een lagere meting in de winter wordt dan verklaard door de temperatuur, in plaats van aangezien voor slijtage. De temperatuur is alleen context; hij verandert de gemeten capaciteit en de kleuren niet.
 
-Alleen **cel**temperaturen horen hier. Sommige koppelingen geven MOSFET-temperaturen (van de schakeltransistors) door als "celtemperatuur"; de scan stelt nooit sensoren voor met *mos*, *internal* of *board* in de naam.
+Alleen **cel**temperaturen horen hier. Sommige koppelingen geven MOSFET-temperaturen (van de schakeltransistors) door als "celtemperatuur"; de scan stelt nooit sensoren voor met *mos*, *internal* of *board* in de naam. Bij Venus E v1/v2 zijn hoogste en laagste celtemperatuur meestal gelijk. Dat komt door een beperking in de firmware, niet door de meting zelf.
+
+Daarom houdt de monitor de temperatuur die hij gebruikt ook over een periode bij (vanaf 3.1.0). In het instellingenvenster, tabblad Experiment, staat naast *Nu* de laagste en hoogste temperatuur van de afgelopen 24 uur, bijvoorbeeld *Nu 12 °C · via EMS · afgelopen 24 uur: laagste 9 °C, hoogste 17 °C*; bij minder dan een halve dag aan gegevens staat er *nog niet genoeg gegevens*. Dat werkt met het EMS en met je eigen sensor, en het venster van 24 uur wordt bewaard, dus een herstart maakt het niet leeg. Het rapport van de app (knop **Rapport** in de knoppenrij) heeft per batterij een tabel **Celtemperatuur per dag**: de laagste en hoogste per kalenderdag, nieuwste eerst, de laatste 14 dagen. Batterijen waarvan de hoogste en laagste cel echt verschillen houden beide sensoren en de regels daarvoor, zoals eerst.
 
 ## Grafiek
 
@@ -140,6 +142,6 @@ Onder de status staan drie knopjes: **Grafiek · SOC · Cellen**, en rechts een 
 * **●** gemeten, geijkt
 * **○** minder betrouwbaar: in de 14 dagen vóór de meting niet helemaal vol, of cellen kouder dan 5 °C
 * **grijze stippellijn**: verwacht volgens specificatie
-* **rode stippellijn**: melden bij Marstek (75 %)
+* **rode stippellijn**: melden bij de fabrikant (75 % bij Marstek; bij een ander merk het eindpercentage van die fabrikant)
 
 Ga met de muis over een stip voor het getal, de celtemperatuur en waarom hij minder betrouwbaar is. Het venster **SOC** toont per maand *Dagen tot 100 % geladen* en *SOC-meter klopte* (✓ of ⚠ met hoeveel hij ernaast zat); **Cellen** toont *Cellen in balans* (celverschil in mV, ⚠ vanaf de grens die bij de gevoeligheid hoort). De details van elke ⚠-maand staan onder de tabel. Een dag tot 100 % geladen ijkt de SOC-meter; dat is geen capaciteitsmeting. Een meting telt pas na een volledige ontlading, zie *Volledige ontladingen gemeten* in het rapport. Zie [06 – Dashboard en galerij](06-dashboard-gallery.nl.md) voor de kaart genummerd uitgelegd.

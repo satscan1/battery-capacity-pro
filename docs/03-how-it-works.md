@@ -51,7 +51,7 @@ This is a **specification, not a warranty**. Marstek gives no capacity guarantee
 |---|---|
 | 🟢 Green | Within spec, or at most 5 points below |
 | 🟠 Orange | Below spec, but above 75 % |
-| 🔴 Red | **75 % or lower**: report it to Marstek **via the Marstek app**. From 1.0.0: after 5 full discharges in a row at or below 75 %, one message under Settings → Repairs and on the phone, with the hint to attach the Marstek report |
+| 🔴 Red | **75 % or lower**: report it to the manufacturer (for Marstek **via the Marstek app**). From 1.0.0: after 5 full discharges in a row at or below 75 %, one message under Settings → Repairs and on the phone, with the hint to attach the report for the manufacturer (from 3.1.0 with the name of the brand and its warranty text) |
 
 The margin shows how many kWh the battery is above or below the spec. All thresholds can be adjusted.
 
@@ -131,7 +131,9 @@ Optional. When you set the highest and/or lowest cell temperature, the monitor s
 
 Why: a cold battery gives less. A lower measurement in winter is then explained by the temperature instead of being mistaken for wear. The temperature is context only; it does not change the measured capacity or the colours.
 
-Only **cell** temperatures belong here. Some connections report MOSFET (switching transistor) temperatures as "cell temperature"; the scan never proposes sensors with *mos*, *internal* or *board* in the name.
+Only **cell** temperatures belong here. Some connections report MOSFET (switching transistor) temperatures as "cell temperature"; the scan never proposes sensors with *mos*, *internal* or *board* in the name. With the Venus E v1/v2 the highest and lowest cell temperature are usually the same. This is a limitation of the firmware, not of the measurement itself.
+
+Because of that, the monitor also keeps the temperature in use over a period (from 3.1.0). In the settings window, tab Experiment, next to *Now* it shows the lowest and highest temperature of the last 24 hours, for example *Now 12 °C · via EMS · last 24 hours: lowest 9 °C, highest 17 °C*; with less than half a day of data it says *not enough data yet*. This works with the EMS and with your own sensor, and the window of 24 hours is stored, so a restart does not empty it. The report of the app (button **Report** in the button row) has per battery a table **Cell temperature per day**: the lowest and highest per calendar day, newest first, the last 14 days. Batteries whose highest and lowest cell really differ keep both sensors and the rules for them as before.
 
 ## Chart
 
@@ -140,6 +142,6 @@ Under the status there are three small buttons: **Chart · SOC · Cells**, and a
 * **●** measured, calibrated
 * **○** less reliable: not completely full in the 14 days before the measurement, or cells colder than 5 °C
 * **grey dashed line**: expected per spec
-* **red dashed line**: report to Marstek (75 %)
+* **red dashed line**: report to the manufacturer (75 % for Marstek; for another brand the end percentage of that manufacturer)
 
 Hover over a dot for the value, the cell temperature and why it is less reliable. The **SOC** window shows per month *Days charged to 100 %* and *SOC meter was right* (✓ or ⚠ with how much it was off); **Cells** shows *Cells in balance* (cell spread in mV, ⚠ from the limit set by the sensitivity). The details of every ⚠ month are below the table. A day charged to 100 % calibrates the SOC meter; it is not a capacity measurement. A measurement only counts after a full discharge, see *Full discharges measured* in the report. See [06 – Dashboard and gallery](06-dashboard-gallery.md) for the card explained with numbers.

@@ -85,11 +85,13 @@ Controleer je eigen voorwaarden. Je past de waarden aan met het tandwiel ⚙ op 
 
 ## Andere merken (vanaf 3.0.0)
 
-Naast Marstek kent de monitor deze modellen uit zijn batterijprofielen. **Batterij toevoegen → Ander merk** toont ze. De getallen hieronder komen uit de datasheets van de fabrikanten. Wat een profiel niet weet, vul je zelf in bij het toevoegen; de monitor neemt daarvoor nooit de waarden van een andere batterij.
+Naast Marstek kent de monitor deze modellen uit zijn batterijprofielen. **Batterij toevoegen → Ander merk** toont ze. De getallen hieronder komen uit de datasheets van de fabrikanten. Wat een profiel niet weet, vul je zelf in bij het toevoegen; de monitor neemt daarvoor nooit de waarden van een andere batterij. De monitor meet alleen aan de batterijkant (DC): een batterij die alleen aan de AC-kant te meten is, staat niet in de lijst.
 
 | Model | Capaciteit | Reserve | Cycli | Garantie | Je vult zelf in |
 |---|---|---|---|---|---|
 | Zendure SolarFlow 2400 AC met AB3000X | 2,88 kWh per AB3000X (60 Ah, 48 V) | onbekend | 6.000 | 10 jaar | de reserve en de capaciteit na de cycli |
 | Anker SOLIX Solarbank Max AC | 7,0 kWh | 0 kWh (100 % ontlaaddiepte) | 10.000 | 10 jaar | de capaciteit na de cycli |
+
+De database kent ook deze modellen, ze worden op dezelfde manier aangeboden en gevuld met hun eigen getallen als je de batterij toevoegt: Sessy, Huawei LUNA2000, Sungrow SBR, Sigenergy SigenStor, Victron GX (Pylontech US5000), Fox ESS EP5 en Hoymiles MS-A2. AECC en HomeWizard staan ook in de database, net als de Marstek B2500 V1, maar ze zijn alleen aan de AC-kant te meten en worden daarom door de monitor niet aangeboden.
 
 Beide geven één sensor voor het laadvermogen en één voor het ontlaadvermogen (allebei positief). De monitor berekent daaruit het nettovermogen (een sensor "Batterijvermogen (DC, berekend)") en meet aan de DC-kant, zoals bij elke batterij.

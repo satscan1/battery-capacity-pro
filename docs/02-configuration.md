@@ -75,7 +75,7 @@ In the window behind the gear, block **Data**:
 
 The file is checked first. The restored data is only saved when the monitor can calculate with it; a damaged file is refused and your data stays as it was (from 2.0.0).
 
-A **report** (button **Report** on the card) is something else: for reading and sharing, anonymous or for Marstek.
+A **report** (button **Report** on the card of the battery) is something else: for reading and sharing, anonymous or for the manufacturer of that battery. The button **Report** in the button row (from 3.1.0) gives an administrator one report of the whole app; that is no back-up.
 
 ## Resetting measurements
 

@@ -75,7 +75,7 @@ In het venster achter het tandwiel, blok **Gegevens**:
 
 Het bestand wordt eerst gecontroleerd. De teruggezette gegevens worden pas bewaard als de monitor ermee kan rekenen; een beschadigd bestand wordt geweigerd en je gegevens blijven zoals ze waren (vanaf 2.0.0).
 
-Een **rapport** (knop **Rapport** op de kaart) is iets anders: om te lezen en te delen, anoniem of voor Marstek.
+Een **rapport** (knop **Rapport** op de kaart van de batterij) is iets anders: om te lezen en te delen, anoniem of voor de fabrikant van die batterij. De knop **Rapport** in de knoppenrij (vanaf 3.1.0) geeft een beheerder één rapport van de hele app; dat is geen back-up.
 
 ## Metingen wissen
 
