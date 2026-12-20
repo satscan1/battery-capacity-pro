@@ -6,7 +6,7 @@
 const MC_VERSION = "__VERSION__";
 const MC_DOMAIN = "marstek_capacity_monitor";
 const MC_DOCS = "https://github.com/satscan1/battery-capacity-pro/blob/main/docs";
-const MC_BUILD_DATE = "14-12-2026"; // set by hand when the card changes (a date made while building would change every build)
+const MC_BUILD_DATE = "19-12-2026"; // set by hand when the card changes (a date made while building would change every build)
 
 // The code of the card that runs: the address this file was loaded from ends in ?v=<version>-<code of the file>
 function mcOwnCode() {
@@ -24,7 +24,7 @@ function mcEsc(text) {
 // The sensors a card reads (fixed list, so no scanning of all states).
 const MC_KEYS = ["measured_capacity", "capacity_pct", "expected_capacity", "warranty_status",
   "warranty_end", "margin", "last_full_charge", "last_full_discharge", "monitor_status", "cell_spread",
-  "soc_health", "cell_health", "ac_cycle"];
+  "soc_health", "cell_health"];
 
 // Batteries of this integration, found through the entity registry.
 // Cached per registry object: HA replaces it only when the registry changes.
@@ -417,6 +417,8 @@ const MC_EMS_TEXT = {
     },
     shares: "Deelt: capaciteit en cycli per batterij", noShared: "Geen batterij om te delen.", found: "Gevonden", noApp: "Geen andere SatScan-app gevonden.",
     unit: { geblokkeerd: "geblokkeerd", gefaald: "fout", ontbreekt: "niet gevonden" },
+    reads: "Leest per batterij van andere SatScan-apps (wat er niet is, is geen fout: de monitor gebruikt dan zijn eigen gegevens):", readKey: { profiel: "batterijprofiel", celtemperatuur: "celtemperatuur" },
+    readStatus: { gelezen: "via EMS", eigen_keuze: "gevonden, de eigen instelling gaat voor", andere_sensor: "gevonden, maar van een andere sensor: eigen meting", niet_actueel: "niet actueel, niet gebruikt", dubbel: "dubbel gevonden, niet gebruikt", geen_apparaat: "niet gekoppeld, de batterij heeft geen apparaat in Home Assistant", ontbreekt: "niet gevonden" },
     key: { capaciteit: "capaciteit", cycli: "cycli" }, reasons: {},
   },
   de: {
@@ -430,6 +432,8 @@ const MC_EMS_TEXT = {
     },
     shares: "Teilt: Kapazität und Zyklen pro Batterie", noShared: "Keine Batterie zum Teilen.", found: "Gefunden", noApp: "Keine andere SatScan-App gefunden.",
     unit: { geblokkeerd: "blockiert", gefaald: "Fehler", ontbreekt: "nicht gefunden" },
+    reads: "Liest pro Batterie von anderen SatScan-Apps (was fehlt, ist kein Fehler: der Monitor nutzt dann seine eigenen Daten):", readKey: { profiel: "Batterieprofil", celtemperatuur: "Zelltemperatur" },
+    readStatus: { gelezen: "über EMS", eigen_keuze: "gefunden, die eigene Einstellung geht vor", andere_sensor: "gefunden, aber von einem anderen Sensor: eigene Messung", niet_actueel: "nicht aktuell, nicht genutzt", dubbel: "doppelt gefunden, nicht genutzt", geen_apparaat: "nicht verbunden, die Batterie hat kein Gerät in Home Assistant", ontbreekt: "nicht gefunden" },
     key: { capaciteit: "Kapazität", cycli: "Zyklen" },
     reasons: { "bron ontbreekt": "Quelle fehlt", "nog geen berekening van de monitor": "noch keine Berechnung des Monitors", "nog geen waarde": "noch kein Wert", "fout in de berekening": "Fehler in der Berechnung" },
   },
@@ -444,6 +448,8 @@ const MC_EMS_TEXT = {
     },
     shares: "Shares: capacity and cycles per battery", noShared: "No battery to share.", found: "Found", noApp: "No other SatScan app found.",
     unit: { geblokkeerd: "blocked", gefaald: "error", ontbreekt: "not found" },
+    reads: "Reads per battery from other SatScan apps (a missing value is not a fault: the monitor then uses its own data):", readKey: { profiel: "battery profile", celtemperatuur: "cell temperature" },
+    readStatus: { gelezen: "via EMS", eigen_keuze: "found, your own setting goes first", andere_sensor: "found, but from another sensor: own measurement", niet_actueel: "not current, not used", dubbel: "found twice, not used", geen_apparaat: "not connected, the battery has no device in Home Assistant", ontbreekt: "not found" },
     key: { capaciteit: "capacity", cycli: "cycles" },
     reasons: { "bron ontbreekt": "source missing", "nog geen berekening van de monitor": "no calculation of the monitor yet", "nog geen waarde": "no value yet", "fout in de berekening": "error in the calculation" },
   },
@@ -471,7 +477,10 @@ function mcEmsStatus(states, batteries) {
   const fine = units.filter((u) => MC_EMS_UNIT_FINE.includes(u.status)).length;
   const failed = units.filter((u) => u.status === "gefaald").length;
   const color = !units.length || (failed && !fine) ? "rood" : fine < units.length || !apps.length ? "oranje" : "groen";
-  return { mode: "on", color, units, apps };
+  // What is read from other apps (3.1.0): told by the integration. It never changes the colour, a missing value is not a fault.
+  const told = (sw.attributes && sw.attributes.gelezen) || {};
+  const reads = (batteries || []).flatMap((b) => Object.entries(told[b.id] || {}).map(([key, state]) => ({ name: b.name, key, state })));
+  return { mode: "on", color, units, apps, reads };
 }
 
 function mcEmsReason(T, reason) {
@@ -492,7 +501,14 @@ function mcEmsExplain(status, T) {
     const why = mcEmsReason(T, u.reason);
     return `• ${u.name} · ${T.key[u.key]}: ${T.unit[u.status]}${why ? ` (${why})` : ""}`;
   });
-  return [T.meaning[status.color], shared, found, ...problems];
+  const reads = (status.reads || []).map((u) => `• ${u.name} · ${T.readKey[u.key] || u.key}: ${T.readStatus[u.state] || u.state}`);
+  return [T.meaning[status.color], shared, found, ...problems, ...(reads.length ? [T.reads, ...reads] : [])];
+}
+
+// The day, month and time of a moment, the same in every browser; "" without one.
+function mcWhen(text, lang) {
+  const d = text ? new Date(text) : null, p = (n) => String(n).padStart(2, "0"), sep = lang === "de" ? "." : lang === "nl" ? "-" : "/";
+  return d && Number.isFinite(d.getTime()) ? `${p(d.getDate())}${sep}${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}` : "";
 }
 
 // A window over the page (the explanation of the dot, the choice of a battery): a tap outside, the cross or Esc closes it.
@@ -520,12 +536,13 @@ function mcDemoBatteries(wanted) {
   return wanted.map((x) => {
     const b = typeof x === "string" ? { id: x } : x;
     const id = String(b.id).replace(/[^a-z0-9_]/gi, "");
-    return { id, name: String(b.name || id.toUpperCase()) };
+    return { id, name: String(b.name || id.toUpperCase()), brand: String(b.brand || "") };
   });
 }
 
 function mcDemoStates(batteries) {
-  const states = { [MC_EMS_SWITCH]: { state: "on", attributes: { apps: Object.keys(MC_EMS_APPS) } } };
+  const gelezen = Object.fromEntries(batteries.map((b) => [b.id, { profiel: "gelezen", celtemperatuur: "gelezen" }]));
+  const states = { [MC_EMS_SWITCH]: { state: "on", attributes: { apps: Object.keys(MC_EMS_APPS), gelezen } } };
   batteries.forEach((b) => MC_EMS_KEYS.forEach((key) => {
     states[`sensor.marstek_${b.id}_ems_${key}_health`] = { state: "gezond", attributes: { foutmelding: "geen" } };
   }));
@@ -609,26 +626,20 @@ class MarstekCapacityEmsCard extends HTMLElement {
 // "Add battery" opens the form of Home Assistant for this integration (Home Assistant asks first whether to set it up).
 // "New device" (3.0.0): a page of the profiles repository where the owner describes a battery that is missing. Nothing is sent from here.
 const MC_NEWDEV_URL = "https://github.com/satscan1/satscan-battery-profiles/issues/new?template=new-device.yml";
-const MC_DISCORD_URL = "https://discord.gg/eASY4eu7rF"; // next to GitHub Issues (3.0.0)
+const MC_DISCORD_URL = "https://discord.gg/eASY4eu7rF"; // the button in the row, and only there (3.1.0)
 const MC_ISSUE_URL = "https://github.com/satscan1/battery-capacity-pro/issues/new/choose"; // a problem or a wish
 const MC_ADD_PATH = `/config/integrations/dashboard/add?domain=${MC_DOMAIN}`;
 const MC_DISCOVER_MS = 60000; // how often the scan for a battery that is not measured yet is asked again
 const MC_ROW_TEXT = {
-  nl: { meld: "Melden", meldTitle: "Melden of vragen", dev: "Nieuw apparaat", devSub: "Mijn batterij staat er niet bij: beschrijf het merk en model.", issue: "Probleem of wens", issueSub: "Een fout of een idee, op GitHub Issues.", disc: "Discord", discSub: "Vraag het of praat mee.", meldNote: "Opent een pagina in een nieuw tabblad. Er wordt niets automatisch meegestuurd.", ignore: "Negeren", demoNone: "In de demo doet deze knop niets.", demoReport: "In de demo maakt dit geen rapport.", add: "Batterij toevoegen", found: "Gevonden, nog niet gemeten", foundHint: "Tik op Batterij toevoegen om er een toe te voegen. Controleer of het geen kopie is van sensoren van een batterij die je al meet.",
+  nl: { meld: "Melden", meldTitle: "Melden of vragen", dev: "Nieuw apparaat", devSub: "Mijn batterij staat er niet bij: beschrijf het merk en model.", issue: "Probleem of wens", issueSub: "Een fout of een idee, op GitHub Issues.", disc: "Discord", meldNote: "Opent een pagina in een nieuw tabblad. Er wordt niets automatisch meegestuurd.", ignore: "Negeren", demoNone: "In de demo doet deze knop niets.", demoReport: "In de demo maakt dit geen rapport.", add: "Batterij toevoegen", found: "Gevonden, nog niet gemeten", foundHint: "Tik op Batterij toevoegen om er een toe te voegen. Controleer of het geen kopie is van sensoren van een batterij die je al meet.",
     report: "Rapport", settings: "Instellingen", exp: "Experiment", fresh: "Nieuwe versie — tik om te verversen", which: "Welke batterij?", on: "aan", off: "uit", busy: "even geduld", none: "niet gevonden",
-    q: "Wat wil je bewaren of delen?", full: ["Volledige back-up", "Alles, ook namen. Om zelf te bewaren of terug te zetten (Configureren → Back-up terugzetten)."],
-    anonymous: ["Anoniem om te delen", "Zonder namen en codes. Bovenaan staat wat je deelt."], marstek: ["Voor Marstek", "Samenvatting, capaciteit per maand en metingen, in het Engels."], maker: ["Voor de fabrikant", "Samenvatting, capaciteit per maand en metingen, in het Engels."],
-    note: "Het rapport opent in een nieuw tabblad. Met \"Rapport downloaden\" bewaar je het als één bestand; daarin zitten ook de gegevens.", fail: "Het rapport kon niet worden geopend." },
-  de: { meld: "Melden", meldTitle: "Melden oder fragen", dev: "Neues Gerät", devSub: "Meine Batterie fehlt: Marke und Modell beschreiben.", issue: "Problem oder Wunsch", issueSub: "Ein Fehler oder eine Idee, auf GitHub Issues.", disc: "Discord", discSub: "Frage stellen oder mitreden.", meldNote: "Öffnet eine Seite in einem neuen Tab. Es wird nichts automatisch mitgesendet.", ignore: "Ignorieren", demoNone: "In der Demo bewirkt dieser Knopf nichts.", demoReport: "In der Demo wird kein Bericht erstellt.", add: "Batterie hinzufügen", found: "Gefunden, noch nicht gemessen", foundHint: "Tippe auf Batterie hinzufügen, um eine hinzuzufügen. Prüfe, ob es keine Kopie der Sensoren einer Batterie ist, die du schon misst.",
+    meld0: "Melden", made: "Rapport gemaakt", notMade: "nog niet gemaakt", repText: "Het rapport wordt gemaakt op het moment dat je het opent; er wordt niets bewaard. Het bevat sensornamen: lees het na voordat je het deelt.", repOpen: "Rapport openen", repAdmin: "Alleen een beheerder kan het rapport openen.", fail: "Het rapport kon niet worden geopend." },
+  de: { meld: "Melden", meldTitle: "Melden oder fragen", dev: "Neues Gerät", devSub: "Meine Batterie fehlt: Marke und Modell beschreiben.", issue: "Problem oder Wunsch", issueSub: "Ein Fehler oder eine Idee, auf GitHub Issues.", disc: "Discord", meldNote: "Öffnet eine Seite in einem neuen Tab. Es wird nichts automatisch mitgesendet.", ignore: "Ignorieren", demoNone: "In der Demo bewirkt dieser Knopf nichts.", demoReport: "In der Demo wird kein Bericht erstellt.", add: "Batterie hinzufügen", found: "Gefunden, noch nicht gemessen", foundHint: "Tippe auf Batterie hinzufügen, um eine hinzuzufügen. Prüfe, ob es keine Kopie der Sensoren einer Batterie ist, die du schon misst.",
     report: "Bericht", settings: "Einstellungen", exp: "Experiment", fresh: "Neue Version — zum Aktualisieren tippen", which: "Welche Batterie?", on: "an", off: "aus", busy: "einen Moment", none: "nicht gefunden",
-    q: "Was möchtest du sichern oder teilen?", full: ["Vollständiges Backup", "Alles, auch Namen. Zum selbst Aufbewahren oder Wiederherstellen (Konfigurieren → Backup wiederherstellen)."],
-    anonymous: ["Anonym zum Teilen", "Ohne Namen und Kennungen. Oben steht, was du teilst."], marstek: ["Für Marstek", "Zusammenfassung, Kapazität pro Monat und Messungen, auf Englisch."], maker: ["Für den Hersteller", "Zusammenfassung, Kapazität pro Monat und Messungen, auf Englisch."],
-    note: "Der Bericht öffnet sich in einem neuen Tab. Mit „Bericht herunterladen“ speicherst du ihn als eine Datei; darin stehen auch die Daten.", fail: "Der Bericht konnte nicht geöffnet werden." },
-  en: { meld: "Feedback", meldTitle: "Report or ask", dev: "New device", devSub: "My battery is not in the list: describe the brand and model.", issue: "Problem or wish", issueSub: "A fault or an idea, on GitHub Issues.", disc: "Discord", discSub: "Ask a question or join in.", meldNote: "Opens a page in a new tab. Nothing is sent automatically.", ignore: "Ignore", demoNone: "In the demo this button does nothing.", demoReport: "The demo makes no report.", add: "Add battery", found: "Found, not measured yet", foundHint: "Tap Add battery to add one. Check that it is not a copy of the sensors of a battery you already measure.",
+    meld0: "Melden", made: "Bericht erstellt", notMade: "noch nicht erstellt", repText: "Der Bericht wird beim Öffnen erstellt; es wird nichts gespeichert. Er enthält Sensornamen: lies ihn, bevor du ihn teilst.", repOpen: "Bericht öffnen", repAdmin: "Nur ein Administrator kann den Bericht öffnen.", fail: "Der Bericht konnte nicht geöffnet werden." },
+  en: { meld: "Feedback", meldTitle: "Report or ask", dev: "New device", devSub: "My battery is not in the list: describe the brand and model.", issue: "Problem or wish", issueSub: "A fault or an idea, on GitHub Issues.", disc: "Discord", meldNote: "Opens a page in a new tab. Nothing is sent automatically.", ignore: "Ignore", demoNone: "In the demo this button does nothing.", demoReport: "The demo makes no report.", add: "Add battery", found: "Found, not measured yet", foundHint: "Tap Add battery to add one. Check that it is not a copy of the sensors of a battery you already measure.",
     report: "Report", settings: "Settings", exp: "Experiment", fresh: "New version — tap to refresh", which: "Which battery?", on: "on", off: "off", busy: "one moment", none: "not found",
-    q: "What do you want to keep or share?", full: ["Full back-up", "Everything, also names. To keep yourself or to restore (Configure → Restore back-up)."],
-    anonymous: ["Anonymous to share", "No names or ids. At the top it says what you share."], marstek: ["For Marstek", "Summary, capacity per month and measurements, in English."], maker: ["For the manufacturer", "Summary, capacity per month and measurements, in English."],
-    note: "The report opens in a new tab. \"Download report\" saves it as one file; the data is in it too.", fail: "The report could not be opened." },
+    meld0: "Report to the developer", made: "Report made", notMade: "not made yet", repText: "The report is made the moment you open it; nothing is stored. It holds sensor names: read it before you share it.", repOpen: "Open report", repAdmin: "Only an administrator can open the report.", fail: "The report could not be opened." },
 };
 
 const MC_ROW_STYLE = `
@@ -657,6 +668,7 @@ const MC_ROW_STYLE = `
   .mcr-badge { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #42a5f5; border: 2px solid var(--mcr-bg); }
   .mcr button.mcr-i { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--mcr-muted); background: none; color: var(--mcr-muted); font: italic 600 12px/1 Georgia, serif; cursor: pointer; }
   .mcr-new { cursor: pointer; font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid #ff9800; background: none; color: #ff9800; }
+  .mcr-open { font: inherit; font-size: 13px; padding: 8px 18px; border-radius: 999px; border: 1.5px solid #0e7490; background: #0e7490; color: #fff; cursor: pointer; margin-top: 10px; }
   .mcr-build { margin-left: auto; font-size: 10px; color: var(--mcr-muted); opacity: .6; }
 `;
 
@@ -767,23 +779,21 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
     }
     const choice0 = (act, title, sub) => `<div data-mc="${act}" role="button" style="border:1px solid ${P.pillLine};border-radius:8px;padding:8px 10px;margin-top:8px;cursor:pointer"><div style="font-weight:600">${title}</div>${sub ? `<div style="font-size:11.5px;color:${P.muted};margin-top:2px">${sub}</div>` : ""}</div>`;
     if (pop.kind === "meld") {
-      return mcPopup(P, T.meldTitle, `${choice0("row-meld:device", T.dev, T.devSub)}${choice0("row-meld:issue", T.issue, T.issueSub)}${choice0("row-meld:discord", T.disc, T.discSub)}<div style="font-size:11px;color:${P.muted};margin-top:8px;line-height:1.35">${T.meldNote}</div>`, "row-close", E.close);
+      return mcPopup(P, T.meldTitle, `${choice0("row-meld:device", T.dev, T.devSub)}${choice0("row-meld:issue", T.issue, T.issueSub)}<div style="font-size:11px;color:${P.muted};margin-top:8px;line-height:1.35">${T.meldNote}</div>`, "row-close", E.close);
+    }
+    if (pop.kind === "rep") {
+      // One report for the whole app (3.1.0), like the window of the other app of the suite. The reports per battery are on the card of the battery.
+      const small = `font-size:12px;color:${P.muted};line-height:1.4`;
+      const note = pop.demo ? T.demoReport : pop.failed ? T.fail : "";
+      return mcPopup(P, T.report, `<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid ${P.line};padding:8px 0;font-size:14px"><span style="color:${P.muted}">${T.made}</span><b>${mcWhen(this._made, mcLang(this._hass, this._config)) || T.notMade}</b></div>
+        <div style="${small};margin-top:6px">${T.repText}</div>
+        ${this._admin() ? `<button class="mcr-open" data-mc="row-report">${T.repOpen}</button>` : `<div style="margin-top:8px">${T.repAdmin}</div>`}${note ? `<div style="font-size:12px;color:#ff9800;margin-top:6px">${note}</div>` : ""}
+        <div style="margin:14px 0 0;font-size:14px;color:${P.muted}">${T.meld0}</div>${choice0("row-meld:issue", T.issue, T.issueSub)}`, "row-close", E.close);
     }
     const list = this._list();
     const choice = (act, title, sub) => `<div data-mc="${act}" role="button" style="border:1px solid ${P.pillLine};border-radius:8px;padding:8px 10px;margin-top:8px;cursor:pointer"><div style="font-weight:600">${title}</div>${sub ? `<div style="font-size:11.5px;color:${P.muted};margin-top:2px">${sub}</div>` : ""}</div>`;
-    const title = pop.kind === "rep" ? T.report : pop.kind === "exp" ? T.exp : T.settings;
-    const battery = list.find((b) => b.id === pop.battery);
-    let html;
-    if (!battery) {
-      html = `<div style="margin-top:8px;color:${P.muted};font-size:12px">${T.which}</div>${list.map((b) => choice(`row-pick:${b.id}`, mcEsc(b.name))).join("")}${pop.kind === "rep" ? `${choice("row-meld:issue", T.issue, T.issueSub)}${choice("row-meld:discord", T.disc, T.discSub)}` : ""}`;
-    } else {
-      const variants = this._admin() ? ["full", "anonymous", "marstek"] : ["anonymous", "marstek"];
-      // a battery of another brand (3.0.1): "For the manufacturer", not "For Marstek" (the monitor tells the brand of the battery, Marstek has none)
-      const other = !!(((this._states()[`sensor.marstek_${battery.id}_monitor_status`] || {}).attributes || {}).brand);
-      html = `<div style="margin-top:8px;color:${P.muted};font-size:12px">${mcEsc(battery.name)} · ${T.q}</div>${variants.map((v) => { const txt = v === "marstek" && other ? T.maker : T[v]; return choice(`row-report:${v}`, txt[0], txt[1]); }).join("")}
-        ${choice("row-meld:issue", T.issue, T.issueSub)}${choice("row-meld:discord", T.disc, T.discSub)}
-        <div style="font-size:11px;color:${P.muted};margin-top:8px;line-height:1.35">${pop.failed ? `<b>${T.fail}</b> · ` : ""}${pop.demo ? `<b>${T.demoReport}</b> · ` : ""}${T.note}</div>`;
-    }
+    const title = pop.kind === "exp" ? T.exp : T.settings;
+    const html = `<div style="margin-top:8px;color:${P.muted};font-size:12px">${T.which}</div>${list.map((b) => choice(`row-pick:${b.id}`, mcEsc(b.name))).join("")}`;
     return mcPopup(P, title, html, "row-close", E.close);
   }
 
@@ -797,10 +807,7 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
     if (this._demo()) {
       // nothing real: the buttons say so, a report is only offered
       if (/^row-(ems|set|exp|add|new)$/.test(act)) { this._show({ kind: "demo" }); return; }
-      if (act.startsWith("row-report:")) {
-        if (this._pop && this._pop.battery) this._pop = { ...this._pop, demo: true };
-        return;
-      }
+      if (act === "row-report") { this._pop = { kind: "rep", demo: true }; return; }
     }
     if (act === "row-ems") {
       const sw = this._hass.states[MC_EMS_SWITCH];
@@ -840,10 +847,10 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
       if (this._admin()) this._show({ kind: "meld" });
       return;
     }
-    const meld = /^row-meld:(device|issue|discord)$/.exec(act);
+    const meld = /^row-meld:(device|issue)$/.exec(act);
     if (meld) {
       // public pages only: also from the report window, for anyone
-      window.open({ device: MC_NEWDEV_URL, issue: MC_ISSUE_URL, discord: MC_DISCORD_URL }[meld[1]], "_blank", "noopener");
+      window.open({ device: MC_NEWDEV_URL, issue: MC_ISSUE_URL }[meld[1]], "_blank", "noopener");
       return;
     }
     if (act === "row-found") {
@@ -855,21 +862,19 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
     if (open) {
       const kind = open[1];
       if (!list.length || (kind === "exp" && !this._admin())) return;
-      const only = list.length === 1 ? list[0].id : null;
-      if (kind !== "rep" && only) { this._settings(only, kind); return; }
-      this._show({ kind, battery: kind === "rep" ? only : null });
+      if (kind === "rep") { this._show({ kind }); this._askMade(); return; }
+      if (list.length === 1) { this._settings(list[0].id, kind); return; }
+      this._show({ kind });
       return;
     }
     const pick = /^row-pick:(.+)$/.exec(act);
     if (pick && this._pop) {
-      if (this._pop.kind === "rep") { this._show({ kind: "rep", battery: pick[1] }); return; }
       const kind = this._pop.kind;
       this._show(null);
       this._settings(pick[1], kind);
       return;
     }
-    const rep = /^row-report:(full|anonymous|marstek)$/.exec(act);
-    if (rep && this._pop && this._pop.battery && (rep[1] !== "full" || this._admin())) this._report(this._pop.battery, rep[1]);
+    if (act === "row-report" && this._admin()) this._report();
   }
 
   // The own settings window for an administrator, the screen of Home Assistant for anyone else
@@ -885,14 +890,26 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
     window.dispatchEvent(new CustomEvent("location-changed"));
   }
 
+  // When the report was last opened: the monitor keeps it until a restart. An older monitor: not made yet.
+  _askMade() {
+    if (this._demo() || !this._admin() || !this._hass.callWS) return;
+    this._hass.callWS({ type: `${MC_DOMAIN}/report_info` }).then((r) => {
+      if (!r || r.made === this._made) return;
+      this._made = r.made;
+      this._render();
+    }, () => {});
+  }
+
   // The tab opens within the click (no pop-up blocker), then gets a short-lived signed link behind the login
-  _report(battery, variant) {
-    const entry = mcEntryId(this._hass, battery);
+  _report() {
     const w = window.open("about:blank", "_blank");
     this._hass
-      .callWS({ type: "auth/sign_path", path: `/api/${MC_DOMAIN}/report/${entry}/${variant}`, expires: 600 })
-      .then((r) => { if (w) w.location.href = r.path; else location.href = r.path; })
-      .catch(() => { if (w) w.close(); if (this._pop) { this._pop = { ...this._pop, failed: true }; this._render(); } });
+      .callWS({ type: "auth/sign_path", path: `/api/${MC_DOMAIN}/report`, expires: 600 })
+      .then((r) => {
+        if (w) w.location.href = r.path; else location.href = r.path;
+        for (const ms of [2000, 8000]) setTimeout(() => this._askMade(), ms); // the page is made in the other tab: ask again when it was made
+      })
+      .catch(() => { if (w) w.close(); if (this._pop) { this._pop = { kind: "rep", failed: true }; this._render(); } });
   }
 
   getCardSize() {
@@ -967,7 +984,7 @@ class MarstekCapacityDashboardStrategy {
       ];
     }
     // Logo with the version at the top; the logo opens a page with a picture
-    // that follows the season (as in HESC), back with a tap on the picture.
+    // that follows the season, back with a tap on the picture.
     const logo = `/${MC_DOMAIN}_frontend/mcm-logo.webp?v=${MC_VERSION}-6`;
     // HA removes relative links from markdown: use the dashboard's own address
     const base = "/" + ((typeof location !== "undefined" && location.pathname.split("/")[1]) || "marstek-capacity");

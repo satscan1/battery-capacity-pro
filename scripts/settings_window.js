@@ -1,5 +1,5 @@
 // Settings window (0.5.5-rc3). The gear on a battery card opens this window
-// in the house style (HESC v4 proefbord): own fields and buttons, two tabs,
+// in the house style: own fields and buttons, two tabs,
 // Standard and Experiment. It talks to the integration over the websocket
 // (settings_ws.py), with the same checks as the options flow of Home
 // Assistant; that flow stays as a fallback ("Settings screen of HA").
@@ -18,11 +18,10 @@ const MCW_TEXT = {
     shareNote: "Het formulier opent in een nieuw tabblad, met dit al ingevuld. Je kunt daar alles nog aanpassen en verstuurt zelf. Er gaat niets automatisch.",
     shareSensor: {"soc": "laadniveau", "power": "batterijvermogen", "power_charge": "laadvermogen", "power_discharge": "ontlaadvermogen"},
     shareSpec: {"nominal_kwh": "capaciteit (kWh)", "reserve_kwh": "reserve (kWh)", "warranty_years": "garantie (jaren)", "cycle_life": "cycli", "cycle_eol_pct": "capaciteit na de cycli (%)"},
-    acTitle: "AC-meting (experiment)",
     ignored: "Genegeerde batterijen", ignoredSub: "Deze zijn bij Batterij toevoegen op Negeren gezet. Ze tellen niet voor de blauwe stip.", unignore: "Terugzetten",
     title: "Instellingen", std: "Standaard", exp: "Experiment", loading: "Laden…",
     sensors: "Sensoren", battery: "Batterij en garantie", limits: "Grenzen", notify: "Meldingen",
-    sign: "Vermogensensor", cells: "Celspanning (optioneel)", temps: "Celtemperatuur (optioneel)", data: "Gegevens",
+    sign: "Vermogensensor", cells: "Celspanning (optioneel)", temps: "Celtemperatuur (optioneel)", tempsBat: "Batterijtemperatuur (optioneel)", tempNow: "Nu", tempFrom: { ems: "via EMS", eigen: "eigen meting" }, temp24: "afgelopen 24 uur", tempLow: "laagste", tempHigh: "hoogste", tempEnough: "nog niet genoeg gegevens", data: "Gegevens",
     soc: "Laadtoestand (SOC)", power: "Vermogen (DC, batterijkant)",
     swap: "Kiezen", swapClose: "Sluiten", other: "Ander SOC- en vermogenpaar", count: (n) => n ? `${n} gevonden in Home Assistant, met de waarde van nu` : "Niets anders gevonden; zelf kiezen kan altijd", found: "Gevonden in Home Assistant (waarde van nu)", none: "Geen andere batterijsensoren gevonden.",
     manual: "Zelf kiezen", manualSub: "Zoek op naam of entity-id",
@@ -40,7 +39,7 @@ const MCW_TEXT = {
     wipeAsk: "Zeker weten? Wissen", wiped: "Metingen gewist.",
     wipeWarn: "Weet je het zeker? Alle metingen van deze batterij worden gewist: de capaciteit, de grafiek en de geschiedenis. Dit kan niet ongedaan worden gemaakt.", wipeNoBackup: "Je hebt in dit venster nog geen back-up gemaakt.", wipeBackupOk: (f) => `✓ Back-up gemaakt: ${f}`, wipeSure: "Ik weet dat alle metingen weg zijn", wipeYes: "Ja, alles wissen", cancel: "Annuleren",
     ha: "Instelscherm van Home Assistant",
-    expIntro: "Experimenten die nog niet af zijn. Ze staan standaard uit en tellen niet mee voor de status van de batterij.",
+    expIntro: "Experimenten die nog niet af zijn. Ze staan standaard uit en tellen niet mee voor de status van de batterij. Bij Venus E v1/v2 zijn hoogste en laagste celtemperatuur meestal gelijk. Dat komt door een beperking in de firmware, niet door de meting zelf. Daarom houdt de monitor de temperatuur ook over een periode bij: bij Nu staat de laagste en hoogste temperatuur van de afgelopen 24 uur.",
     weak: "Zwakke cel herkennen", weakSub: "Herkent een cel die eerder leeg is dan de rest.", later: "komt later",
     fail: "Lukt niet: ", years: "jaar",
     errors: { out_of_range: "Buiten het bereik.", not_a_number: "Geen getal.", not_a_date: "Geen datum.", not_found: "Sensor niet gevonden." },
@@ -59,11 +58,10 @@ const MCW_TEXT = {
     shareNote: "The form opens in a new tab with this already filled in. You can still change everything there, and you send it yourself. Nothing is sent automatically.",
     shareSensor: {"soc": "charge level", "power": "battery power", "power_charge": "charging power", "power_discharge": "discharging power"},
     shareSpec: {"nominal_kwh": "capacity (kWh)", "reserve_kwh": "reserve (kWh)", "warranty_years": "warranty (years)", "cycle_life": "cycles", "cycle_eol_pct": "capacity after the cycles (%)"},
-    acTitle: "AC measurement (experiment)",
     ignored: "Ignored batteries", ignoredSub: "These were set to Ignore at Add battery. They do not count for the blue dot.", unignore: "Put back",
     title: "Settings", std: "Standard", exp: "Experiment", loading: "Loading…",
     sensors: "Sensors", battery: "Battery and warranty", limits: "Limits", notify: "Messages",
-    sign: "Power sensor", cells: "Cell voltage (optional)", temps: "Cell temperature (optional)", data: "Data",
+    sign: "Power sensor", cells: "Cell voltage (optional)", temps: "Cell temperature (optional)", tempsBat: "Battery temperature (optional)", tempNow: "Now", tempFrom: { ems: "via EMS", eigen: "own measurement" }, temp24: "last 24 hours", tempLow: "lowest", tempHigh: "highest", tempEnough: "not enough data yet", data: "Data",
     soc: "State of charge (SOC)", power: "Power (DC, battery side)",
     swap: "Choose", swapClose: "Close", other: "Another SOC and power pair", count: (n) => n ? `${n} found in Home Assistant, with the value of now` : "Nothing else found; you can always choose yourself", found: "Found in Home Assistant (value of now)", none: "No other battery sensors found.",
     manual: "Choose yourself", manualSub: "Search by name or entity id",
@@ -81,7 +79,7 @@ const MCW_TEXT = {
     wipeAsk: "Sure? Clear", wiped: "Measurements cleared.",
     wipeWarn: "Are you sure? All measurements of this battery are cleared: the capacity, the chart and the history. This cannot be undone.", wipeNoBackup: "You have not made a back-up in this window yet.", wipeBackupOk: (f) => `✓ Back-up made: ${f}`, wipeSure: "I know all measurements will be gone", wipeYes: "Yes, clear everything", cancel: "Cancel",
     ha: "Settings screen of Home Assistant",
-    expIntro: "Experiments that are not finished yet. They are off by default and do not count for the status of the battery.",
+    expIntro: "Experiments that are not finished yet. They are off by default and do not count for the status of the battery. With the Venus E v1/v2 the highest and lowest cell temperature are usually the same. This is a limitation of the firmware, not of the measurement itself. That is why the monitor also keeps the temperature over a period: next to Now you see the lowest and highest temperature of the last 24 hours.",
     weak: "Detect a weak cell", weakSub: "Spots a cell that runs empty before the rest.", later: "coming later",
     fail: "Did not work: ", years: "years",
     errors: { out_of_range: "Out of range.", not_a_number: "Not a number.", not_a_date: "Not a date.", not_found: "Sensor not found." },
@@ -100,11 +98,10 @@ const MCW_TEXT = {
     shareNote: "Das Formular öffnet sich in einem neuen Tab, mit allem schon ausgefüllt. Du kannst dort noch alles ändern und sendest selbst ab. Nichts geht automatisch.",
     shareSensor: {"soc": "Ladestand", "power": "Batterieleistung", "power_charge": "Ladeleistung", "power_discharge": "Entladeleistung"},
     shareSpec: {"nominal_kwh": "Kapazität (kWh)", "reserve_kwh": "Reserve (kWh)", "warranty_years": "Garantie (Jahre)", "cycle_life": "Zyklen", "cycle_eol_pct": "Kapazität nach den Zyklen (%)"},
-    acTitle: "AC-Messung (Experiment)",
     ignored: "Ignorierte Batterien", ignoredSub: "Diese wurden bei Batterie hinzufügen auf Ignorieren gesetzt. Sie zählen nicht für den blauen Punkt.", unignore: "Zurücksetzen",
     title: "Einstellungen", std: "Standard", exp: "Experiment", loading: "Laden…",
     sensors: "Sensoren", battery: "Batterie und Garantie", limits: "Grenzen", notify: "Meldungen",
-    sign: "Leistungssensor", cells: "Zellspannung (optional)", temps: "Zelltemperatur (optional)", data: "Daten",
+    sign: "Leistungssensor", cells: "Zellspannung (optional)", temps: "Zelltemperatur (optional)", tempsBat: "Batterietemperatur (optional)", tempNow: "Jetzt", tempFrom: { ems: "über EMS", eigen: "eigene Messung" }, temp24: "letzte 24 Stunden", tempLow: "niedrigste", tempHigh: "höchste", tempEnough: "noch nicht genug Daten", data: "Daten",
     soc: "Ladezustand (SOC)", power: "Leistung (DC, Batterieseite)",
     swap: "Wählen", swapClose: "Schließen", other: "Anderes SOC- und Leistungspaar", count: (n) => n ? `${n} in Home Assistant gefunden, mit dem Wert von jetzt` : "Sonst nichts gefunden; selbst wählen geht immer", found: "In Home Assistant gefunden (Wert von jetzt)", none: "Keine anderen Batteriesensoren gefunden.",
     manual: "Selbst wählen", manualSub: "Suche nach Name oder Entity-ID",
@@ -122,7 +119,7 @@ const MCW_TEXT = {
     wipeAsk: "Sicher? Löschen", wiped: "Messungen gelöscht.",
     wipeWarn: "Bist du sicher? Alle Messungen dieser Batterie werden gelöscht: die Kapazität, das Diagramm und der Verlauf. Das kann nicht rückgängig gemacht werden.", wipeNoBackup: "Du hast in diesem Fenster noch kein Back-up erstellt.", wipeBackupOk: (f) => `✓ Back-up erstellt: ${f}`, wipeSure: "Mir ist klar, dass alle Messungen weg sind", wipeYes: "Ja, alles löschen", cancel: "Abbrechen",
     ha: "Einstellungsfenster von Home Assistant",
-    expIntro: "Experimente, die noch nicht fertig sind. Sie sind standardmäßig aus und zählen nicht für den Status der Batterie.",
+    expIntro: "Experimente, die noch nicht fertig sind. Sie sind standardmäßig aus und zählen nicht für den Status der Batterie. Bei der Venus E v1/v2 sind höchste und niedrigste Zelltemperatur meist gleich. Das liegt an einer Einschränkung der Firmware, nicht an der Messung selbst. Darum hält der Monitor die Temperatur auch über einen Zeitraum fest: neben Jetzt siehst du die niedrigste und höchste Temperatur der letzten 24 Stunden.",
     weak: "Schwache Zelle erkennen", weakSub: "Erkennt eine Zelle, die früher leer ist als der Rest.", later: "kommt später",
     fail: "Hat nicht geklappt: ", years: "Jahre",
     errors: { out_of_range: "Außerhalb des Bereichs.", not_a_number: "Keine Zahl.", not_a_date: "Kein Datum.", not_found: "Sensor nicht gefunden." },
@@ -140,23 +137,18 @@ const MCW_UNITS = {
   soc: ["%"], power: ["W", "kW"],
   cell_max_entity: ["V", "mV"], cell_min_entity: ["V", "mV"],
   temp_max_entity: ["°C", "°F"], temp_min_entity: ["°C", "°F"],
-  ac_power_entity: ["W", "kW"], ac_in_entity: ["Wh", "kWh", "MWh"], ac_out_entity: ["Wh", "kWh", "MWh"],
 };
 
-// What fits a field (3.0.1): by the name and the device class, for every brand. Wh counters count too (the units are filtered before).
+// What fits a field (3.0.1): by the name and the device class, for every brand (the units are filtered before).
 const MCW_FIT = {
   soc: /soc|state[_ ]?of[_ ]?charge|battery[_ ]?(level|percent)|laadniveau|laadtoestand|ladestand|ladezustand/i,
   power: /(batter|akku|accu)\w*[_ .-]*(power|vermogen|leistung)|(power|vermogen|leistung)[_ .-]*\w*(batter|akku|accu)|(dis)?charg\w*[_ .-]*(power|vermogen|leistung)|(power|vermogen|leistung)[_ .-]*(dis)?charg/i,
   cell_max_entity: /cell|zelle|cel[_ ]/i, cell_min_entity: /cell|zelle|cel[_ ]/i,
   temp_max_entity: /temp/i, temp_min_entity: /temp/i,
-  ac_power_entity: /(^|[_ .-])ac[_ .-]?(power|vermogen|leistung)|\bac\b.*(power|vermogen|leistung)/i,
-  ac_in_entity: /(^|[^s])charg\w*[_ .-]*(energy|total|energie)|(energy|total|energie)[_ .-]*\w*(^|[^s])charg|energy[_ .-]?in\b|geladen|geladene|ge-?laden/i,
-  ac_out_entity: /discharg\w*[_ .-]*(energy|total|energie)|(energy|total|energie)[_ .-]*\w*discharg|energy[_ .-]?out\b|ontlaad|entladen/i,
 };
-const MCW_FIT_CLASS = { soc: "battery", power: "power", cell_max_entity: "voltage", cell_min_entity: "voltage", temp_max_entity: "temperature", temp_min_entity: "temperature", ac_power_entity: "power", ac_in_entity: "energy", ac_out_entity: "energy" };
+const MCW_FIT_CLASS = { soc: "battery", power: "power", cell_max_entity: "voltage", cell_min_entity: "voltage", temp_max_entity: "temperature", temp_min_entity: "temperature" };
 function mcwFits(kind, id, name, deviceClass) {
   const text = `${id.split(".")[1] || id} ${name}`;
-  if (kind === "ac_in_entity" && /discharg|ontlaad|entlad/i.test(text)) return false;
   if (!MCW_FIT[kind]) return false;
   // a device class alone is only enough for the charge level and the temperatures; a name is needed for the rest
   const byClass = deviceClass && deviceClass === MCW_FIT_CLASS[kind] && (kind === "soc" || kind.startsWith("temp_"));
@@ -565,14 +557,6 @@ class MarstekSettingsWindow {
       <div class="f"><div class="nm"><span><small>${T.shareNote}</small></span></div><div class="right"><button class="btn pri" data-a="shareopen">${T.shareOpen}</button></div></div>`;
   }
 
-  // AC measurement (3.0.0): switched on, the empty sensors are filled in with what is next to the battery (the user can change them)
-  _acFill() {
-    const found = (this.d && this.d.ac && this.d.ac.suggest) || {};
-    for (const [name, key] of [["power", "ac_power_entity"], ["charge", "ac_in_entity"], ["discharge", "ac_out_entity"]]) {
-      if (!this.vals[key] && found[name] && found[name].id) this._set(key, found[name].id);
-    }
-  }
-
   // Batteries set to Ignore at "Add battery" (3.0.0): put back here. Not shown while there are none.
   _ignoredRows() {
     const list = (this.d && this.d.ignored) || [];
@@ -614,11 +598,25 @@ class MarstekSettingsWindow {
     return `<div class="cols" style="--n:${columns.length}">${intro || ""}${columns.map(col).join("")}</div>`;
   }
 
+  // Connected to the EMS (3.1.0): what the temperature is (of the cells or of the battery), its value now and where it comes from
+  _tempHead() {
+    const T = this.T;
+    const t = this.d && this.d.temperature;
+    const p = this.d && this.d.temp_period;
+    if (!t && !p) return `<div class="sec">${T.temps}</div>`;
+    const num = (v) => `${String(v).replace(".", this.lang === "en" ? "." : ",")} °C`;
+    const now = t ? t.value : p.now;
+    const value = now == null ? "–" : num(now);
+    // the lowest and highest of the last 24 hours, whether the temperature comes from the EMS or from the own sensor
+    const period = p ? ` · ${T.temp24}: ${p.enough && p.low != null && p.high != null ? `${T.tempLow} ${num(p.low)}, ${T.tempHigh} ${num(p.high)}` : T.tempEnough}` : "";
+    const from = t ? ` · ${T.tempFrom[t.source] || ""}` : "";
+    return `<div class="sec">${t && t.kind === "batterij" ? T.tempsBat : T.temps}</div><div class="f"><div class="nm"><span>${T.tempNow}</span></div><div class="right"><span>${mcEsc(value)}${from}${mcEsc(period)}</span></div></div>`;
+  }
+
   _exp() {
     const T = this.T;
     return this._cols([
-      [`<div class="sec">${T.temps}</div>${this._optSensor("temp_max_entity")}${this._optSensor("temp_min_entity")}`],
-      [`<div class="sec">${T.acTitle}</div>${this._toggle("ac_measure")}${this._optSensor("ac_power_entity")}${this._optSensor("ac_in_entity")}${this._optSensor("ac_out_entity")}`],
+      [`${this._tempHead()}${this._optSensor("temp_max_entity")}${this._optSensor("temp_min_entity")}`],
       [`<div class="sec">${T.weak}</div>
       <div class="f na"><div class="nm"><span>${T.weak}<small>${T.weakSub}</small></span></div><div class="right"><span class="tag">${T.later}</span><button class="tg" disabled role="switch" aria-checked="false"></button></div></div>`]],
       `<p class="intro">${T.expIntro}</p>`,
@@ -736,7 +734,7 @@ class MarstekSettingsWindow {
         break;
       }
       case "edit": this.s.edit = k; break;
-      case "tg": this._set(k, !this.vals[k]); if (k === "ac_measure" && this.vals[k]) this._acFill(); break;
+      case "tg": this._set(k, !this.vals[k]); break;
       case "chip": this._set(k, v); break;
       case "choose": this.s.choose = this.s.choose === k ? null : k; this._focusQ = this.s.choose; break;
       case "clearsensor": this._set(k, ""); break;
