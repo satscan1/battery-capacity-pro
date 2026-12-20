@@ -115,7 +115,7 @@
       },
       "side": {
         "title": "Welche Seite misst der Leistungssensor?",
-        "description": "Das Batterieprofil von {name} sagt nicht, ob der Leistungssensor die Batterieseite (DC) oder die AC-Seite misst. Der Monitor misst die Kapazität auf der DC-Seite. Die AC-Seite ist ungenauer: Der Wechselrichter und seine Verluste liegen dazwischen, das Ergebnis wäre zu niedrig und schwankend. Wähle DC nur, wenn der Leistungssensor die Leistung der Batterie selbst ist. Ist es die AC-Seite oder du bist nicht sicher, wähle AC: Der Monitor kann das noch nicht messen.",
+        "description": "Das Batterieprofil von {name} sagt nicht, ob der Leistungssensor die Batterieseite (DC) oder die AC-Seite misst. Der Monitor misst die Kapazität auf der DC-Seite. Die AC-Seite ist ungenauer: Der Wechselrichter und seine Verluste liegen dazwischen, das Ergebnis wäre zu niedrig und schwankend. Wähle DC nur, wenn der Leistungssensor die Leistung der Batterie selbst ist. Ist es die AC-Seite oder du bist nicht sicher, wähle AC: Die Batterie wird dann nicht hinzugefügt, denn der Monitor misst nur auf der Batterieseite.",
         "data": {
           "side": "Der Leistungssensor misst"
         }
@@ -135,8 +135,8 @@
     "abort": {
       "already_configured": "Dieser Code wird bereits verwendet.",
       "max_batteries": "Das Maximum von 9 Batterien ist erreicht.",
-      "b2500_v1": "Der B2500 V1 meldet Akkuspannung und -strom nicht, deshalb kann der Monitor ihn (noch) nicht messen. Hast du einen V1 und eine Idee, wie es geht? Bitte erstelle ein Issue auf GitHub.",
-      "ac_only": "Diese Batterie kann nur auf der AC-Seite gemessen werden, der Monitor misst aber die DC-Seite. Messen auf der AC-Seite kommt später, als Experiment."
+      "b2500_v1": "Der B2500 V1 meldet Akkuspannung und -strom nicht, deshalb kann der Monitor ihn nicht messen. Hast du einen V1 und eine Idee, wie es geht? Bitte erstelle ein Issue auf GitHub.",
+      "ac_only": "Die Batterie wurde nicht hinzugefügt. Der Monitor misst nur auf der Batterieseite (DC), und bei dieser Batterie ist das nicht möglich oder nicht sicher."
     },
     "create_entry": {
       "refresh": "Batterie hinzugefügt. **Lade die Seite einmal neu**, bevor du BattCap Pro in der Seitenleiste öffnest: im Browser mit Strg+F5, in der Home-Assistant-App, indem du die App ganz schließt und neu öffnest. Das ist nur beim ersten Mal nötig."
@@ -175,11 +175,7 @@
           "notify": "Hinweise",
           "sidebar": "Menüeintrag in der Seitenleiste",
           "soc_sensitivity": "Empfindlichkeit SOC-Drift",
-          "cell_sensitivity": "Empfindlichkeit Zellkalibrierung",
-          "ac_measure": "AC-Messung eines ganzen Zyklus (Experiment)",
-          "ac_power_entity": "AC-Leistungssensor",
-          "ac_in_entity": "AC-Zähler: Energie hinein",
-          "ac_out_entity": "AC-Zähler: Energie heraus"
+          "cell_sensitivity": "Empfindlichkeit Zellkalibrierung"
         },
         "data_description": {
           "model": "Nur für den Namen im Bericht und für den Rat. Deine Herstellerdaten unten ändern sich dadurch nicht.",
@@ -200,11 +196,7 @@
           "notify": "Eine Nachricht auf dem Handy (Home-Assistant-App) und unter Einstellungen → Reparaturen, wenn die SOC-Anzeige abweicht oder die Zellen aus dem Gleichgewicht geraten, mit Empfehlung. Nur bei einem Muster: 1× wird nur festgehalten, 2× in 45 Tagen ist \"Achtung\", 3× ist eine Empfehlung. Aus = keine Nachrichten; die Karte zeigt es trotzdem.",
           "sidebar": "BattCap Pro in der Seitenleiste, mit allen deinen Batterien. Gilt für den ganzen Menüeintrag: aus bei einer Batterie = kein Menüeintrag.",
           "soc_sensitivity": "Ab wann eine Abweichung der SOC-Anzeige zählt. Normal: 5 % oder mehr. Großzügig: 8 %. Streng: 3 %. Aus: nur auf der Karte, nie \"Achtung\" oder Empfehlung.",
-          "cell_sensitivity": "Ab wann die Zellspannungsdifferenz zu hoch ist. Normal: 2× der eigene Normalwert. Großzügig: 3×. Streng: 1,5×. Aus: nur auf der Karte. Nur mit Zellspannungssensoren.",
-          "ac_measure": "Eine Momentmessung, kein Trend: wie viel Energie auf der AC-Seite von leer bis voll in die Batterie geht, wie viel von voll bis leer herauskommt, und der Wirkungsgrad dieses einen Zyklus. Leer und voll sind dieselben Grenzen wie bei der DC-Messung. Es zählt nicht für Garantie, Farben oder Bericht. Nur der letzte Zyklus wird gespeichert. Standardmäßig aus.\n\nDu brauchst den AC-Leistungssensor oder beide AC-Zähler. Sind beide da, zählen die Zähler und die Leistung ist die Kontrolle: mehr als 10 % Abweichung ergibt keinen Wert (afwijkend).",
-          "ac_power_entity": "Die AC-Leistung der Batterie (die Netzseite des Wechselrichters). Das Vorzeichen spielt keine Rolle.",
-          "ac_in_entity": "Die gesamte Energie, die in die Batterie ging (kWh oder Wh), aufsteigend.",
-          "ac_out_entity": "Die gesamte Energie, die aus der Batterie kam (kWh oder Wh), aufsteigend."
+          "cell_sensitivity": "Ab wann die Zellspannungsdifferenz zu hoch ist. Normal: 2× der eigene Normalwert. Großzügig: 3×. Streng: 1,5×. Aus: nur auf der Karte. Nur mit Zellspannungssensoren."
         }
       },
       "restore": {
@@ -252,8 +244,7 @@
       "same_entity": "SOC und Leistung müssen verschiedene Sensoren sein.",
       "restore_invalid": "Das ist kein Backup des Battery Capacity Pro, oder es stammt von einer neueren Version.",
       "restore_unreadable": "Die Datei konnte nicht gelesen werden.",
-      "looks_like_ac": "Dieser Sensor scheint die AC- bzw. Netzseite zu messen, nicht die Batterieseite (DC). AC-Werte enthalten Wandlungsverluste und ergeben eine falsche Kapazität. Wähle den Sensor für die Batterieleistung oder klicke erneut auf „Absenden“, um ihn trotzdem zu verwenden.",
-      "ac_sources_missing": "Wähle den AC-Leistungssensor oder beide AC-Zähler, bevor du das einschaltest."
+      "looks_like_ac": "Dieser Sensor scheint die AC- bzw. Netzseite zu messen, nicht die Batterieseite (DC). AC-Werte enthalten Wandlungsverluste und ergeben eine falsche Kapazität. Wähle den Sensor für die Batterieleistung oder klicke erneut auf „Absenden“, um ihn trotzdem zu verwenden."
     },
     "abort": {
       "restored": "Backup wiederhergestellt: {records} Zyklen, davon {full} vollständige Entladungen. Die Karte zeigt sie innerhalb einer Minute.",
@@ -352,9 +343,6 @@
       },
       "ems_cycles_health": {
         "name": "EMS Zyklen Zustand"
-      },
-      "ac_cycle": {
-        "name": "AC-Zyklus (Experiment)"
       },
       "dc_battery_power": {
         "name": "Batterieleistung (DC, berechnet)"
@@ -522,6 +510,14 @@
     "critical": {
       "title": "{name}: Kapazität unter der roten Linie",
       "description": "Gemessene Kapazität: {pct} % vom Neuwert. Die letzten {count} vollständigen Entladungen lagen alle auf oder unter der roten Linie von {red} %, also keine einzelne seltsame Messung.\n\nWas tun: Karte öffnen, Bericht drücken und den Marstek-Bericht herunterladen (Englisch, ohne Namen oder Adresse). Über die Marstek-App melden und den Bericht anhängen. Danach ist es an Marstek, es weiter zu untersuchen.\n\nDiese Meldung verschwindet von selbst, wenn die Kapazität wieder über der roten Linie liegt. Ignorieren = für diese Reihe ausblenden."
+    },
+    "critical_brand": {
+      "title": "{name}: Kapazität unter der roten Linie",
+      "description": "Gemessene Kapazität: {pct} % vom Neuwert. Die letzten {count} vollständigen Entladungen lagen alle auf oder unter der roten Linie von {red} %, also keine einzelne seltsame Messung.\n\nWas tun: Karte öffnen, Bericht drücken und den Bericht für {brand} herunterladen (Englisch, ohne Namen oder Adresse). Melde es {brand} oder deinem Verkäufer und hänge den Bericht an.\n\n{warranty}\n\nDiese Meldung verschwindet von selbst, wenn die Kapazität wieder über der roten Linie liegt. Ignorieren = für diese Reihe ausblenden."
+    },
+    "critical_maker": {
+      "title": "{name}: Kapazität unter der roten Linie",
+      "description": "Gemessene Kapazität: {pct} % vom Neuwert. Die letzten {count} vollständigen Entladungen lagen alle auf oder unter der roten Linie von {red} %, also keine einzelne seltsame Messung.\n\nWas tun: Karte öffnen, Bericht drücken und den Bericht für den Hersteller herunterladen (Englisch, ohne Namen oder Adresse). Melde es dem Hersteller oder deinem Verkäufer und hänge den Bericht an. Prüfe deine Garantiebedingungen.\n\nDiese Meldung verschwindet von selbst, wenn die Kapazität wieder über der roten Linie liegt. Ignorieren = für diese Reihe ausblenden."
     },
     "check_power": {
       "title": "{name}: Messung kann nicht stimmen, Leistungssensor prüfen",

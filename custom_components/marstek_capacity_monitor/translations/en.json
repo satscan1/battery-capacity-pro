@@ -115,7 +115,7 @@
       },
       "side": {
         "title": "Which side does the power sensor measure?",
-        "description": "The battery profile of {name} does not say whether the power sensor measures the battery side (DC) or the AC side. The monitor measures capacity on the DC side. The AC side is less exact: the inverter and its losses sit in between, so the result would be too low and would vary. Choose DC only if the power sensor is the power of the battery itself. If it is the AC side, or you are not sure, choose AC: the monitor cannot measure that yet.",
+        "description": "The battery profile of {name} does not say whether the power sensor measures the battery side (DC) or the AC side. The monitor measures capacity on the DC side. The AC side is less exact: the inverter and its losses sit in between, so the result would be too low and would vary. Choose DC only if the power sensor is the power of the battery itself. If it is the AC side, or you are not sure, choose AC: the battery is then not added, because the monitor only measures on the battery side.",
         "data": {
           "side": "The power sensor measures"
         }
@@ -135,8 +135,8 @@
     "abort": {
       "already_configured": "This battery id is already in use.",
       "max_batteries": "The maximum of 9 batteries has been reached.",
-      "b2500_v1": "The B2500 V1 does not report the battery voltage and current, so the monitor cannot measure it (yet). Do you have a V1 and an idea how to measure it? Please open an issue on GitHub.",
-      "ac_only": "This battery can only be measured on the AC side, and the monitor measures the DC side. Measuring on the AC side will come later, as an experiment."
+      "b2500_v1": "The B2500 V1 does not report the battery voltage and current, so the monitor cannot measure it. Do you have a V1 and an idea how to measure it? Please open an issue on GitHub.",
+      "ac_only": "The battery was not added. The monitor only measures on the battery side (DC), and for this battery that is not possible or not certain."
     },
     "create_entry": {
       "refresh": "Battery added. **Refresh the page once** before you open BattCap Pro in the sidebar: in a browser with Ctrl+F5, in the Home Assistant app by closing the app completely and opening it again. This is only needed the first time."
@@ -175,11 +175,7 @@
           "notify": "Notifications",
           "sidebar": "Menu item in the sidebar",
           "soc_sensitivity": "Sensitivity SOC drift",
-          "cell_sensitivity": "Sensitivity cell calibration",
-          "ac_measure": "AC measurement of a whole cycle (experiment)",
-          "ac_power_entity": "AC power sensor",
-          "ac_in_entity": "AC counter: energy in",
-          "ac_out_entity": "AC counter: energy out"
+          "cell_sensitivity": "Sensitivity cell calibration"
         },
         "data_description": {
           "model": "Only for the name in the report and for the advice. Your factory data below do not change with it.",
@@ -200,11 +196,7 @@
           "notify": "A message on your phone (Home Assistant app) and under Settings → Repairs when the SOC meter drifts or the cells get out of balance, with advice. Only for a pattern: once is only recorded, 2× in 45 days is \"attention\", 3× is advice. Off = no messages; the card still shows it.",
           "sidebar": "BattCap Pro in the sidebar, with all your batteries in it. Applies to the whole menu item: off for one battery = no menu item.",
           "soc_sensitivity": "When a deviation of the SOC meter counts. Normal: 5 % or more. Relaxed: 8 %. Strict: 3 %. Off: only shown on the card, never \"attention\" or advice.",
-          "cell_sensitivity": "When the cell spread counts as too high. Normal: 2× the own normal value. Relaxed: 3×. Strict: 1.5×. Off: only shown on the card. Only with cell voltage sensors.",
-          "ac_measure": "A moment measurement, not a trend: how much energy goes into the battery from empty to full on the AC side, how much comes out from full to empty, and the efficiency of that one cycle. Empty and full are the same limits as the DC measurement. It does not count for the warranty, the colours or the report. Only the last cycle is kept. Off by default.\n\nIt needs the AC power sensor, or both AC counters. When both are there, the counters count and the power is the check: more than 10 % apart gives no value (afwijkend).",
-          "ac_power_entity": "The AC power of the battery (the grid side of the inverter). The sign does not matter.",
-          "ac_in_entity": "The total energy that went into the battery (kWh or Wh), counting up.",
-          "ac_out_entity": "The total energy that came out of the battery (kWh or Wh), counting up."
+          "cell_sensitivity": "When the cell spread counts as too high. Normal: 2× the own normal value. Relaxed: 3×. Strict: 1.5×. Off: only shown on the card. Only with cell voltage sensors."
         }
       },
       "restore": {
@@ -252,8 +244,7 @@
       "same_entity": "SOC and power must be different sensors.",
       "restore_invalid": "This is not a back-up of Battery Capacity Pro, or it was made by a newer version.",
       "restore_unreadable": "The file could not be read.",
-      "looks_like_ac": "This sensor looks like the AC / grid side, not the battery (DC) side. AC values include conversion losses and give a wrong capacity. Choose the battery power sensor, or submit again to use this one anyway.",
-      "ac_sources_missing": "Choose the AC power sensor, or both AC counters, before you switch this on."
+      "looks_like_ac": "This sensor looks like the AC / grid side, not the battery (DC) side. AC values include conversion losses and give a wrong capacity. Choose the battery power sensor, or submit again to use this one anyway."
     },
     "abort": {
       "restored": "Back-up restored: {records} swings, of which {full} full discharges. The card shows them within a minute.",
@@ -352,9 +343,6 @@
       },
       "ems_cycles_health": {
         "name": "EMS cycles health"
-      },
-      "ac_cycle": {
-        "name": "AC cycle (experiment)"
       },
       "dc_battery_power": {
         "name": "Battery power (DC, calculated)"
@@ -522,6 +510,14 @@
     "critical": {
       "title": "{name}: capacity below the red line",
       "description": "Measured capacity: {pct} % of new. The last {count} full discharges were all at or below the red line of {red} %, so this is not one odd measurement.\n\nWhat to do: open the card, press Report and download the Marstek report (English, without names or addresses). Report it via the Marstek app and attach the report. From there it is up to Marstek to look into it.\n\nThis message disappears by itself when the capacity is above the red line again. Ignore = dismiss it for this series."
+    },
+    "critical_brand": {
+      "title": "{name}: capacity below the red line",
+      "description": "Measured capacity: {pct} % of new. The last {count} full discharges were all at or below the red line of {red} %, so this is not one odd measurement.\n\nWhat to do: open the card, press Report and download the report for {brand} (English, without names or addresses). Report it to {brand} or your seller and attach the report.\n\n{warranty}\n\nThis message disappears by itself when the capacity is above the red line again. Ignore = dismiss it for this series."
+    },
+    "critical_maker": {
+      "title": "{name}: capacity below the red line",
+      "description": "Measured capacity: {pct} % of new. The last {count} full discharges were all at or below the red line of {red} %, so this is not one odd measurement.\n\nWhat to do: open the card, press Report and download the report for the manufacturer (English, without names or addresses). Report it to the manufacturer or your seller and attach the report. Check your warranty terms.\n\nThis message disappears by itself when the capacity is above the red line again. Ignore = dismiss it for this series."
     },
     "check_power": {
       "title": "{name}: measurement cannot be right, check the power sensor",
