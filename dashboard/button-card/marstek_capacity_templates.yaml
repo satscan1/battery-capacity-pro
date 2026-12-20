@@ -88,7 +88,7 @@ button_card_templates:
               full_discharge_reached: (f, s) => `Vollständige Entladung erreicht: von ${f} % auf ${s} %. Die Messung wird gespeichert, sobald die Batterie wieder lädt.`,
               interrupted: 'letzte Entladung zählte nicht (unterbrochen)'
             },
-            chart: 'Diagramm', win3: 'jüngste 3 Jahre der Garantiezeit', winFirst: 'erstes halbes Jahr', chartTitle2w: 'Noch verfügbar pro 2 Wochen (%)', per2w: (d, n) => `2 Wochen ab ${d} (${n} ${n === 1 ? 'Messung' : 'Messungen'})`, chartTitle: 'Noch verfügbar pro Monat (%)', noData: 'Noch keine Messungen in diesem Zeitraum. Das Diagramm füllt sich nach der ersten vollständigen Entladung.',
+            chart: 'Diagramm', tempKind: {cel: 'Zelltemperatur', batterij: 'Batterietemperatur'}, tempFrom: {ems: 'über EMS', eigen: 'eigene Messung'}, win3: 'jüngste 3 Jahre der Garantiezeit', winFirst: 'erstes halbes Jahr', chartTitle2w: 'Noch verfügbar pro 2 Wochen (%)', per2w: (d, n) => `2 Wochen ab ${d} (${n} ${n === 1 ? 'Messung' : 'Messungen'})`, chartTitle: 'Noch verfügbar pro Monat (%)', noData: 'Noch keine Messungen in diesem Zeitraum. Das Diagramm füllt sich nach der ersten vollständigen Entladung.',
             legCap: 'gemessen, kalibriert', legOpen: 'weniger zuverlässig', legSpec: 'erwartet laut Herstellerangabe', legRed: 'beim Hersteller melden',
             less: 'weniger zuverlässig', why: {no_calibration: 'in den 14 Tagen vor der Messung nicht ganz voll', cold: 'Zellen kälter als 5 °C', soc_edge: 'die SOC-Anzeige lief am Anfang oder Ende der Entladung nicht mit', few: 'weniger als 3 Messungen'},
             spread: s => ` Jetzt liegen die letzten 5 Messungen ${s} Punkte auseinander (höchstens 3).`, high: n => `vorläufig ${n}/5`, highTip: 'Höher als neu. Oft stimmt das: neue Zellen liefern oft etwas mehr, als auf dem Typenschild steht, und die Batterie arbeitet mit etwas höherer Spannung, als das Typenschild annimmt. Es kann auch an der SOC-Anzeige der Batterie liegen. Nach 5 Messungen, die nah beieinander liegen (höchstens 3 Punkte Unterschied), wird es grün.',
@@ -98,7 +98,7 @@ button_card_templates:
             rep: {pill: 'Bericht', title: 'Bericht und Backup', q: 'Was möchtest du sichern oder teilen?',
               full: ['Vollständiges Backup', 'Alles, auch Namen. Zum selbst Aufbewahren oder Wiederherstellen (Konfigurieren → Backup wiederherstellen).'],
               anonymous: ['Anonym zum Teilen', 'Ohne Namen und Kennungen. Oben steht, was du teilst.'],
-              marstek: ['Für Marstek', 'Zusammenfassung, Kapazität pro Monat und Messungen, auf Englisch.'],
+              marstek: [b => b ? `Für ${b}` : 'Für den Hersteller', 'Zusammenfassung, Kapazität pro Monat und Messungen, auf Englisch.'],
               note: 'Der Bericht öffnet sich in einem neuen Tab. Mit „Bericht herunterladen“ speicherst du ihn als eine Datei; darin stehen auch die Daten.',
               demo: 'In der Demo wird kein Bericht erstellt.', fail: 'Der Bericht konnte nicht geöffnet werden.'},
             setup: 'Einstellungen', close: 'Schließen', offH: '<b>Hinweise aus</b> · nur zur Info (Einstellung)', dismiss: 'Ausblenden', gone: 'Ausgeblendet · kommt bei einer neuen Reihe zurück.',
@@ -124,7 +124,7 @@ button_card_templates:
               letBox: 'Lade die Batterie voll und lass sie etwa <b>4 Stunden</b> voll stehen (hat dein Modell einen UPS-Modus: in der Marstek-App 4 Stunden einschalten, danach zurück in deinen Modus).',
               advBox: 'Empfehlung: Zellkalibrierung — lade voll und schalte in der Marstek-App den <b>UPS-Modus 8 Stunden</b> ein (kein UPS-Modus: lass sie 8 Stunden im Lademodus), danach zurück in deinen Modus. Kalibrieren dauert lange. Bleibt die Differenz danach hoch, melde es über die Marstek-App.',
               row: 'Zellen im Gleichgewicht',
-              spread: (mv, nrm) => `Zellspannungsdifferenz nach Vollladung ${mv} mV${nrm}`, rest: h => `${h} Stunden voll in Ruhe`, temp: t => `Zellen ${t} °C`, n: n => `${n} Messungen`,
+              spread: (mv, nrm) => `Zellspannungsdifferenz nach Vollladung ${mv} mV${nrm}`, rest: h => `${h} Stunden voll in Ruhe`, temp: (t, kind) => `${kind === 'batterij' ? 'Batterie' : 'Zellen'} ${t} °C`, n: n => `${n} Messungen`,
               words: {up: 'steigt', down: 'sinkt', flat: 'stabil'},
               sub: (b, lim) => 'Höchste minus niedrigste Zelle, Batterie voll. ' + (b ? `Normal: ${b} mV, ⚠ ab ${lim} mV.` : 'Normal ergibt sich aus den ersten 3 Monaten.'),
               none: 'Noch keine Messung: folgt nach der nächsten Vollladung, sobald die Batterie 5 Minuten geruht hat.'},
@@ -152,7 +152,7 @@ button_card_templates:
               full_discharge_reached: (f, s) => `Volledige ontlading gehaald: van ${f} % naar ${s} %. De meting wordt opgeslagen zodra de batterij weer gaat laden.`,
               interrupted: 'vorige ontlading telde niet mee (onderbroken)'
             },
-            chart: 'Grafiek', win3: 'recente 3 jaar van garantieperiode', winFirst: 'eerste half jaar', chartTitle2w: 'Nog beschikbaar per 2 weken (%)', per2w: (d, n) => `2 weken vanaf ${d} (${n} ${n === 1 ? 'meting' : 'metingen'})`, chartTitle: 'Nog beschikbaar per maand (%)', noData: 'Nog geen metingen in deze periode. De grafiek vult zich na de eerste volledige ontlading.',
+            chart: 'Grafiek', tempKind: {cel: 'celtemperatuur', batterij: 'batterijtemperatuur'}, tempFrom: {ems: 'via EMS', eigen: 'eigen meting'}, win3: 'recente 3 jaar van garantieperiode', winFirst: 'eerste half jaar', chartTitle2w: 'Nog beschikbaar per 2 weken (%)', per2w: (d, n) => `2 weken vanaf ${d} (${n} ${n === 1 ? 'meting' : 'metingen'})`, chartTitle: 'Nog beschikbaar per maand (%)', noData: 'Nog geen metingen in deze periode. De grafiek vult zich na de eerste volledige ontlading.',
             legCap: 'gemeten, geijkt', legOpen: 'minder betrouwbaar', legSpec: 'verwacht volgens specificatie', legRed: 'melden bij de fabrikant',
             less: 'minder betrouwbaar', why: {no_calibration: 'in de 14 dagen vóór de meting niet helemaal vol', cold: 'cellen kouder dan 5 °C', soc_edge: 'de SOC-meter liep aan het begin of eind van de ontlading niet gelijk op', few: 'minder dan 3 metingen'},
             spread: s => ` Nu liggen de laatste 5 metingen ${s} punten uit elkaar (maximaal 3).`, high: n => `voorlopig ${n}/5`, highTip: 'Hoger dan nieuw. Vaak klopt dat: nieuwe cellen leveren vaak iets meer dan op het typeplaatje staat, en de batterij werkt op een iets hogere spanning dan waarmee het typeplaatje rekent. Het kan ook door de SOC-meter van de batterij komen. Na 5 metingen die dicht bij elkaar liggen (niet meer dan 3 punten verschil) wordt het groen.',
@@ -162,7 +162,7 @@ button_card_templates:
             rep: {pill: 'Rapport', title: 'Rapport en back-up', q: 'Wat wil je bewaren of delen?',
               full: ['Volledige back-up', 'Alles, ook namen. Om zelf te bewaren of terug te zetten (Configureren → Back-up terugzetten).'],
               anonymous: ['Anoniem om te delen', 'Zonder namen en codes. Bovenaan staat wat je deelt.'],
-              marstek: ['Voor Marstek', 'Samenvatting, capaciteit per maand en metingen, in het Engels.'],
+              marstek: [b => b ? `Voor ${b}` : 'Voor de fabrikant', 'Samenvatting, capaciteit per maand en metingen, in het Engels.'],
               note: 'Het rapport opent in een nieuw tabblad. Met "Rapport downloaden" bewaar je het als één bestand; daarin zitten ook de gegevens.',
               demo: 'In de demo maakt dit geen rapport.', fail: 'Het rapport kon niet worden geopend.'},
             setup: 'Instellingen', close: 'Sluiten', offH: '<b>Meldingen uit</b> · alleen ter info (instelling)', dismiss: 'Wegklikken', gone: 'Weggeklikt · komt terug bij een nieuwe reeks.',
@@ -188,7 +188,7 @@ button_card_templates:
               letBox: 'Laad de batterij vol en laat hem ongeveer <b>4 uur</b> vol staan (heeft je model UPS-modus: zet die in de Marstek-app 4 uur aan en daarna terug naar je eigen modus).',
               advBox: 'Advies: celkalibratie — laad vol en zet in de Marstek-app <b>UPS-modus 8 uur</b> aan (heeft je model geen UPS-modus: laat hem 8 uur in de laadmodus staan), zet hem daarna terug naar je eigen modus. Kalibreren duurt lang. Blijft het celverschil daarna hoog, meld het dan via de Marstek-app.',
               row: 'Cellen in balans',
-              spread: (mv, nrm) => `celverschil na volle lading ${mv} mV${nrm}`, rest: h => `${h} uur vol in rust`, temp: t => `cellen ${t} °C`, n: n => `${n} metingen`,
+              spread: (mv, nrm) => `celverschil na volle lading ${mv} mV${nrm}`, rest: h => `${h} uur vol in rust`, temp: (t, kind) => `${kind === 'batterij' ? 'batterij' : 'cellen'} ${t} °C`, n: n => `${n} metingen`,
               words: {up: 'stijgt', down: 'daalt', flat: 'stabiel'},
               sub: (b, lim) => 'Hoogste min laagste cel, batterij vol. ' + (b ? `Normaal: ${b} mV, ⚠ vanaf ${lim} mV.` : 'Normaal volgt uit de eerste 3 maanden.'),
               none: 'Nog geen meting: volgt na de volgende volle lading, als de batterij 5 minuten in rust is.'},
@@ -216,7 +216,7 @@ button_card_templates:
               full_discharge_reached: (f, s) => `Full discharge reached: from ${f} % to ${s} %. The measurement is saved as soon as the battery charges again.`,
               interrupted: 'last discharge did not count (interrupted)'
             },
-            chart: 'Chart', win3: 'recent 3 years of warranty', winFirst: 'first half year', chartTitle2w: 'Remaining per 2 weeks (%)', per2w: (d, n) => `2 weeks from ${d} (${n} ${n === 1 ? 'measurement' : 'measurements'})`, chartTitle: 'Remaining per month (%)', noData: 'No measurements in this period yet. The chart fills after the first full discharge.',
+            chart: 'Chart', tempKind: {cel: 'cell temperature', batterij: 'battery temperature'}, tempFrom: {ems: 'via EMS', eigen: 'own measurement'}, win3: 'recent 3 years of warranty', winFirst: 'first half year', chartTitle2w: 'Remaining per 2 weeks (%)', per2w: (d, n) => `2 weeks from ${d} (${n} ${n === 1 ? 'measurement' : 'measurements'})`, chartTitle: 'Remaining per month (%)', noData: 'No measurements in this period yet. The chart fills after the first full discharge.',
             legCap: 'measured, calibrated', legOpen: 'less reliable', legSpec: 'expected per spec', legRed: 'report to the manufacturer',
             less: 'less reliable', why: {no_calibration: 'not completely full in the 14 days before the measurement', cold: 'cells colder than 5 °C', soc_edge: 'the SOC meter did not keep pace at the start or end of the discharge', few: 'fewer than 3 measurements'},
             spread: s => ` Now the last 5 measurements are ${s} points apart (at most 3).`, high: n => `provisional ${n}/5`, highTip: 'Higher than new. Often that is right: new cells often deliver a little more than the rating plate says, and the battery works at a slightly higher voltage than the rating plate assumes. It can also come from the battery\'s SOC meter. After 5 measurements close together (no more than 3 points apart) it turns green.',
@@ -226,7 +226,7 @@ button_card_templates:
             rep: {pill: 'Report', title: 'Report and back-up', q: 'What do you want to keep or share?',
               full: ['Full back-up', 'Everything, also names. To keep yourself or to restore (Configure → Restore back-up).'],
               anonymous: ['Anonymous to share', 'No names or ids. At the top it says what you share.'],
-              marstek: ['For Marstek', 'Summary, capacity per month and measurements, in English.'],
+              marstek: [b => b ? `For ${b}` : 'For the manufacturer', 'Summary, capacity per month and measurements, in English.'],
               note: 'The report opens in a new tab. "Download report" saves it as one file; the data is in it too.',
               demo: 'The demo makes no report.', fail: 'The report could not be opened.'},
             setup: 'Settings', close: 'Close', offH: '<b>Messages off</b> · for information only (setting)', dismiss: 'Dismiss', gone: 'Dismissed · comes back with a new series.',
@@ -252,7 +252,7 @@ button_card_templates:
               letBox: 'Charge the battery to full and keep it full for about <b>4 hours</b> (if your model has UPS mode: switch it on in the Marstek app for 4 hours, then back to your own mode).',
               advBox: 'Advice: cell calibration — charge to full and switch on <b>UPS mode for 8 hours</b> in the Marstek app (no UPS mode on your model: leave it in charge mode for 8 hours), then back to your own mode. Calibrating takes a long time. If the spread stays high after that, report it via the Marstek app.',
               row: 'Cells in balance',
-              spread: (mv, nrm) => `cell spread after a full charge ${mv} mV${nrm}`, rest: h => `${h} hours full at rest`, temp: t => `cells ${t} °C`, n: n => `${n} measurements`,
+              spread: (mv, nrm) => `cell spread after a full charge ${mv} mV${nrm}`, rest: h => `${h} hours full at rest`, temp: (t, kind) => `${kind === 'batterij' ? 'battery' : 'cells'} ${t} °C`, n: n => `${n} measurements`,
               words: {up: 'rising', down: 'falling', flat: 'stable'},
               sub: (b, lim) => 'Highest minus lowest cell, battery full. ' + (b ? `Normal: ${b} mV, ⚠ from ${lim} mV.` : 'Normal follows from the first 3 months.'),
               none: 'No measurement yet: follows after the next full charge, once the battery has rested for 5 minutes.'},
@@ -329,21 +329,6 @@ button_card_templates:
           const specTip = `${T.spec} ${f(ea.cycles, 0)} ${T.cycles}: ${f(ea.expected_kwh)} kWh (${f(exp, 1)} %). ${T.reason(f(ea.cycle_eol_pct ?? 80, 0), f(ea.cycle_life ?? 6000, 0), f(tol, 0), f(floor, 0))}${ea.initial_cycles > 0 ? ' ' + T.before(f(ea.initial_cycles, 0), ea.cycle_counter) : ''}${(() => { const w = st && st.attributes && st.attributes.warranty_text; return w ? ' ' + (w[lang] || w.en || '') : ''; })()}`;
           const expLine = `<div style="margin-top:8px;font-size:12px" title="${specTip}">${hasMargin
               ? `${T.margin[0].toUpperCase() + T.margin.slice(1)} <b style="color:${colNow(pct)}">${parseFloat(mg.state) >= 0 ? '+' : ''}${f(mg.state)} kWh</b> · ` : ''}${f(ea.cycles, 0)} ${T.cycles} · ${f(ea.age_years, 1)} ${T.age}</div>`;
-          // AC measurement of a whole cycle (3.0.0, experiment, only when the option is on): in, out and efficiency of the last cycle. Not part of the warranty or the colours.
-          const acTx = {nl: {t: 'AC-meting (experiment)', i: 'in', o: 'uit', r: 'rendement', w: 'wacht op een hele cyclus (leeg, vol en weer leeg)', d: 'afwijkend: de tellers en het vermogen verschillen te veel', n: 'telt niet mee voor garantie of kleuren'},
-            de: {t: 'AC-Messung (Experiment)', i: 'hinein', o: 'heraus', r: 'Wirkungsgrad', w: 'wartet auf einen ganzen Zyklus (leer, voll und wieder leer)', d: 'abweichend: Zähler und Leistung unterscheiden sich zu stark', n: 'zählt nicht für Garantie oder Farben'},
-            en: {t: 'AC measurement (experiment)', i: 'in', o: 'out', r: 'efficiency', w: 'waiting for a whole cycle (empty, full and empty again)', d: 'deviating: the counters and the power differ too much', n: 'does not count for the warranty or the colours'}}[lang] || {t: 'AC measurement (experiment)', i: 'in', o: 'out', r: 'efficiency', w: 'waiting for a whole cycle (empty, full and empty again)', d: 'deviating: the counters and the power differ too much', n: 'does not count for the warranty or the colours'};
-          const acs = g('ac_cycle');
-          const acLine = acs ? (() => {
-            const a = acs.attributes || {};
-            const at = [a.in_at, a.out_at].filter(Boolean).sort().pop();
-            const day = at ? ' · ' + new Date(at).toLocaleDateString(T.loc) : '';
-            const body = a.status === 'afwijkend' ? acTx.d
-              : (a.in_kwh == null && a.out_kwh == null) ? acTx.w
-              : `${acTx.i} ${a.in_kwh == null ? '–' : f(a.in_kwh)} kWh · ${acTx.o} ${a.out_kwh == null ? '–' : f(a.out_kwh)} kWh · ${acTx.r} ${a.rte_pct == null ? '–' : f(a.rte_pct, 1) + ' %'}${day}`;
-            return `<div style="margin-top:6px;font-size:12px;opacity:.85" title="${acTx.n}">⚡ ${acTx.t}: ${body}</div>`;
-          })() : '';
-
           // No monthly row on the card: the chart shows the months (pattern first)
           const none = g('monitor_status') ? '' : `<div style="margin-top:10px;font-size:12px;${muted}">${T.none}</div>`;
 
@@ -405,8 +390,13 @@ button_card_templates:
           // The tab is opened right away (within the click), so no pop-up blocker stops it.
           const openReport = v => variables.demo || !entryId ? `h._mcMsg='${T.rep.demo}';`
             : `const w=window.open('about:blank','_blank');h.hass.callWS({type:'auth/sign_path',path:'/api/marstek_capacity_monitor/report/${entryId}/${v}',expires:600}).then(r=>{if(w)w.location.href=r.path;else location.href=r.path;}).catch(()=>{if(w)w.close();h._mcMsg='${T.rep.fail}';h._config={...h._config};});`;
+          // The third report is for the maker of this battery: the brand comes from the monitor (3.1.0). Empty = not known. An older monitor only
+          // told that it is another brand; a demo can give the name itself.
+          const ma = (g('monitor_status') || {}).attributes || {};
+          const brand = ma.brand_label ?? (variables.demo ? ma.brand || variables.brand || 'Marstek' : ma.brand ? '' : 'Marstek');
+          const maker = String(brand).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
           const repBtn = v => `<div ${act(openReport(v))} style="border:1px solid ${P.pillLine};border-radius:8px;padding:8px 10px;margin-top:8px;cursor:pointer;pointer-events:auto">
-              <div style="font-weight:600">${T.rep[v][0]}</div><div style="font-size:11.5px;${muted};margin-top:2px">${T.rep[v][1]}</div></div>`;
+              <div style="font-weight:600">${v === 'marstek' ? T.rep[v][0](maker) : T.rep[v][0]}</div><div style="font-size:11.5px;${muted};margin-top:2px">${T.rep[v][1]}</div></div>`;
           const repPanel = `<div style="margin-top:8px"><div style="${muted};font-size:12px">${T.rep.q}</div>${repBtn('full')}${repBtn('anonymous')}${repBtn('marstek')}
               <div style="font-size:11px;${muted};margin-top:8px;line-height:1.35">${msg ? `<b>${msg}</b> · ` : ''}${T.rep.note}</div></div>`;
           const dismissAct = kind => variables.demo ? `h._mcGone=(h._mcGone||'')+'${kind}';`
@@ -469,7 +459,7 @@ button_card_templates:
             const now = f(ca.last_mv ?? (cs ? cs.state : null), 0);
             const head = !ch ? '' : ch.state === 'advies' ? A.advH(ca.count ?? 3, now) : ch.state === 'letop' ? A.letH(now) : ca.sensitivity === 'off' ? T.offH : tr.length ? A.okH(now, nrm) : '';
             const tip = t => [`${monL(t.month)}: ${A.spread(f(t.spread_mv, 0), nrm)}`, t.rest_h != null ? A.rest(f(t.rest_h, 1)) : '',
-              t.temp_c != null ? A.temp(f(t.temp_c, 0)) : '', t.n ? A.n(t.n) : ''].filter(x => x).join('&#10;');
+              t.temp_c != null ? A.temp(f(t.temp_c, 0), t.temp_kind) : '', t.n ? A.n(t.n) : ''].filter(x => x).join('&#10;');
             const high = t => lim && t.spread_mv >= lim;
             const rows = !tr.length ? '' : `<tr><td style="${td1}">${A.row}</td><td style="${tdS}">${trendWord(tr.map(t => t.spread_mv), A.words, true)}</td>
                 ${tr.map(t => `<td title="${tip(t)}" style="${tdS}${high(t) ? `;color:${P.orange};font-weight:600` : ''}">${high(t) ? '⚠ ' : ''}${f(t.spread_mv, 0)} mV</td>`).join('')}</tr>`;
@@ -523,7 +513,7 @@ button_card_templates:
             if (pts.length > 1) svg += `<polyline points="${pts.map(t => `${X(t.x)},${Y(t.pct)}`).join(' ')}" fill="none" stroke="${P.green}" stroke-opacity="0.45" stroke-width="1.2"/>`;
             const why = t => (t.why === 'both' ? 'no_calibration,cold' : String(t.why || '')).split(',').map(k => T.why[k]).filter(Boolean).join(', ');
             const per = t => t.month ? monL(t.month) : T.per2w(new Date(t.start + 'T12:00').toLocaleDateString(T.loc, {day: 'numeric', month: 'short'}), t.n);
-            const tip = t => `${per(t)}: ${f(t.pct, 1)} % (${T.legSpec} ${f(t.expected_pct, 0)} %${t.temp_c != null ? `, ${f(t.temp_c, 0)} °C` : ''})`
+            const tip = t => `${per(t)}: ${f(t.pct, 1)} % (${T.legSpec} ${f(t.expected_pct, 0)} %${t.temp_c != null ? `, ${t.temp_kind ? T.tempKind[t.temp_kind] + ' ' : ''}${f(t.temp_c, 0)} °C${t.temp_source ? ' ' + T.tempFrom[t.temp_source] : ''}` : ''})`
               + (t.reliable === false ? `\n${T.less}: ${why(t)}` : '') + (t.ref_age_d != null ? `\n${T.refAge(f(t.ref_age_d, 0))}` : '');
             svg += pts.map(t => { const c = col(t.pct, t.expected_pct);
               return `<circle cx="${X(t.x)}" cy="${Y(t.pct)}" r="${pts.length > 40 ? 2.2 : 3}" fill="${t.reliable === false ? P.panel : c}" stroke="${c}" stroke-width="1.4"><title>${tip(t)}</title></circle>`; }).join('');
@@ -539,7 +529,7 @@ button_card_templates:
           // The chart opens in place of the capacities (same height); SOC and Cells
           // open as a popup, so the card never grows. The foot line stays at the bottom.
           const view = (key, html) => `<div style="grid-area:1/1;min-width:0;${panel === key ? '' : 'visibility:hidden'}">${html}</div>`;
-          const stack = `<div style="display:grid">${view(panel === 'chart' ? '-' : panel, boxes + bar + expLine + acLine)}${view('chart', chart)}</div>`;
+          const stack = `<div style="display:grid">${view(panel === 'chart' ? '-' : panel, boxes + bar + expLine)}${view('chart', chart)}</div>`;
           const popup = (title, html) => `<div ${act(`h._mcPanel='';`)} style="position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;cursor:default;pointer-events:auto">
               <div ${act('void 0;')} style="background:${P.bg};border:1px solid ${P.line};border-radius:12px;padding:14px;width:100%;max-width:560px;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.5);color:${P.text};font-size:13px;text-align:left">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:15px;font-weight:600">${name} · ${title}</span>
