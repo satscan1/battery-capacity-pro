@@ -10,4 +10,3 @@ Files:
 - `custom_components/marstek_capacity_monitor/brand/`
 - `custom_components/marstek_capacity_monitor/frontend/mcm-logo.png` and `mcm-logo.webp`
 - `custom_components/marstek_capacity_monitor/frontend/seizoen/`
-- `.github/discord/` (the SatScan logo, used in the Discord release announcement)
