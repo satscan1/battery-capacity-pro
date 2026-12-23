@@ -17,16 +17,16 @@ Which models and integrations work: see [Supported batteries](05-supported-batte
 
 ## Install the integration
 
-**Via HACS**
+**Via the Marketplace**
 
-[![Open in HACS in your Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration)
+[**Open Battery Capacity Pro in the Marketplace**](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration)
 
-This button opens the monitor straight in HACS in your own Home Assistant. Or without the button:
+This link opens the monitor straight in the Marketplace in your own Home Assistant. Or without the link:
 
-1. In HACS, search for **Battery Capacity Pro**.
-2. Download it and restart Home Assistant.
+1. Go to **Settings → Marketplace** and search for **Battery Capacity Pro**.
+2. Choose **Download** and restart Home Assistant.
 
-Not found in HACS? Add it as a custom repository: three dots → *Custom repositories* → URL of this repo, type *Integration*. Then continue with step 2.
+Not found in the Marketplace? Choose **Add from link** and enter `satscan1/battery-capacity-pro`. Then continue with step 2.
 
 **Manually**
 
@@ -102,7 +102,7 @@ How to arrange the cards and what everything on the card means: [06 – Dashboar
 
 If you already use the button-card cards, they keep working. There is no need to switch, but you can: the new cards look the same.
 
-These cards use [button-card](https://github.com/custom-cards/button-card). Install it first: in HACS search for **button-card** → **Download**, then refresh the page in your browser (Ctrl+F5).
+These cards use [button-card](https://github.com/custom-cards/button-card). Install it first: in the Marketplace search for **button-card** → **Download**, then refresh the page in your browser (Ctrl+F5).
 
 #### Ready-made dashboard with button-card
 

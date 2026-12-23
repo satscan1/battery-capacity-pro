@@ -17,16 +17,16 @@ Welche Modelle und Anbindungen funktionieren: siehe [Supported batteries](05-sup
 
 ## Integration installieren
 
-**Über HACS**
+**Über den Marketplace**
 
-[![In HACS in deinem Home Assistant öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration)
+[**Battery Capacity Pro im Marketplace öffnen**](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration)
 
-Dieser Button öffnet den Monitor direkt in HACS in deinem eigenen Home Assistant. Oder ohne Button:
+Dieser Link öffnet den Monitor direkt im Marketplace in deinem eigenen Home Assistant. Oder ohne Link:
 
-1. Suche in HACS nach **Battery Capacity Pro**.
+1. Gehe zu **Einstellungen → Marketplace** und suche nach **Battery Capacity Pro**.
 2. Lade ihn herunter und starte Home Assistant neu.
 
-In HACS nicht gefunden? Füge ihn als benutzerdefiniertes Repository hinzu: drei Punkte → *Benutzerdefinierte Repositories* → URL dieses Repos, Typ *Integration*. Mach dann mit Schritt 2 weiter.
+Im Marketplace nicht gefunden? Wähle **Add from link** und gib `satscan1/battery-capacity-pro` ein. Mach dann mit Schritt 2 weiter.
 
 **Von Hand**
 
@@ -102,7 +102,7 @@ Wie du die Karten anordnest und was alles auf der Karte bedeutet: [06 – Dashbo
 
 Nutzt du schon die button-card-Karten, funktionieren sie weiter. Umsteigen musst du nicht, du kannst aber: die neuen Karten sehen genauso aus. Die button-card-Vorlagen kennen ab 0.4.0 auch `lang: de`; füge dafür die neue Datei [`marstek_capacity_templates.yaml`](../dashboard/button-card/marstek_capacity_templates.yaml) erneut ein.
 
-Diese Karten brauchen [button-card](https://github.com/custom-cards/button-card). Installiere es zuerst: in HACS nach **button-card** suchen → **Herunterladen**, danach die Seite im Browser neu laden (Strg+F5).
+Diese Karten brauchen [button-card](https://github.com/custom-cards/button-card). Installiere es zuerst: im Marketplace nach **button-card** suchen → **Herunterladen**, danach die Seite im Browser neu laden (Strg+F5).
 
 #### Fertiges Dashboard mit button-card
 

@@ -17,16 +17,16 @@ Welke modellen en koppelingen werken: zie [Ondersteunde batterijen](05-supported
 
 ## Integratie installeren
 
-**Via HACS**
+**Via de Marketplace**
 
-[![Open in HACS in je Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration)
+[**Open Battery Capacity Pro in de Marketplace**](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration)
 
-Deze knop opent de monitor meteen in HACS in je eigen Home Assistant. Of zonder knop:
+Deze link opent de monitor meteen in de Marketplace in je eigen Home Assistant. Of zonder link:
 
-1. Zoek in HACS op **Battery Capacity Pro**.
-2. Download hem en herstart Home Assistant.
+1. Ga naar **Instellingen → Marketplace** en zoek op **Battery Capacity Pro**.
+2. Kies **Downloaden** en herstart Home Assistant.
 
-Niet gevonden in HACS? Voeg hem toe als custom repository: drie puntjes → *Custom repositories* → URL van deze repo, type *Integration*. Ga daarna verder met stap 2.
+Niet gevonden in de Marketplace? Kies **Add from link** en vul `satscan1/battery-capacity-pro` in. Ga daarna verder met stap 2.
 
 **Handmatig**
 
@@ -102,7 +102,7 @@ Hoe je de kaarten naast elkaar zet en wat alles op de kaart betekent: [06 – Da
 
 Gebruik je de button-card-kaarten al, dan blijven die gewoon werken. Overstappen hoeft niet, maar het kan: de nieuwe kaarten zien er hetzelfde uit.
 
-Deze kaarten gebruiken [button-card](https://github.com/custom-cards/button-card). Installeer die eerst: in HACS zoeken op **button-card** → **Downloaden**, daarna de pagina in je browser vernieuwen (Ctrl+F5).
+Deze kaarten gebruiken [button-card](https://github.com/custom-cards/button-card). Installeer die eerst: in de Marketplace zoeken op **button-card** → **Downloaden**, daarna de pagina in je browser vernieuwen (Ctrl+F5).
 
 #### Kant-en-klaar dashboard met button-card
 
