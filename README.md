@@ -31,7 +31,7 @@ Track in Home Assistant whether your Marstek home battery keeps its capacity, me
 
 ## Install in 3 steps
 
-1. In HACS, search for **Battery Capacity Pro**, download it and restart Home Assistant. (Not found? Three dots → *Custom repositories* → URL of this repo, type *Integration*.)
+1. Go to **Settings → Marketplace**, search for **Battery Capacity Pro**, choose **Download** and restart Home Assistant. (Not found? Choose **Add from link** and enter `satscan1/battery-capacity-pro`.)
 2. **Settings → Devices & services → Add integration → Battery Capacity Pro**.
 3. Pick the battery that was found, choose its model and fill in the installation date. Done.
 
@@ -41,7 +41,7 @@ Then restart Home Assistant and go to **Settings → Dashboards → Add dashboar
 
 | Document | Contents |
 |---|---|
-| [01 – Installation](docs/01-installation.md) | What you need, HACS, adding a battery, cards |
+| [01 – Installation](docs/01-installation.md) | What you need, Marketplace, adding a battery, cards |
 | [02 – Configuration](docs/02-configuration.md) | Settings, sensors, resetting measurements |
 | [03 – How it works](docs/03-how-it-works.md) | Three capacities, measuring, conversion to 100 %, spec and colours |
 | [04 – Troubleshooting](docs/04-troubleshooting.md) | Common messages and what to do |
@@ -105,7 +105,7 @@ After a click on **Cells**: are the cells still in balance?
 
 ![Cells](screenshots/card/en/4-cells.png)
 
-**7. Standard cards (no HACS needed)**
+**7. Standard cards (nothing extra needed)**
 
 ![Standard cards](screenshots/09-standard-cards.png)
 

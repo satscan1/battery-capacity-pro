@@ -30,7 +30,7 @@ Behalte in Home Assistant im Blick, ob dein Marstek-Heimspeicher seine Kapazitä
 
 ## Installation in 3 Schritten
 
-1. In HACS nach **Battery Capacity Pro** suchen, herunterladen und Home Assistant neu starten. (Nicht gefunden? Drei Punkte → *Benutzerdefinierte Repositories* → URL dieses Repos, Typ *Integration*.)
+1. Gehe zu **Einstellungen → Marketplace**, suche nach **Battery Capacity Pro**, wähle **Herunterladen** und starte Home Assistant neu. (Nicht gefunden? Wähle **Add from link** und gib `satscan1/battery-capacity-pro` ein.)
 2. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Battery Capacity Pro**.
 3. Die gefundene Batterie wählen, das Modell auswählen und das Datum der Inbetriebnahme eingeben. Fertig.
 
@@ -40,7 +40,7 @@ Starte Home Assistant danach neu und gehe zu **Einstellungen → Dashboards → 
 
 | Dokument | Inhalt |
 |---|---|
-| [01 – Installation](docs/01-installation.de.md) | Was du brauchst, HACS, Batterie hinzufügen, Karten |
+| [01 – Installation](docs/01-installation.de.md) | Was du brauchst, Marketplace, Batterie hinzufügen, Karten |
 | [06 – Dashboard und Galerie](docs/06-dashboard-gallery.de.md) | Aufteilung für 1 bis 9 Batterien, die Karte mit Nummern erklärt, Galerie |
 | [02 – Configuration](docs/02-configuration.md) (Englisch) | Einstellungen, Sensoren, Messungen löschen |
 | [03 – How it works](docs/03-how-it-works.md) (Englisch) | Drei Kapazitäten, Messung, Umrechnung auf 100 %, Herstellerangabe und Farben |

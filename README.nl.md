@@ -29,7 +29,7 @@ Volg in Home Assistant of je Marstek-thuisbatterij zijn capaciteit houdt, gemete
 
 ## Installeren in 3 stappen
 
-1. Zoek in HACS op **Battery Capacity Pro**, download hem en herstart Home Assistant. (Niet gevonden? Drie puntjes → *Custom repositories* → URL van deze repo, type *Integration*.)
+1. Ga naar **Instellingen → Marketplace**, zoek op **Battery Capacity Pro**, kies **Downloaden** en herstart Home Assistant. (Niet gevonden? Kies **Add from link** en vul `satscan1/battery-capacity-pro` in.)
 2. **Instellingen → Apparaten en diensten → Voeg integratie toe → Battery Capacity Pro**.
 3. Kies de gevonden batterij, kies het model en vul de installatiedatum in. Klaar.
 
@@ -39,7 +39,7 @@ Herstart daarna Home Assistant en ga naar **Instellingen → Dashboards → Voeg
 
 | Document | Inhoud |
 |---|---|
-| [01 – Installatie](docs/01-installation.nl.md) | Wat je nodig hebt, HACS, batterij toevoegen, kaarten |
+| [01 – Installatie](docs/01-installation.nl.md) | Wat je nodig hebt, Marketplace, batterij toevoegen, kaarten |
 | [02 – Instellingen](docs/02-configuration.nl.md) | Instellingen, sensoren, metingen wissen |
 | [03 – Hoe het werkt](docs/03-how-it-works.nl.md) | Drie capaciteiten, meten, omrekening naar 100 %, specificatie en kleuren |
 | [04 – Problemen oplossen](docs/04-troubleshooting.nl.md) | Veelvoorkomende meldingen en wat te doen |
@@ -99,7 +99,7 @@ Na een klik op **Cellen**: zijn de cellen nog in balans?
 
 ![Cellen](screenshots/card/nl/4-cellen.png)
 
-**7. Standaardkaarten (geen HACS nodig)**
+**7. Standaardkaarten (niets extra's nodig)**
 
 ![Standaardkaarten](screenshots/09-standard-cards.png)
 
