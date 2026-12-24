@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Batterij toevoegen",
-        "description": "{count} batterij(en) gevonden met een laadtoestand en een DC-vermogensensor. Kies er één, of kies zelf de sensoren. Maximaal {max} batterijen.",
+        "description": "{count} batterij(en) gevonden met een sensor voor de lading en een voor het DC-vermogen. Kies er één, of kies zelf de sensoren. Maximaal {max} batterijen.",
         "data": {
           "candidate": "Batterij"
         }
       },
       "specs": {
         "title": "Fabrieksgegevens (ander model)",
-        "description": "Vul de fabrieksgegevens van je batterij in. Standaardwaarden zijn die van de Marstek Venus E 5,12 kWh (90% ontlaaddiepte, > 6000 cycli, 80% na 6000 cycli). Marstek geeft geen capaciteitsgarantie in jaren.",
+        "description": "Vul de fabrieksgegevens van je batterij in. Je vindt ze op het typeplaatje of in het gegevensblad van de fabrikant. De getallen die er al staan, zijn een voorbeeld: controleer ze en pas ze aan.",
         "data": {
           "nominal_kwh": "Opgegeven capaciteit (fabrikant)",
           "reserve_kwh": "Interne reserve (niet bruikbaar)",
@@ -18,17 +18,17 @@
           "warranty_years": "Garantietermijn",
           "cycle_life": "Opgegeven aantal cycli",
           "cycle_eol_pct": "Capaciteit na die cycli",
-          "initial_cycles": "Cycli al gedaan vóór de monitoring",
-          "red_pct": "Rode grens (melden bij Marstek)",
+          "initial_cycles": "Cycli van vóór het meten",
+          "red_pct": "Rode grens (melden bij de fabrikant)",
           "tolerance_pct": "Marge onder specificatie"
         },
         "data_description": {
           "nominal_kwh": "Totale capaciteit van de cellen, bv. 5,12 kWh.",
           "reserve_kwh": "Deel van de fabriekscapaciteit dat de batterij nooit afgeeft. Datasheet: 90% ontlaaddiepte, dus 5,12 − 0,51 = 4,61 kWh = 100% van nieuw.",
           "cycle_life": "Bv. 6000 volle cycli.",
-          "cycle_eol_pct": "Specificatie van de fabrikant: bv. 80% na 6000 cycli (Marstek, productpagina Venus E Gen 3.0). Dit is de specificatielijn; geen garantie.",
-          "initial_cycles": "Cycli vóór deze monitor. Wordt ingevuld met de teller totaal ontladen van de batterij als die er is (gedeeld door de bruikbare capaciteit). Die teller meet aan de AC-kant: een schatting, minder precies dan de cycli die de monitor zelf aan de DC-kant telt. Zonder teller: totaal ontladen kWh tot nu toe ÷ bruikbare capaciteit; laat 0 bij een nieuwe batterij.",
-          "red_pct": "Op of onder dit % van nieuw wordt de status rood: het moment om het via de Marstek-app te melden. Standaard 75%.",
+          "cycle_eol_pct": "Specificatie van de fabrikant: bv. 80% na 6000 cycli. Dit is de specificatielijn; geen garantie.",
+          "initial_cycles": "Cycli van vóór het meten. Wordt ingevuld met de teller totaal ontladen van de batterij als die er is (gedeeld door de bruikbare capaciteit). Die teller meet aan de AC-kant: een schatting, minder precies dan de cycli die Battery Capacity Pro zelf aan de DC-kant telt. Zonder teller: totaal ontladen kWh tot nu toe ÷ bruikbare capaciteit; laat 0 bij een nieuwe batterij.",
+          "red_pct": "Op of onder dit % van nieuw wordt de status rood: het moment om het bij de fabrikant te melden. Standaard 75%.",
           "tolerance_pct": "Groen zolang de meting hooguit zoveel punten onder de specificatielijn van de fabrikant zit. Standaard 5.",
           "purchase_date": "De datum waarop de batterij in gebruik ging. Garantie en leeftijd tellen vanaf hier."
         }
@@ -39,7 +39,7 @@
         "data": {
           "battery_id": "Korte code",
           "name": "Naam",
-          "soc_entity": "Laadtoestand-sensor (%)",
+          "soc_entity": "Sensor voor de lading (%)",
           "power_entity": "DC-vermogen batterij (W)",
           "cell_max_entity": "Hoogste celspanning (optioneel)",
           "cell_min_entity": "Laagste celspanning (optioneel)",
@@ -50,8 +50,8 @@
         },
         "data_description": {
           "battery_id": "Wordt gebruikt in de entiteitnamen, bv. mt1 geeft sensor.marstek_mt1_capacity_pct. Kleine letters, cijfers en _.",
-          "soc_entity": "De eigen SOC van de batterij in %.",
-          "power_entity": "Vermogen gemeten aan de batterijkant (DC). W of kW. B2500: leeg laten, de monitor rekent het uit.",
+          "soc_entity": "De lading van de batterij zelf, in %.",
+          "power_entity": "Vermogen gemeten aan de batterijkant (DC). W of kW. B2500: leeg laten, Battery Capacity Pro rekent het uit.",
           "cell_max_entity": "Spanning van de hoogste cel, in V of mV. Alleen celspanningen, geen temperaturen.",
           "cell_min_entity": "Spanning van de laagste cel, in V of mV.",
           "temp_max_entity": "Wordt bij elke meting bewaard: een koude batterij geeft minder af. Alleen celtemperaturen, geen MOS- of printplaattemperaturen.",
@@ -60,7 +60,7 @@
       },
       "model": {
         "title": "Welke Marstek is {name}?",
-        "description": "Kies je model en de datum waarop de batterij is geïnstalleerd. De fabrieksgegevens (capaciteit, ontlaaddiepte, cycli) worden voor je ingevuld. Je kunt ze later aanpassen via Configureren.\n\nVenus C? Die heeft 2,56 kWh, de helft van een Venus E: kies dan Venus C, ook als Venus E v1 / v2 al is aangevinkt.{counter}",
+        "description": "Kies je model en de datum waarop de batterij is geïnstalleerd. De fabrieksgegevens (capaciteit, ontlaaddiepte, cycli) worden voor je ingevuld. Je kunt ze later aanpassen met het tandwiel op de kaart van de batterij.\n\nVenus C? Die heeft 2,56 kWh, de helft van een Venus E: kies dan Venus C, ook als Venus E v1 / v2 al is aangevinkt.{counter}",
         "data": {
           "model": "Model",
           "purchase_date": "Installatiedatum"
@@ -78,7 +78,7 @@
       },
       "b2500": {
         "title": "B2500 V2 (test): accuspanning en -stroom",
-        "description": "De B2500 heeft geen sensor voor het accuvermogen. De monitor rekent het uit met accuspanning × accustroom van het hoofdtoestel (de MQTT-integratie van de B2500, lokale MQTT). Ingevuld als ze gevonden zijn.{check}\n\n**Test:** ondersteuning voor de B2500 is nieuw en nog niet op een echte B2500 geprobeerd. Lijkt een meting van {name} niet te kloppen? Maak dan een issue aan op GitHub.",
+        "description": "De B2500 heeft geen sensor voor het accuvermogen. Battery Capacity Pro rekent het uit met accuspanning × accustroom van het hoofdtoestel (de MQTT-integratie van de B2500, lokale MQTT). Ingevuld als ze gevonden zijn.{check}\n\n**Test:** ondersteuning voor de B2500 is nieuw en nog niet op een echte B2500 geprobeerd. Lijkt een meting van {name} niet te kloppen? Maak dan een issue aan op GitHub.",
         "data": {
           "b2500_voltage_entity": "Accuspanning hoofdtoestel (V)",
           "b2500_current_entity": "Accustroom hoofdtoestel (A)"
@@ -90,14 +90,14 @@
       },
       "brand": {
         "title": "Ander merk",
-        "description": "Kies het model van je batterij. Deze modellen komen uit de batterijprofielen van de monitor.\n\nWe bouwen samen een gedeelde database van merken en modellen op, zodat andere gebruikers hun batterij direct met de juiste gegevens kunnen meten. Delen is vrijwillig. Je ziet vooraf wat er gedeeld wordt: alleen merk, model, de soorten sensoren en de getallen die je zelf invult. Er gaat niets persoonlijks mee, en je verstuurt het zelf.",
+        "description": "Kies het model van je batterij. Deze modellen komen uit de batterijprofielen van Battery Capacity Pro.\n\nWe bouwen samen een gedeelde database van merken en modellen op, zodat andere gebruikers hun batterij direct met de juiste gegevens kunnen meten. Delen is vrijwillig. Je ziet vooraf wat er gedeeld wordt: alleen merk, model, de soorten sensoren en de getallen die je zelf invult. Er gaat niets persoonlijks mee, en je verstuurt het zelf.",
         "data": {
           "model": "Model"
         }
       },
       "profile_model": {
         "title": "Welke versie is {name}?",
-        "description": "Kies de versie van de {model} en de datum waarop hij in gebruik is genomen. De fabrieksgegevens (capaciteit, reserve, cycli, garantie) komen uit het batterijprofiel. Je kunt ze later wijzigen onder Configureren.",
+        "description": "Kies de versie van de {model} en de datum waarop hij in gebruik is genomen. De fabrieksgegevens (capaciteit, reserve, cycli, garantie) komen uit het batterijprofiel. Je kunt ze later aanpassen met het tandwiel op de kaart van de batterij.",
         "data": {
           "variant": "Versie",
           "purchase_date": "Installatiedatum"
@@ -115,7 +115,7 @@
       },
       "side": {
         "title": "Welke kant meet de vermogensensor?",
-        "description": "Het batterijprofiel van {name} zegt niet of de vermogensensor de batterijkant (DC) of de AC-kant meet. De monitor meet de capaciteit aan de DC-kant. De AC-kant is minder nauwkeurig: de omvormer en zijn verliezen zitten ertussen, dus de uitkomst is te laag en wisselt. Kies alleen DC als de vermogensensor het vermogen van de batterij zelf is. Is het de AC-kant, of weet je het niet, kies dan AC: de batterij wordt dan niet toegevoegd, want de monitor meet alleen aan de batterijkant.",
+        "description": "Het batterijprofiel van {name} zegt niet of de vermogensensor de batterijkant (DC) of de AC-kant meet. Battery Capacity Pro meet de capaciteit aan de DC-kant. De AC-kant is minder nauwkeurig: de omvormer en zijn verliezen zitten ertussen, dus de uitkomst is te laag en wisselt. Kies alleen DC als de vermogensensor het vermogen van de batterij zelf is. Is het de AC-kant, of weet je het niet, kies dan AC: de batterij wordt dan niet toegevoegd, want de app meet alleen aan de batterijkant.",
         "data": {
           "side": "De vermogensensor meet"
         }
@@ -123,7 +123,7 @@
     },
     "error": {
       "invalid_id": "Gebruik 1-20 kleine letters, cijfers of _.",
-      "same_entity": "SOC en vermogen moeten verschillende sensoren zijn.",
+      "same_entity": "Lading en vermogen moeten verschillende sensoren zijn.",
       "reserve_too_large": "De reserve moet kleiner zijn dan de fabriekscapaciteit.",
       "looks_like_ac": "Deze sensor lijkt de AC-/netkant te meten, niet de batterijkant (DC). AC-waarden bevatten omzetverlies en geven een verkeerde capaciteit. Kies de sensor voor het batterijvermogen, of verstuur nogmaals om deze toch te gebruiken.",
       "cells_both": "Vul zowel de hoogste als de laagste celspanning in, of geen van beide.",
@@ -135,8 +135,8 @@
     "abort": {
       "already_configured": "Deze code is al in gebruik.",
       "max_batteries": "Het maximum van 9 batterijen is bereikt.",
-      "b2500_v1": "De B2500 V1 geeft de accuspanning en -stroom niet door, daarom kan de monitor hem niet meten. Heb je een V1 en een idee hoe het wel kan? Maak dan een issue aan op GitHub.",
-      "ac_only": "De batterij is niet toegevoegd. De monitor meet alleen aan de batterijkant (DC), en bij deze batterij kan dat niet of is dat niet zeker."
+      "b2500_v1": "De B2500 V1 geeft de accuspanning en -stroom niet door, daarom kan Battery Capacity Pro hem niet meten. Heb je een V1 en een idee hoe het wel kan? Maak dan een issue aan op GitHub.",
+      "ac_only": "De batterij is niet toegevoegd. Battery Capacity Pro meet alleen aan de batterijkant (DC), en bij deze batterij kan dat niet of is dat niet zeker."
     },
     "create_entry": {
       "refresh": "Batterij toegevoegd. **Vernieuw de pagina één keer** voordat je BattCap Pro in de zijbalk opent: in een browser met Ctrl+F5, in de Home Assistant-app door de app helemaal te sluiten en opnieuw te openen. Dit is alleen de eerste keer nodig."
@@ -148,7 +148,7 @@
         "title": "Battery Capacity Pro",
         "menu_options": {
           "settings": "Instellingen",
-          "sensors": "Sensoren wisselen (SOC en vermogen)",
+          "sensors": "Sensoren wisselen (lading en vermogen)",
           "restore": "Back-up terugzetten",
           "ems": "EMS-koppeling"
         }
@@ -163,8 +163,8 @@
           "warranty_years": "Garantietermijn",
           "cycle_life": "Opgegeven aantal cycli",
           "cycle_eol_pct": "Capaciteit na die cycli",
-          "initial_cycles": "Cycli al gedaan vóór de monitoring",
-          "red_pct": "Rode grens (melden bij Marstek)",
+          "initial_cycles": "Cycli van vóór het meten",
+          "red_pct": "Rode grens (melden bij de fabrikant)",
           "red_pct_brand": "Rode grens (melden bij de fabrikant)",
           "tolerance_pct": "Marge onder specificatie",
           "power_sign": "Teken van de vermogensensor",
@@ -174,7 +174,7 @@
           "temp_min_entity": "Laagste celtemperatuur (optioneel, experimenteel)",
           "notify": "Seintjes",
           "sidebar": "Menu-item in de zijbalk",
-          "soc_sensitivity": "Gevoeligheid SOC-drift",
+          "soc_sensitivity": "Gevoeligheid laadniveaumeter",
           "cell_sensitivity": "Gevoeligheid celkalibratie"
         },
         "data_description": {
@@ -182,9 +182,9 @@
           "nominal_kwh": "Totale capaciteit van de cellen, bv. 5,12 kWh.",
           "reserve_kwh": "Deel van de fabriekscapaciteit dat de batterij nooit afgeeft. Datasheet: 90% ontlaaddiepte, dus 5,12 − 0,51 = 4,61 kWh = 100% van nieuw.",
           "cycle_life": "Bv. 6000 volle cycli.",
-          "cycle_eol_pct": "Specificatie van de fabrikant: bv. 80% na 6000 cycli (Marstek, productpagina Venus E Gen 3.0). Dit is de specificatielijn; geen garantie.",
-          "initial_cycles": "Cycli vóór deze monitor. Wordt ingevuld met de teller totaal ontladen van de batterij als die er is (gedeeld door de bruikbare capaciteit). Die teller meet aan de AC-kant: een schatting, minder precies dan de cycli die de monitor zelf aan de DC-kant telt. Zonder teller: totaal ontladen kWh tot nu toe ÷ bruikbare capaciteit; laat 0 bij een nieuwe batterij.",
-          "red_pct": "Op of onder dit % van nieuw wordt de status rood: het moment om het via de Marstek-app te melden. Standaard 75%.",
+          "cycle_eol_pct": "Specificatie van de fabrikant: bv. 80% na 6000 cycli. Dit is de specificatielijn; geen garantie.",
+          "initial_cycles": "Cycli van vóór het meten. Wordt ingevuld met de teller totaal ontladen van de batterij als die er is (gedeeld door de bruikbare capaciteit). Die teller meet aan de AC-kant: een schatting, minder precies dan de cycli die Battery Capacity Pro zelf aan de DC-kant telt. Zonder teller: totaal ontladen kWh tot nu toe ÷ bruikbare capaciteit; laat 0 bij een nieuwe batterij.",
+          "red_pct": "Op of onder dit % van nieuw wordt de status rood: het moment om het bij de fabrikant te melden. Standaard 75%.",
           "red_pct_brand": "Op of onder dit % van nieuw wordt de status rood: het moment om het bij de fabrikant te melden. Standaard het eindpercentage van de fabrikant.",
           "tolerance_pct": "Groen zolang de meting hooguit zoveel punten onder de specificatielijn van de fabrikant zit. Standaard 5.",
           "power_sign": "Automatisch: wordt herkend bij de eerste laad- of ontlaadbeurt. Alleen aanpassen als de herkenning het mis heeft.",
@@ -193,15 +193,15 @@
           "cell_min_entity": "Spanning van de laagste cel, in V of mV.",
           "temp_max_entity": "Wordt bij elke meting bewaard: een koude batterij geeft minder af. Alleen celtemperaturen, geen MOS- of printplaattemperaturen.",
           "temp_min_entity": "Wordt bij elke meting bewaard: een koude batterij geeft minder af. Alleen celtemperaturen, geen MOS- of printplaattemperaturen.",
-          "notify": "Een bericht op je telefoon (Home Assistant-app) en onder Instellingen → Reparaties als de SOC-meter afwijkt of de cellen uit balans raken, met advies. Alleen bij een patroon: 1× wordt alleen vastgelegd, 2× in 45 dagen is \"let op\", 3× is advies. Uit = geen berichten; de kaart laat het wel zien.",
+          "notify": "Een bericht op je telefoon (Home Assistant-app) en onder Instellingen → Reparaties als de laadniveaumeter afwijkt of de cellen uit balans raken, met advies. Alleen bij een patroon: 1× wordt alleen vastgelegd, 2× in 45 dagen is \"let op\", 3× is advies. Uit = geen berichten; de kaart laat het wel zien.",
           "sidebar": "BattCap Pro in de zijbalk, met al je batterijen erin. Geldt voor het hele menu-item: uit bij één batterij = geen menu-item.",
-          "soc_sensitivity": "Wanneer een afwijking van de SOC-meter meetelt. Normaal: 5 % of meer. Ruim: 8 %. Extra: 3 %. Uit: alleen op de kaart, nooit \"let op\" of advies.",
+          "soc_sensitivity": "Wanneer een afwijking van de laadniveaumeter meetelt. Normaal: 5 % of meer. Ruim: 8 %. Extra: 3 %. Uit: alleen op de kaart, nooit \"let op\" of advies.",
           "cell_sensitivity": "Wanneer het celverschil te hoog is. Normaal: 2× de eigen normale waarde. Ruim: 3×. Extra: 1,5×. Uit: alleen op de kaart. Alleen met celspanningssensoren."
         }
       },
       "restore": {
         "title": "Back-up terugzetten",
-        "description": "Kies een rapport- of back-upbestand van deze monitor (.html of .json). Samenvoegen houdt alle metingen van beide; vervangen laat het bestand winnen (een volledige back-up zet ook de lopende meting terug). Eerst wordt een volledige back-up van de huidige gegevens gemaakt in /config/marstek_capacity_monitor/backup/.",
+        "description": "Kies een rapport- of back-upbestand van Battery Capacity Pro (.html of .json). Samenvoegen houdt alle metingen van beide; vervangen laat het bestand winnen (een volledige back-up zet ook de lopende meting terug). Eerst wordt een volledige back-up van de huidige gegevens gemaakt in /config/marstek_capacity_monitor/backup/.",
         "data": {
           "file": "Back-upbestand",
           "mode": "Hoe"
@@ -220,9 +220,9 @@
       },
       "sensors_manual": {
         "title": "Zelf sensoren kiezen",
-        "description": "Het vermogen moet aan de batterijkant (DC) gemeten worden, niet aan de AC- of netkant. Of laden plus of min is, herkent de monitor zelf.",
+        "description": "Het vermogen moet aan de batterijkant (DC) gemeten worden, niet aan de AC- of netkant. Of laden plus of min is, herkent Battery Capacity Pro zelf.",
         "data": {
-          "soc_entity": "Laadtoestand-sensor (%)",
+          "soc_entity": "Sensor voor de lading (%)",
           "power_entity": "DC-vermogen van de batterij (W)",
           "restart": "Opnieuw beginnen met meten (oude metingen wissen)"
         },
@@ -232,7 +232,7 @@
       },
       "ems": {
         "title": "Aansluiten op het EMS",
-        "description": "Zal ik aansluiten op het EMS? Zo ja, dan deelt deze monitor de capaciteit en de cycli van elke batterij met de andere apps; verder verandert er niets. Uit = geen extra sensoren en de monitor werkt zoals eerst. De keuze geldt voor alle batterijen.\n\n{found}",
+        "description": "Zal ik aansluiten op het EMS? Zo ja, dan deelt Battery Capacity Pro de capaciteit en de cycli van elke batterij met de andere apps; verder verandert er niets. Uit = geen extra sensoren en de app werkt zoals eerst. De keuze geldt voor alle batterijen.\n\n{found}",
         "data": {
           "ems_aan": "Aansluiten op EMS"
         }
@@ -241,14 +241,14 @@
     "error": {
       "reserve_too_large": "De reserve moet kleiner zijn dan de fabriekscapaciteit.",
       "cells_both": "Vul zowel de hoogste als de laagste celspanning in, of geen van beide.",
-      "same_entity": "SOC en vermogen moeten verschillende sensoren zijn.",
+      "same_entity": "Lading en vermogen moeten verschillende sensoren zijn.",
       "restore_invalid": "Dit is geen back-up van Battery Capacity Pro, of hij is gemaakt door een nieuwere versie.",
       "restore_unreadable": "Het bestand kon niet worden gelezen.",
       "looks_like_ac": "Deze sensor lijkt de AC-/netkant te meten, niet de batterijkant (DC). AC-waarden bevatten omzetverlies en geven een verkeerde capaciteit. Kies de sensor voor het batterijvermogen, of verstuur nogmaals om deze toch te gebruiken."
     },
     "abort": {
       "restored": "Back-up teruggezet: {records} rondes, waarvan {full} volledige ontladingen. De kaart toont ze binnen een minuut.",
-      "not_ready": "De monitor is nog niet klaar. Probeer het zo opnieuw."
+      "not_ready": "Battery Capacity Pro is nog niet klaar. Probeer het zo opnieuw."
     }
   },
   "entity": {
@@ -285,7 +285,7 @@
         "state": {
           "good": "Goed",
           "attention": "Onder specificatie",
-          "critical": "Melden bij Marstek",
+          "critical": "Melden bij de fabrikant",
           "no_measurement": "Nog geen volledige ontlading gemeten",
           "check_model": "Klopt het model?",
           "unconfirmed": "Nog niet bevestigd",
@@ -379,7 +379,7 @@
         },
         "kind": {
           "name": "Onderwerp",
-          "description": "soc = SOC-drift, cells = celkalibratie."
+          "description": "soc = laadniveaumeter, cells = celkalibratie."
         }
       }
     },
@@ -418,7 +418,7 @@
     },
     "kind": {
       "options": {
-        "soc": "SOC-drift",
+        "soc": "Laadniveaumeter",
         "cells": "Celkalibratie"
       }
     },
@@ -446,12 +446,12 @@
         "drop_confirmed": "Plotselinge daling, bevestigd na 5 metingen",
         "drop_recovered": "Plotselinge daling, hersteld",
         "below_spec": "Onder specificatie (oranje)",
-        "critical": "Melden bij Marstek (rood)",
-        "critical_confirmed": "Melden bij Marstek, bevestigd (rood + melding)",
+        "critical": "Melden bij de fabrikant (rood)",
+        "critical_confirmed": "Melden bij de fabrikant, bevestigd (rood + melding)",
         "check_model": "Klopt het model? (ongeveer de helft)",
         "check_power": "Vermogensensor nakijken (meting ver boven 100 %)",
-        "soc_letop": "SOC-drift: let op",
-        "soc_advies": "SOC-drift: advies",
+        "soc_letop": "Laadniveaumeter: let op",
+        "soc_advies": "Laadniveaumeter: advies",
         "cells_letop": "Celkalibratie: let op",
         "cells_advies": "Celkalibratie: advies",
         "collecting": "Nog geen meting (verzamelt data)"
@@ -466,20 +466,20 @@
   },
   "issues": {
     "soc_letop": {
-      "title": "{name}: let op, SOC-meter",
-      "description": "{message}\n\nDeze melding verdwijnt vanzelf zodra de monitor dat heeft gezien. Negeren = wegklikken tot er een nieuwe reeks is."
+      "title": "{name}: let op, laadniveaumeter",
+      "description": "{message}\n\nDeze melding verdwijnt vanzelf zodra Battery Capacity Pro dat heeft gezien. Negeren = wegklikken tot er een nieuwe reeks is."
     },
     "soc_advies": {
-      "title": "{name}: SOC-drift geconstateerd",
-      "description": "{message}\n\nDeze melding verdwijnt vanzelf zodra de monitor dat heeft gezien. Negeren = wegklikken tot er een nieuwe reeks is."
+      "title": "{name}: de laadniveaumeter klopt niet",
+      "description": "{message}\n\nDeze melding verdwijnt vanzelf zodra Battery Capacity Pro dat heeft gezien. Negeren = wegklikken tot er een nieuwe reeks is."
     },
     "cells_letop": {
       "title": "{name}: let op, celbalans",
-      "description": "{message}\n\nDeze melding verdwijnt vanzelf zodra de monitor dat heeft gezien. Negeren = wegklikken tot er een nieuwe reeks is."
+      "description": "{message}\n\nDeze melding verdwijnt vanzelf zodra Battery Capacity Pro dat heeft gezien. Negeren = wegklikken tot er een nieuwe reeks is."
     },
     "cells_advies": {
       "title": "{name}: celkalibratie aanbevolen",
-      "description": "{message}\n\nDeze melding verdwijnt vanzelf zodra de monitor dat heeft gezien. Negeren = wegklikken tot er een nieuwe reeks is."
+      "description": "{message}\n\nDeze melding verdwijnt vanzelf zodra Battery Capacity Pro dat heeft gezien. Negeren = wegklikken tot er een nieuwe reeks is."
     },
     "extras_found": {
       "title": "{name}: extra sensoren gevonden",
@@ -490,7 +490,7 @@
             "description": "{found}",
             "data": {
               "add_cells": "Celspanningen toevoegen (celbalans)",
-              "add_cycles": "Cycli vóór de monitoring invullen (schatting, AC-kant)"
+              "add_cycles": "Cycli van vóór het meten invullen (schatting, AC-kant)"
             }
           }
         },
@@ -501,11 +501,15 @@
     },
     "check_model": {
       "title": "{name}: klopt het model?",
-      "description": "De gemeten capaciteit is {pct} % van nieuw: ongeveer de helft van de ingestelde {kwh} kWh. Meestal is dan het model verkeerd gekozen, niet de batterij versleten. Een Venus C heeft 2,56 kWh, de helft van een Venus E.\n\nIs het een Venus C? Zet via het tandwiel ⚙ op de kaart van deze batterij (Batterij en garantie) de opgegeven capaciteit op 2,56 kWh en de reserve op 0,26 kWh. De metingen worden dan opnieuw berekend.\n\nKlopt het model wel? Meld het dan via de Marstek-app.\n\nDeze melding verdwijnt vanzelf als de meting niet meer ongeveer de helft is."
+      "description": "De gemeten capaciteit is {pct} % van nieuw: ongeveer de helft van de ingestelde {kwh} kWh. Meestal is dan het model verkeerd gekozen, niet de batterij versleten. Een Venus C heeft 2,56 kWh, de helft van een Venus E.\n\nIs het een Venus C? Kies met het tandwiel ⚙ op de kaart van deze batterij, onder Doet Battery Capacity Pro zelf, bij Model en versie de Venus C en neem de getallen over. De metingen worden dan opnieuw berekend.\n\nKlopt het model wel? Meld het dan via de Marstek-app.\n\nDeze melding verdwijnt vanzelf als de meting niet meer ongeveer de helft is."
+    },
+    "check_model_other": {
+      "title": "{name}: klopt het model?",
+      "description": "De gemeten capaciteit is {pct} % van nieuw: ongeveer de helft van de ingestelde {kwh} kWh. Meestal is dan het model of de capaciteit verkeerd ingesteld, niet de batterij versleten.\n\nControleer het model en de capaciteit met het tandwiel ⚙ op de kaart van deze batterij, onder Doet Battery Capacity Pro zelf. Na een wijziging worden de metingen opnieuw berekend.\n\nKlopt alles? Meld het dan bij de fabrikant of je verkoper.\n\nDeze melding verdwijnt vanzelf als de meting niet meer ongeveer de helft is."
     },
     "implausible_power": {
       "title": "{name}: vermogenssensor geeft onmogelijke waarden",
-      "description": "De sensor {entity} gaf {value} ({watts} W). Zo snel laadt of ontlaadt geen thuisbatterij, dus de monitor telt deze waarden niet mee.\n\nMeestal klopt de eenheid niet (kW terwijl de waarde in W is), of rekent een zelfgemaakte sensor met mA of mV in plaats van A en V. Pas de sensor aan, of kies een andere bij het tandwiel ⚙ op de kaart van deze batterij → **Sensoren** → **Wisselen**.\n\nIs het aantal volle cycli al flink opgelopen? Begin dan opnieuw met tellen met de actie Metingen wissen voor deze batterij.\n\nDeze melding verdwijnt vanzelf na 24 uur zonder zulke waarden."
+      "description": "De sensor {entity} gaf {value} ({watts} W). Zo snel laadt of ontlaadt geen thuisbatterij, dus Battery Capacity Pro telt deze waarden niet mee.\n\nMeestal klopt de eenheid niet (kW terwijl de waarde in W is), of rekent een zelfgemaakte sensor met mA of mV in plaats van A en V. Pas de sensor aan, of kies een andere met het tandwiel ⚙ op de kaart van deze batterij, bij **Sensoren: lading en vermogen**.\n\nIs het aantal volle cycli al flink opgelopen? Begin dan opnieuw met tellen met de actie Metingen wissen voor deze batterij.\n\nDeze melding verdwijnt vanzelf na 24 uur zonder zulke waarden."
     },
     "critical": {
       "title": "{name}: capaciteit onder de rode lijn",
@@ -521,11 +525,11 @@
     },
     "check_power": {
       "title": "{name}: meting kan niet kloppen, vermogensensor nakijken",
-      "description": "De laatste volledige ontlading kwam uit op {pct} % van nieuw ({kwh} kWh). Meer dan {limit} % kan een batterij niet: er is dan meer energie geteld dan erin past. Zo'n meting telt daarom niet mee ({count} keer tot nu toe).\n\nMeestal ligt het aan de vermogensensor:\n- hij blijft na het laden of ontladen op zijn laatste waarde staan en valt niet terug naar 0 W;\n- er is een verkeerde sensor gekozen (bijvoorbeeld de AC-kant of een ander apparaat);\n- de koppeling geeft het vermogen met een verkeerde factor door.\n\nKijk in Geschiedenis of de vermogensensor tijdens een ontlading meebeweegt met de SOC en terugvalt naar 0 W als de batterij stilstaat. Kies zo nodig een andere sensor bij het tandwiel ⚙ op de kaart van deze batterij → **Sensoren** → **Wisselen**. Zet daar **Opnieuw beginnen met meten** aan, dan tellen de oude metingen niet meer mee.\n\nDeze melding verdwijnt vanzelf zodra een volledige ontlading weer een geloofwaardige uitkomst geeft."
+      "description": "De laatste volledige ontlading kwam uit op {pct} % van nieuw ({kwh} kWh). Meer dan {limit} % kan een batterij niet: er is dan meer energie geteld dan erin past. Zo'n meting telt daarom niet mee ({count} keer tot nu toe).\n\nMeestal ligt het aan de vermogensensor:\n- hij blijft na het laden of ontladen op zijn laatste waarde staan en valt niet terug naar 0 W;\n- er is een verkeerde sensor gekozen (bijvoorbeeld de AC-kant of een ander apparaat);\n- de koppeling geeft het vermogen met een verkeerde factor door.\n\nKijk in Geschiedenis of de vermogensensor tijdens een ontlading meebeweegt met de lading en terugvalt naar 0 W als de batterij stilstaat. Kies zo nodig een andere sensor met het tandwiel ⚙ op de kaart van deze batterij, bij **Sensoren: lading en vermogen**. Kies bij de vraag daarna **Opnieuw beginnen**, dan tellen de oude metingen niet meer mee.\n\nDeze melding verdwijnt vanzelf zodra een volledige ontlading weer een geloofwaardige uitkomst geeft."
     },
     "b2500_no_data": {
       "title": "{name}: geen accuspanning of -stroom van de B2500",
-      "description": "Al {minutes} minuten krijgt de monitor geen waarde van: {sensors}. Zonder die waarden kan hij het accuvermogen niet uitrekenen, dus wordt er niets gemeten.\n\nWat te doen:\n1. Controleer in de MQTT-integratie van de B2500 of **Enable Extra Battery Data** aan staat (optie van de add-on, Docker: `POLL_EXTRA_BATTERY_DATA=true`), en herstart de MQTT-integratie van de B2500 na het aanzetten.\n2. Controleer onder Instellingen → Entiteiten of *Host Battery Voltage* en *Host Battery Current* van de B2500 ingeschakeld zijn en een getal tonen.\n3. Nog steeds niets? Kijk in het logboek van de MQTT-integratie van de B2500 en naar de firmware van de B2500, en meld het in een issue op GitHub.\n\nDeze melding verdwijnt vanzelf zodra beide waarden weer binnenkomen."
+      "description": "Al {minutes} minuten krijgt Battery Capacity Pro geen waarde van: {sensors}. Zonder die waarden kan de app het accuvermogen niet uitrekenen, dus wordt er niets gemeten.\n\nWat te doen:\n1. Controleer in de MQTT-integratie van de B2500 of **Enable Extra Battery Data** aan staat (optie van de add-on, Docker: `POLL_EXTRA_BATTERY_DATA=true`), en herstart de MQTT-integratie van de B2500 na het aanzetten.\n2. Controleer onder Instellingen → Entiteiten of *Host Battery Voltage* en *Host Battery Current* van de B2500 ingeschakeld zijn en een getal tonen.\n3. Nog steeds niets? Kijk in het logboek van de MQTT-integratie van de B2500 en naar de firmware van de B2500, en meld het in een issue op GitHub.\n\nDeze melding verdwijnt vanzelf zodra beide waarden weer binnenkomen."
     },
     "ems_aansluiten": {
       "title": "Zal ik aansluiten op het EMS?",
@@ -533,14 +537,14 @@
         "step": {
           "confirm": {
             "title": "Zal ik aansluiten op het EMS?",
-            "description": "Een andere SatScan-app deelt gegevens in Home Assistant. Zal deze monitor aansluiten op het EMS en de capaciteit en de cycli van elke batterij ook delen?\n\nUit = er verandert niets. Je kunt het antwoord later wijzigen onder Configureren → EMS-koppeling.\n\n{found}",
+            "description": "Een andere SatScan-app deelt gegevens in Home Assistant. Zal Battery Capacity Pro aansluiten op het EMS en de capaciteit en de cycli van elke batterij ook delen?\n\nUit = er verandert niets. Je kunt het antwoord later wijzigen in de knoppenbalk op het dashboard, of bij Instellingen → Systeem.\n\n{found}",
             "data": {
               "ems_aan": "Ja, aansluiten op het EMS (niet aangevinkt = nee, en niet meer vragen)"
             }
           }
         },
         "abort": {
-          "not_ready": "De monitor is nog niet klaar. Probeer het zo opnieuw."
+          "not_ready": "Battery Capacity Pro is nog niet klaar. Probeer het zo opnieuw."
         }
       }
     }

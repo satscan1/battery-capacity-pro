@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Batterie hinzufügen",
-        "description": "{count} Batterie(n) mit Sensoren für Ladezustand und DC-Leistung gefunden. Wähle eine aus oder wähle die Sensoren selbst. Maximal {max} Batterien möglich.",
+        "description": "{count} Batterie(n) mit Sensoren für Ladung und DC-Leistung gefunden. Wähle eine aus oder wähle die Sensoren selbst. Maximal {max} Batterien möglich.",
         "data": {
           "candidate": "Batterie"
         }
       },
       "specs": {
         "title": "Herstellerdaten (anderes Modell)",
-        "description": "Gib die Herstellerdaten deiner Batterie ein. Die Standardwerte sind die der Marstek Venus E 5,12 kWh (90 % Entladetiefe, > 6000 Zyklen, 80 % nach 6000 Zyklen). Marstek gibt keine Kapazitätsgarantie in Jahren.",
+        "description": "Gib die Herstellerdaten deiner Batterie ein. Du findest sie auf dem Typenschild oder im Datenblatt des Herstellers. Die Zahlen, die schon dastehen, sind ein Beispiel: Prüfe sie und passe sie an.",
         "data": {
           "nominal_kwh": "Nennkapazität (Hersteller)",
           "reserve_kwh": "Interne Reserve (nicht nutzbar)",
@@ -18,17 +18,17 @@
           "warranty_years": "Garantiezeit",
           "cycle_life": "Angegebene Zyklenzahl",
           "cycle_eol_pct": "Kapazität nach dieser Zyklenzahl",
-          "initial_cycles": "Zyklen vor Beginn der Überwachung",
-          "red_pct": "Rote Grenze (an Marstek melden)",
+          "initial_cycles": "Zyklen von vor dem Messen",
+          "red_pct": "Rote Grenze (beim Hersteller melden)",
           "tolerance_pct": "Toleranz unter der Herstellerangabe"
         },
         "data_description": {
           "nominal_kwh": "Gesamtkapazität der Zellen, z. B. 5,12 kWh.",
           "reserve_kwh": "Teil der Nennkapazität, den die Batterie nie abgibt. Datenblatt: 90 % Entladetiefe, also 5,12 − 0,51 = 4,61 kWh = 100 % im Neuzustand.",
           "cycle_life": "Z. B. 6000 Vollzyklen.",
-          "cycle_eol_pct": "Herstellerangabe: z. B. 80 % nach 6000 Zyklen (Marstek, Produktseite Venus E Gen 3.0). Das ist die Linie der Herstellerangabe, keine Garantie.",
-          "initial_cycles": "Zyklen vor diesem Monitor. Wird aus dem Zähler Gesamtentladung der Batterie gefüllt, wenn es einen gibt (geteilt durch die nutzbare Kapazität). Dieser Zähler misst auf der AC-Seite: eine Schätzung, ungenauer als die Zyklen, die der Monitor selbst auf der DC-Seite zählt. Ohne Zähler: bisher entladene kWh ÷ nutzbare Kapazität; bei einer neuen Batterie 0 lassen.",
-          "red_pct": "Liegt „Noch verfügbar“ bei diesem Wert oder darunter, wird der Status rot: Zeit, es über die Marstek-App an Marstek zu melden. Standard 75 %.",
+          "cycle_eol_pct": "Herstellerangabe: z. B. 80 % nach 6000 Zyklen. Das ist die Linie der Herstellerangabe, keine Garantie.",
+          "initial_cycles": "Zyklen von vor dem Messen. Wird aus dem Zähler Gesamtentladung der Batterie gefüllt, wenn es einen gibt (geteilt durch die nutzbare Kapazität). Dieser Zähler misst auf der AC-Seite: eine Schätzung, ungenauer als die Zyklen, die Battery Capacity Pro selbst auf der DC-Seite zählt. Ohne Zähler: bisher entladene kWh ÷ nutzbare Kapazität; bei einer neuen Batterie 0 lassen.",
+          "red_pct": "Liegt „Noch verfügbar“ bei diesem Wert oder darunter, wird der Status rot: Zeit, es dem Hersteller zu melden. Standard 75 %.",
           "tolerance_pct": "Grün, solange die Messung höchstens so viele Punkte unter der Linie der Herstellerangabe liegt. Standard 5.",
           "purchase_date": "Das Datum, an dem die Batterie in Betrieb ging. Garantie und Alter werden ab diesem Datum gerechnet."
         }
@@ -39,7 +39,7 @@
         "data": {
           "battery_id": "Kurzer Code",
           "name": "Name",
-          "soc_entity": "Ladezustandssensor (%)",
+          "soc_entity": "Sensor für die Ladung (%)",
           "power_entity": "DC-Leistung der Batterie (W)",
           "cell_max_entity": "Höchste Zellspannung (optional)",
           "cell_min_entity": "Niedrigste Zellspannung (optional)",
@@ -50,8 +50,8 @@
         },
         "data_description": {
           "battery_id": "Wird in den Entitäts-IDs verwendet, z. B. mt1 ergibt sensor.marstek_mt1_capacity_pct. Kleinbuchstaben, Ziffern und _.",
-          "soc_entity": "Der eigene Ladezustand (SOC) der Batterie in %.",
-          "power_entity": "Leistung, gemessen auf der Batterieseite (DC). W oder kW. B2500: leer lassen, der Monitor berechnet sie.",
+          "soc_entity": "Die Ladung der Batterie selbst, in %.",
+          "power_entity": "Leistung, gemessen auf der Batterieseite (DC). W oder kW. B2500: leer lassen, Battery Capacity Pro berechnet sie.",
           "cell_max_entity": "Spannung der höchsten Zelle, in V oder mV. Nur Zellspannungen, keine Temperaturen.",
           "cell_min_entity": "Spannung der niedrigsten Zelle, in V oder mV.",
           "temp_max_entity": "Wird bei jeder Messung gespeichert: eine kalte Batterie gibt weniger ab. Nur Zelltemperaturen, keine MOS- oder Platinentemperaturen.",
@@ -60,7 +60,7 @@
       },
       "model": {
         "title": "Welches Marstek-Modell ist {name}?",
-        "description": "Wähle dein Modell und das Datum der Inbetriebnahme. Die Herstellerdaten (Kapazität, Entladetiefe, Zyklen) werden für dich ausgefüllt. Du kannst sie später unter Konfigurieren ändern.\n\nVenus C? Sie hat 2,56 kWh, halb so viel wie eine Venus E: wähle dann Venus C, auch wenn Venus E v1 / v2 schon ausgewählt ist.{counter}",
+        "description": "Wähle dein Modell und das Datum der Inbetriebnahme. Die Herstellerdaten (Kapazität, Entladetiefe, Zyklen) werden für dich ausgefüllt. Du kannst sie später über das Zahnrad auf der Karte der Batterie ändern.\n\nVenus C? Sie hat 2,56 kWh, halb so viel wie eine Venus E: wähle dann Venus C, auch wenn Venus E v1 / v2 schon ausgewählt ist.{counter}",
         "data": {
           "model": "Modell",
           "purchase_date": "Datum der Inbetriebnahme"
@@ -78,7 +78,7 @@
       },
       "b2500": {
         "title": "B2500 V2 (Test): Akkuspannung und -strom",
-        "description": "Der B2500 hat keinen Sensor für die Akkuleistung. Der Monitor berechnet sie aus Akkuspannung × Akkustrom des Hauptgeräts (MQTT-Integration des B2500, lokales MQTT). Ausgefüllt, wenn gefunden.{check}\n\n**Test:** Die Unterstützung für den B2500 ist neu und noch nicht an einem echten B2500 erprobt. Scheint eine Messung von {name} nicht zu stimmen? Bitte erstelle ein Issue auf GitHub.",
+        "description": "Der B2500 hat keinen Sensor für die Akkuleistung. Battery Capacity Pro berechnet sie aus Akkuspannung × Akkustrom des Hauptgeräts (MQTT-Integration des B2500, lokales MQTT). Ausgefüllt, wenn gefunden.{check}\n\n**Test:** Die Unterstützung für den B2500 ist neu und noch nicht an einem echten B2500 erprobt. Scheint eine Messung von {name} nicht zu stimmen? Bitte erstelle ein Issue auf GitHub.",
         "data": {
           "b2500_voltage_entity": "Akkuspannung Hauptgerät (V)",
           "b2500_current_entity": "Akkustrom Hauptgerät (A)"
@@ -90,14 +90,14 @@
       },
       "brand": {
         "title": "Andere Marke",
-        "description": "Wähle das Modell deiner Batterie. Diese Modelle stammen aus den Batterieprofilen des Monitors.\n\nWir bauen gemeinsam eine gemeinsame Datenbank von Marken und Modellen auf, damit andere Nutzer ihre Batterie sofort mit den richtigen Daten messen können. Teilen ist freiwillig. Du siehst vorher, was geteilt wird: nur Marke, Modell, die Arten der Sensoren und die Zahlen, die du selbst einträgst. Es geht nichts Persönliches mit, und du sendest es selbst ab.",
+        "description": "Wähle das Modell deiner Batterie. Diese Modelle stammen aus den Batterieprofilen von Battery Capacity Pro.\n\nWir bauen gemeinsam eine gemeinsame Datenbank von Marken und Modellen auf, damit andere Nutzer ihre Batterie sofort mit den richtigen Daten messen können. Teilen ist freiwillig. Du siehst vorher, was geteilt wird: nur Marke, Modell, die Arten der Sensoren und die Zahlen, die du selbst einträgst. Es geht nichts Persönliches mit, und du sendest es selbst ab.",
         "data": {
           "model": "Modell"
         }
       },
       "profile_model": {
         "title": "Welche Version ist {name}?",
-        "description": "Wähle die Version des {model} und das Datum der Inbetriebnahme. Die Werksdaten (Kapazität, Reserve, Zyklen, Garantie) kommen aus dem Batterieprofil. Du kannst sie später unter Konfigurieren ändern.",
+        "description": "Wähle die Version des {model} und das Datum der Inbetriebnahme. Die Werksdaten (Kapazität, Reserve, Zyklen, Garantie) kommen aus dem Batterieprofil. Du kannst sie später über das Zahnrad auf der Karte der Batterie ändern.",
         "data": {
           "variant": "Version",
           "purchase_date": "Installationsdatum"
@@ -115,7 +115,7 @@
       },
       "side": {
         "title": "Welche Seite misst der Leistungssensor?",
-        "description": "Das Batterieprofil von {name} sagt nicht, ob der Leistungssensor die Batterieseite (DC) oder die AC-Seite misst. Der Monitor misst die Kapazität auf der DC-Seite. Die AC-Seite ist ungenauer: Der Wechselrichter und seine Verluste liegen dazwischen, das Ergebnis wäre zu niedrig und schwankend. Wähle DC nur, wenn der Leistungssensor die Leistung der Batterie selbst ist. Ist es die AC-Seite oder du bist nicht sicher, wähle AC: Die Batterie wird dann nicht hinzugefügt, denn der Monitor misst nur auf der Batterieseite.",
+        "description": "Das Batterieprofil von {name} sagt nicht, ob der Leistungssensor die Batterieseite (DC) oder die AC-Seite misst. Battery Capacity Pro misst die Kapazität auf der DC-Seite. Die AC-Seite ist ungenauer: Der Wechselrichter und seine Verluste liegen dazwischen, das Ergebnis wäre zu niedrig und schwankend. Wähle DC nur, wenn der Leistungssensor die Leistung der Batterie selbst ist. Ist es die AC-Seite oder du bist nicht sicher, wähle AC: Die Batterie wird dann nicht hinzugefügt, denn die App misst nur auf der Batterieseite.",
         "data": {
           "side": "Der Leistungssensor misst"
         }
@@ -123,7 +123,7 @@
     },
     "error": {
       "invalid_id": "Verwende 1–20 Kleinbuchstaben, Ziffern oder _.",
-      "same_entity": "SOC und Leistung müssen verschiedene Sensoren sein.",
+      "same_entity": "Ladung und Leistung müssen verschiedene Sensoren sein.",
       "reserve_too_large": "Die Reserve muss kleiner sein als die Nennkapazität.",
       "looks_like_ac": "Dieser Sensor scheint die AC- bzw. Netzseite zu messen, nicht die Batterieseite (DC). AC-Werte enthalten Wandlungsverluste und ergeben eine falsche Kapazität. Wähle den Sensor für die Batterieleistung oder klicke erneut auf „Absenden“, um ihn trotzdem zu verwenden.",
       "cells_both": "Gib sowohl die höchste als auch die niedrigste Zellspannung an, oder keine von beiden.",
@@ -135,8 +135,8 @@
     "abort": {
       "already_configured": "Dieser Code wird bereits verwendet.",
       "max_batteries": "Das Maximum von 9 Batterien ist erreicht.",
-      "b2500_v1": "Der B2500 V1 meldet Akkuspannung und -strom nicht, deshalb kann der Monitor ihn nicht messen. Hast du einen V1 und eine Idee, wie es geht? Bitte erstelle ein Issue auf GitHub.",
-      "ac_only": "Die Batterie wurde nicht hinzugefügt. Der Monitor misst nur auf der Batterieseite (DC), und bei dieser Batterie ist das nicht möglich oder nicht sicher."
+      "b2500_v1": "Der B2500 V1 meldet Akkuspannung und -strom nicht, deshalb kann Battery Capacity Pro ihn nicht messen. Hast du einen V1 und eine Idee, wie es geht? Bitte erstelle ein Issue auf GitHub.",
+      "ac_only": "Die Batterie wurde nicht hinzugefügt. Battery Capacity Pro misst nur auf der Batterieseite (DC), und bei dieser Batterie ist das nicht möglich oder nicht sicher."
     },
     "create_entry": {
       "refresh": "Batterie hinzugefügt. **Lade die Seite einmal neu**, bevor du BattCap Pro in der Seitenleiste öffnest: im Browser mit Strg+F5, in der Home-Assistant-App, indem du die App ganz schließt und neu öffnest. Das ist nur beim ersten Mal nötig."
@@ -148,7 +148,7 @@
         "title": "Battery Capacity Pro",
         "menu_options": {
           "settings": "Einstellungen",
-          "sensors": "Sensoren wechseln (SOC und Leistung)",
+          "sensors": "Sensoren wechseln (Ladung und Leistung)",
           "restore": "Backup wiederherstellen",
           "ems": "EMS-Anbindung"
         }
@@ -163,8 +163,8 @@
           "warranty_years": "Garantiezeit",
           "cycle_life": "Angegebene Zyklenzahl",
           "cycle_eol_pct": "Kapazität nach dieser Zyklenzahl",
-          "initial_cycles": "Zyklen vor Beginn der Überwachung",
-          "red_pct": "Rote Grenze (an Marstek melden)",
+          "initial_cycles": "Zyklen von vor dem Messen",
+          "red_pct": "Rote Grenze (beim Hersteller melden)",
           "red_pct_brand": "Rote Grenze (beim Hersteller melden)",
           "tolerance_pct": "Toleranz unter der Herstellerangabe",
           "power_sign": "Vorzeichen des Leistungssensors",
@@ -174,7 +174,7 @@
           "temp_min_entity": "Niedrigste Zelltemperatur (optional, experimentell)",
           "notify": "Hinweise",
           "sidebar": "Menüeintrag in der Seitenleiste",
-          "soc_sensitivity": "Empfindlichkeit SOC-Drift",
+          "soc_sensitivity": "Empfindlichkeit Ladestandsanzeige",
           "cell_sensitivity": "Empfindlichkeit Zellkalibrierung"
         },
         "data_description": {
@@ -182,9 +182,9 @@
           "nominal_kwh": "Gesamtkapazität der Zellen, z. B. 5,12 kWh.",
           "reserve_kwh": "Teil der Nennkapazität, den die Batterie nie abgibt. Datenblatt: 90 % Entladetiefe, also 5,12 − 0,51 = 4,61 kWh = 100 % im Neuzustand.",
           "cycle_life": "Z. B. 6000 Vollzyklen.",
-          "cycle_eol_pct": "Herstellerangabe: z. B. 80 % nach 6000 Zyklen (Marstek, Produktseite Venus E Gen 3.0). Das ist die Linie der Herstellerangabe, keine Garantie.",
-          "initial_cycles": "Zyklen vor diesem Monitor. Wird aus dem Zähler Gesamtentladung der Batterie gefüllt, wenn es einen gibt (geteilt durch die nutzbare Kapazität). Dieser Zähler misst auf der AC-Seite: eine Schätzung, ungenauer als die Zyklen, die der Monitor selbst auf der DC-Seite zählt. Ohne Zähler: bisher entladene kWh ÷ nutzbare Kapazität; bei einer neuen Batterie 0 lassen.",
-          "red_pct": "Liegt „Noch verfügbar“ bei diesem Wert oder darunter, wird der Status rot: Zeit, es über die Marstek-App an Marstek zu melden. Standard 75 %.",
+          "cycle_eol_pct": "Herstellerangabe: z. B. 80 % nach 6000 Zyklen. Das ist die Linie der Herstellerangabe, keine Garantie.",
+          "initial_cycles": "Zyklen von vor dem Messen. Wird aus dem Zähler Gesamtentladung der Batterie gefüllt, wenn es einen gibt (geteilt durch die nutzbare Kapazität). Dieser Zähler misst auf der AC-Seite: eine Schätzung, ungenauer als die Zyklen, die Battery Capacity Pro selbst auf der DC-Seite zählt. Ohne Zähler: bisher entladene kWh ÷ nutzbare Kapazität; bei einer neuen Batterie 0 lassen.",
+          "red_pct": "Liegt „Noch verfügbar“ bei diesem Wert oder darunter, wird der Status rot: Zeit, es dem Hersteller zu melden. Standard 75 %.",
           "red_pct_brand": "Liegt „Noch verfügbar“ bei diesem Wert oder darunter, wird der Status rot: Zeit, es beim Hersteller zu melden. Standard: der Endprozentsatz des Herstellers.",
           "tolerance_pct": "Grün, solange die Messung höchstens so viele Punkte unter der Linie der Herstellerangabe liegt. Standard 5.",
           "power_sign": "Automatisch: wird beim ersten Laden oder Entladen erkannt. Nur ändern, wenn die Erkennung falsch liegt.",
@@ -193,15 +193,15 @@
           "cell_min_entity": "Spannung der niedrigsten Zelle, in V oder mV.",
           "temp_max_entity": "Wird bei jeder Messung gespeichert: eine kalte Batterie gibt weniger ab. Nur Zelltemperaturen, keine MOS- oder Platinentemperaturen.",
           "temp_min_entity": "Wird bei jeder Messung gespeichert: eine kalte Batterie gibt weniger ab. Nur Zelltemperaturen, keine MOS- oder Platinentemperaturen.",
-          "notify": "Eine Nachricht auf dem Handy (Home-Assistant-App) und unter Einstellungen → Reparaturen, wenn die SOC-Anzeige abweicht oder die Zellen aus dem Gleichgewicht geraten, mit Empfehlung. Nur bei einem Muster: 1× wird nur festgehalten, 2× in 45 Tagen ist \"Achtung\", 3× ist eine Empfehlung. Aus = keine Nachrichten; die Karte zeigt es trotzdem.",
+          "notify": "Eine Nachricht auf dem Handy (Home-Assistant-App) und unter Einstellungen → Reparaturen, wenn die Ladestandsanzeige abweicht oder die Zellen aus dem Gleichgewicht geraten, mit Empfehlung. Nur bei einem Muster: 1× wird nur festgehalten, 2× in 45 Tagen ist \"Achtung\", 3× ist eine Empfehlung. Aus = keine Nachrichten; die Karte zeigt es trotzdem.",
           "sidebar": "BattCap Pro in der Seitenleiste, mit allen deinen Batterien. Gilt für den ganzen Menüeintrag: aus bei einer Batterie = kein Menüeintrag.",
-          "soc_sensitivity": "Ab wann eine Abweichung der SOC-Anzeige zählt. Normal: 5 % oder mehr. Großzügig: 8 %. Streng: 3 %. Aus: nur auf der Karte, nie \"Achtung\" oder Empfehlung.",
+          "soc_sensitivity": "Ab wann eine Abweichung der Ladestandsanzeige zählt. Normal: 5 % oder mehr. Großzügig: 8 %. Streng: 3 %. Aus: nur auf der Karte, nie \"Achtung\" oder Empfehlung.",
           "cell_sensitivity": "Ab wann die Zellspannungsdifferenz zu hoch ist. Normal: 2× der eigene Normalwert. Großzügig: 3×. Streng: 1,5×. Aus: nur auf der Karte. Nur mit Zellspannungssensoren."
         }
       },
       "restore": {
         "title": "Backup wiederherstellen",
-        "description": "Wähle eine Bericht- oder Backup-Datei dieses Monitors (.html oder .json). Zusammenführen behält alle Messungen aus beiden; Ersetzen lässt die Datei gewinnen (ein vollständiges Backup stellt auch die laufende Messung wieder her). Vorher wird ein vollständiges Backup der aktuellen Daten in /config/marstek_capacity_monitor/backup/ angelegt.",
+        "description": "Wähle eine Bericht- oder Backup-Datei von Battery Capacity Pro (.html oder .json). Zusammenführen behält alle Messungen aus beiden; Ersetzen lässt die Datei gewinnen (ein vollständiges Backup stellt auch die laufende Messung wieder her). Vorher wird ein vollständiges Backup der aktuellen Daten in /config/marstek_capacity_monitor/backup/ angelegt.",
         "data": {
           "file": "Backup-Datei",
           "mode": "Wie"
@@ -220,9 +220,9 @@
       },
       "sensors_manual": {
         "title": "Sensoren selbst wählen",
-        "description": "Die Leistung muss auf der Batterieseite (DC) gemessen werden, nicht auf der AC- oder Netzseite. Ob Laden Plus oder Minus ist, erkennt der Monitor selbst.",
+        "description": "Die Leistung muss auf der Batterieseite (DC) gemessen werden, nicht auf der AC- oder Netzseite. Ob Laden Plus oder Minus ist, erkennt Battery Capacity Pro selbst.",
         "data": {
-          "soc_entity": "Ladezustand-Sensor (%)",
+          "soc_entity": "Sensor für die Ladung (%)",
           "power_entity": "DC-Leistung der Batterie (W)",
           "restart": "Neu mit dem Messen beginnen (alte Messungen löschen)"
         },
@@ -232,7 +232,7 @@
       },
       "ems": {
         "title": "Mit dem EMS verbinden",
-        "description": "Soll ich mich mit dem EMS verbinden? Wenn ja, teilt dieser Monitor die Kapazität und die Zyklen jeder Batterie mit den anderen Apps; sonst ändert sich nichts. Aus = keine zusätzlichen Sensoren und der Monitor arbeitet wie vorher. Die Wahl gilt für alle Batterien.\n\n{found}",
+        "description": "Soll ich mich mit dem EMS verbinden? Wenn ja, teilt Battery Capacity Pro die Kapazität und die Zyklen jeder Batterie mit den anderen Apps; sonst ändert sich nichts. Aus = keine zusätzlichen Sensoren und die App arbeitet wie vorher. Die Wahl gilt für alle Batterien.\n\n{found}",
         "data": {
           "ems_aan": "Mit EMS verbinden"
         }
@@ -241,14 +241,14 @@
     "error": {
       "reserve_too_large": "Die Reserve muss kleiner sein als die Nennkapazität.",
       "cells_both": "Gib sowohl die höchste als auch die niedrigste Zellspannung an, oder keine von beiden.",
-      "same_entity": "SOC und Leistung müssen verschiedene Sensoren sein.",
-      "restore_invalid": "Das ist kein Backup des Battery Capacity Pro, oder es stammt von einer neueren Version.",
+      "same_entity": "Ladung und Leistung müssen verschiedene Sensoren sein.",
+      "restore_invalid": "Das ist kein Backup von Battery Capacity Pro, oder es stammt von einer neueren Version.",
       "restore_unreadable": "Die Datei konnte nicht gelesen werden.",
       "looks_like_ac": "Dieser Sensor scheint die AC- bzw. Netzseite zu messen, nicht die Batterieseite (DC). AC-Werte enthalten Wandlungsverluste und ergeben eine falsche Kapazität. Wähle den Sensor für die Batterieleistung oder klicke erneut auf „Absenden“, um ihn trotzdem zu verwenden."
     },
     "abort": {
       "restored": "Backup wiederhergestellt: {records} Zyklen, davon {full} vollständige Entladungen. Die Karte zeigt sie innerhalb einer Minute.",
-      "not_ready": "Der Monitor ist noch nicht bereit. Versuche es gleich noch einmal."
+      "not_ready": "Battery Capacity Pro ist noch nicht bereit. Versuche es gleich noch einmal."
     }
   },
   "entity": {
@@ -285,7 +285,7 @@
         "state": {
           "good": "Gut",
           "attention": "Unter Herstellerangabe",
-          "critical": "An Marstek melden",
+          "critical": "Beim Hersteller melden",
           "no_measurement": "Noch keine vollständige Entladung gemessen",
           "check_model": "Modell prüfen",
           "unconfirmed": "Noch nicht bestätigt",
@@ -379,7 +379,7 @@
         },
         "kind": {
           "name": "Thema",
-          "description": "soc = SOC-Drift, cells = Zellkalibrierung."
+          "description": "soc = Ladestandsanzeige, cells = Zellkalibrierung."
         }
       }
     },
@@ -418,7 +418,7 @@
     },
     "kind": {
       "options": {
-        "soc": "SOC-Drift",
+        "soc": "Ladestandsanzeige",
         "cells": "Zellkalibrierung"
       }
     },
@@ -446,12 +446,12 @@
         "drop_confirmed": "Plötzlicher Rückgang, bestätigt nach 5 Messungen",
         "drop_recovered": "Plötzlicher Rückgang, erholt",
         "below_spec": "Unter Herstellerangabe (orange)",
-        "critical": "An Marstek melden (rot)",
-        "critical_confirmed": "Bei Marstek melden, bestätigt (rot + Meldung)",
+        "critical": "Beim Hersteller melden (rot)",
+        "critical_confirmed": "Beim Hersteller melden, bestätigt (rot + Meldung)",
         "check_model": "Modell prüfen (etwa die Hälfte)",
         "check_power": "Leistungssensor prüfen (Messung weit über 100 %)",
-        "soc_letop": "SOC-Drift: Achtung",
-        "soc_advies": "SOC-Drift: Empfehlung",
+        "soc_letop": "Ladestandsanzeige: Achtung",
+        "soc_advies": "Ladestandsanzeige: Empfehlung",
         "cells_letop": "Zellkalibrierung: Achtung",
         "cells_advies": "Zellkalibrierung: Empfehlung",
         "collecting": "Noch keine Messung (sammelt Daten)"
@@ -466,20 +466,20 @@
   },
   "issues": {
     "soc_letop": {
-      "title": "{name}: Achtung, SOC-Anzeige",
-      "description": "{message}\n\nDiese Meldung verschwindet von selbst, sobald der Monitor es gesehen hat. Ignorieren = ausblenden bis zu einer neuen Reihe."
+      "title": "{name}: Achtung, Ladestandsanzeige",
+      "description": "{message}\n\nDiese Meldung verschwindet von selbst, sobald Battery Capacity Pro es gesehen hat. Ignorieren = ausblenden bis zu einer neuen Reihe."
     },
     "soc_advies": {
-      "title": "{name}: SOC-Drift festgestellt",
-      "description": "{message}\n\nDiese Meldung verschwindet von selbst, sobald der Monitor es gesehen hat. Ignorieren = ausblenden bis zu einer neuen Reihe."
+      "title": "{name}: Die Ladestandsanzeige stimmt nicht",
+      "description": "{message}\n\nDiese Meldung verschwindet von selbst, sobald Battery Capacity Pro es gesehen hat. Ignorieren = ausblenden bis zu einer neuen Reihe."
     },
     "cells_letop": {
       "title": "{name}: Achtung, Zellbalance",
-      "description": "{message}\n\nDiese Meldung verschwindet von selbst, sobald der Monitor es gesehen hat. Ignorieren = ausblenden bis zu einer neuen Reihe."
+      "description": "{message}\n\nDiese Meldung verschwindet von selbst, sobald Battery Capacity Pro es gesehen hat. Ignorieren = ausblenden bis zu einer neuen Reihe."
     },
     "cells_advies": {
       "title": "{name}: Zellkalibrierung empfohlen",
-      "description": "{message}\n\nDiese Meldung verschwindet von selbst, sobald der Monitor es gesehen hat. Ignorieren = ausblenden bis zu einer neuen Reihe."
+      "description": "{message}\n\nDiese Meldung verschwindet von selbst, sobald Battery Capacity Pro es gesehen hat. Ignorieren = ausblenden bis zu einer neuen Reihe."
     },
     "extras_found": {
       "title": "{name}: weitere Sensoren gefunden",
@@ -490,7 +490,7 @@
             "description": "{found}",
             "data": {
               "add_cells": "Zellspannungen hinzufügen (Zellbalance)",
-              "add_cycles": "Zyklen vor der Überwachung eintragen (Schätzung, AC-Seite)"
+              "add_cycles": "Zyklen von vor dem Messen eintragen (Schätzung, AC-Seite)"
             }
           }
         },
@@ -501,11 +501,15 @@
     },
     "check_model": {
       "title": "{name}: stimmt das Modell?",
-      "description": "Die gemessene Kapazität ist {pct} % vom Neuzustand: etwa die Hälfte der eingestellten {kwh} kWh. Meist ist dann das Modell falsch gewählt, nicht die Batterie verschlissen. Eine Venus C hat 2,56 kWh, halb so viel wie eine Venus E.\n\nIst es eine Venus C? Stelle über das Zahnrad ⚙ auf der Karte dieser Batterie (Batterie und Garantie) die Nennkapazität auf 2,56 kWh und die Reserve auf 0,26 kWh. Die Messungen werden dann neu berechnet.\n\nStimmt das Modell? Dann melde es über die Marstek-App.\n\nDiese Meldung verschwindet von selbst, wenn die Messung nicht mehr etwa die Hälfte ist."
+      "description": "Die gemessene Kapazität ist {pct} % vom Neuzustand: etwa die Hälfte der eingestellten {kwh} kWh. Meist ist dann das Modell falsch gewählt, nicht die Batterie verschlissen. Eine Venus C hat 2,56 kWh, halb so viel wie eine Venus E.\n\nIst es eine Venus C? Wähle über das Zahnrad ⚙ auf der Karte dieser Batterie, unter Macht Battery Capacity Pro selbst, bei Modell und Version die Venus C und übernimm die Zahlen. Die Messungen werden dann neu berechnet.\n\nStimmt das Modell? Dann melde es über die Marstek-App.\n\nDiese Meldung verschwindet von selbst, wenn die Messung nicht mehr etwa die Hälfte ist."
+    },
+    "check_model_other": {
+      "title": "{name}: stimmt das Modell?",
+      "description": "Die gemessene Kapazität ist {pct} % vom Neuzustand: etwa die Hälfte der eingestellten {kwh} kWh. Meist ist dann das Modell oder die Kapazität falsch eingestellt, nicht die Batterie verschlissen.\n\nPrüfe das Modell und die Kapazität über das Zahnrad ⚙ auf der Karte dieser Batterie, unter Macht Battery Capacity Pro selbst. Nach einer Änderung werden die Messungen neu berechnet.\n\nStimmt alles? Dann melde es dem Hersteller oder deinem Verkäufer.\n\nDiese Meldung verschwindet von selbst, wenn die Messung nicht mehr etwa die Hälfte ist."
     },
     "implausible_power": {
       "title": "{name}: Leistungssensor liefert unmögliche Werte",
-      "description": "Der Sensor {entity} hat {value} ({watts} W) gemeldet. So schnell lädt oder entlädt kein Heimspeicher, deshalb ignoriert der Monitor diese Werte.\n\nMeist stimmt die Einheit nicht (kW, obwohl der Wert in W ist), oder ein selbst gebauter Sensor rechnet mit mA oder mV statt A und V. Korrigiere den Sensor oder wähle einen anderen unter das Zahnrad ⚙ auf der Karte dieser Batterie → **Sensoren** → **Wechseln**.\n\nSind die Vollzyklen schon stark gestiegen? Dann starte die Zählung neu mit der Aktion Messungen löschen für diese Batterie.\n\nDiese Meldung verschwindet von selbst nach 24 Stunden ohne solche Werte."
+      "description": "Der Sensor {entity} hat {value} ({watts} W) gemeldet. So schnell lädt oder entlädt kein Heimspeicher, deshalb ignoriert Battery Capacity Pro diese Werte.\n\nMeist stimmt die Einheit nicht (kW, obwohl der Wert in W ist), oder ein selbst gebauter Sensor rechnet mit mA oder mV statt A und V. Korrigiere den Sensor oder wähle einen anderen über das Zahnrad ⚙ auf der Karte dieser Batterie, bei **Sensoren: Ladung und Leistung**.\n\nSind die Vollzyklen schon stark gestiegen? Dann starte die Zählung neu mit der Aktion Messungen löschen für diese Batterie.\n\nDiese Meldung verschwindet von selbst nach 24 Stunden ohne solche Werte."
     },
     "critical": {
       "title": "{name}: Kapazität unter der roten Linie",
@@ -521,11 +525,11 @@
     },
     "check_power": {
       "title": "{name}: Messung kann nicht stimmen, Leistungssensor prüfen",
-      "description": "Die letzte vollständige Entladung ergab {pct} % von neu ({kwh} kWh). Mehr als {limit} % sind bei einer Batterie nicht möglich: Es wurde mehr Energie gezählt, als hineinpasst. Eine solche Messung zählt deshalb nicht mit (bisher {count}).\n\nMeist liegt es am Leistungssensor:\n- er bleibt nach dem Laden oder Entladen auf seinem letzten Wert stehen, statt auf 0 W zurückzufallen;\n- es wurde ein falscher Sensor gewählt (zum Beispiel die AC-Seite oder ein anderes Gerät);\n- die Integration meldet die Leistung mit einem falschen Faktor.\n\nPrüfe im Verlauf, ob der Leistungssensor während einer Entladung mit dem SOC mitgeht und auf 0 W zurückfällt, wenn die Batterie ruht. Wähle bei Bedarf einen anderen Sensor unter das Zahnrad ⚙ auf der Karte dieser Batterie → **Sensoren** → **Wechseln**. Schalte dort **Messung neu beginnen** ein, dann zählen die alten Messungen nicht mehr.\n\nDiese Meldung verschwindet von selbst, sobald eine vollständige Entladung wieder ein glaubwürdiges Ergebnis liefert."
+      "description": "Die letzte vollständige Entladung ergab {pct} % von neu ({kwh} kWh). Mehr als {limit} % sind bei einer Batterie nicht möglich: Es wurde mehr Energie gezählt, als hineinpasst. Eine solche Messung zählt deshalb nicht mit (bisher {count}).\n\nMeist liegt es am Leistungssensor:\n- er bleibt nach dem Laden oder Entladen auf seinem letzten Wert stehen, statt auf 0 W zurückzufallen;\n- es wurde ein falscher Sensor gewählt (zum Beispiel die AC-Seite oder ein anderes Gerät);\n- die Integration meldet die Leistung mit einem falschen Faktor.\n\nPrüfe im Verlauf, ob der Leistungssensor während einer Entladung mit der Ladung mitgeht und auf 0 W zurückfällt, wenn die Batterie ruht. Wähle bei Bedarf einen anderen Sensor über das Zahnrad ⚙ auf der Karte dieser Batterie, bei **Sensoren: Ladung und Leistung**. Wähle bei der Frage danach **Neu beginnen**, dann zählen die alten Messungen nicht mehr.\n\nDiese Meldung verschwindet von selbst, sobald eine vollständige Entladung wieder ein glaubwürdiges Ergebnis liefert."
     },
     "b2500_no_data": {
       "title": "{name}: keine Akkuspannung oder kein Akkustrom vom B2500",
-      "description": "Seit {minutes} Minuten bekommt der Monitor keinen Wert von: {sensors}. Ohne diese Werte kann er die Akkuleistung nicht berechnen, es wird also nichts gemessen.\n\nWas tun:\n1. In der MQTT-Integration des B2500 prüfen, ob **Enable Extra Battery Data** eingeschaltet ist (Add-on-Option, Docker: `POLL_EXTRA_BATTERY_DATA=true`), und die MQTT-Integration des B2500 nach dem Einschalten neu starten.\n2. Unter Einstellungen → Entitäten prüfen, ob *Host Battery Voltage* und *Host Battery Current* des B2500 aktiviert sind und eine Zahl zeigen.\n3. Immer noch nichts? Das Protokoll von der MQTT-Integration des B2500 und die Firmware des B2500 prüfen und es in einem Issue auf GitHub melden.\n\nDiese Meldung verschwindet von selbst, sobald beide Werte wieder ankommen."
+      "description": "Seit {minutes} Minuten bekommt Battery Capacity Pro keinen Wert von: {sensors}. Ohne diese Werte kann die App die Akkuleistung nicht berechnen, es wird also nichts gemessen.\n\nWas tun:\n1. In der MQTT-Integration des B2500 prüfen, ob **Enable Extra Battery Data** eingeschaltet ist (Add-on-Option, Docker: `POLL_EXTRA_BATTERY_DATA=true`), und die MQTT-Integration des B2500 nach dem Einschalten neu starten.\n2. Unter Einstellungen → Entitäten prüfen, ob *Host Battery Voltage* und *Host Battery Current* des B2500 aktiviert sind und eine Zahl zeigen.\n3. Immer noch nichts? Das Protokoll von der MQTT-Integration des B2500 und die Firmware des B2500 prüfen und es in einem Issue auf GitHub melden.\n\nDiese Meldung verschwindet von selbst, sobald beide Werte wieder ankommen."
     },
     "ems_aansluiten": {
       "title": "Soll ich mich mit dem EMS verbinden?",
@@ -533,14 +537,14 @@
         "step": {
           "confirm": {
             "title": "Soll ich mich mit dem EMS verbinden?",
-            "description": "Eine andere SatScan-App teilt Daten in Home Assistant. Soll sich dieser Monitor mit dem EMS verbinden und die Kapazität und die Zyklen jeder Batterie ebenfalls teilen?\n\nAus = es ändert sich nichts. Du kannst die Antwort später unter Konfigurieren → EMS-Anbindung ändern.\n\n{found}",
+            "description": "Eine andere SatScan-App teilt Daten in Home Assistant. Soll sich Battery Capacity Pro mit dem EMS verbinden und die Kapazität und die Zyklen jeder Batterie ebenfalls teilen?\n\nAus = es ändert sich nichts. Du kannst die Antwort später in der Schaltflächenleiste auf dem Dashboard oder unter Einstellungen → System ändern.\n\n{found}",
             "data": {
               "ems_aan": "Ja, mit dem EMS verbinden (nicht angehakt = nein, und nicht mehr fragen)"
             }
           }
         },
         "abort": {
-          "not_ready": "Der Monitor ist noch nicht bereit. Versuche es gleich noch einmal."
+          "not_ready": "Battery Capacity Pro ist noch nicht bereit. Versuche es gleich noch einmal."
         }
       }
     }
