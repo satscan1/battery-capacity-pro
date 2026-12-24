@@ -8,26 +8,29 @@ Track in Home Assistant whether your Marstek home battery keeps its capacity, me
 
 > **Is my battery holding its capacity, compared to what the manufacturer specifies?**
 
+✨ **[What makes Battery Capacity Pro so special?](docs/why-battery-capacity-pro.md)** Read the six features →
+
 ![Battery Capacity Pro](https://raw.githubusercontent.com/satscan1/battery-capacity-pro/main/docs/images/infographic-en.png) 
 
 ## In short
 
-- **Two sensors you already have:** state of charge and DC battery power. The integration finds them itself. 
+- **Two sensors you already have:** charge and DC battery power. The integration finds them itself. 
 - **Measured on a full discharge** (≥ 95 % → ≤ 15 %) and compared with the usable capacity of a new battery.
 - **Manufacturer spec** as reference: 80 % after 6,000 cycles. Green within spec, orange below, red at 75 % or lower: report via the Marstek app.
-- **Any connection that gives the state of charge and DC power:** ESPHome, Modbus (RS485 or LAN) or another integration. Venus E v1, v2, v3, 4.0, Max, Pro, Venus A, Venus C, Venus D. **B2500 V2 (test)** through the MQTT integration of the B2500, with *Enable Extra Battery Data* on.
-- **Plug & play:** pick your model and installation date; the factory data are filled in for you. Cycles done before the monitor come from the battery's own counter when it has one (AC side, an estimate). Sensors found later show up under Repairs, ready to add.
+- **Any connection that gives the charge and DC power:** ESPHome, Modbus (RS485 or LAN) or another integration. Venus E v1, v2, v3, 4.0, Max, Pro, Venus A, Venus C, Venus D. **B2500 V2 (test)** through the MQTT integration of the B2500, with *Enable Extra Battery Data* on.
+- **Plug & play:** pick your model and installation date; the factory data are filled in for you. Cycles done before Battery Capacity Pro come from the battery's own counter when it has one (AC side, an estimate). Sensors found later show up under Repairs, ready to add.
 - **Shows whether it works:** a status per battery, and "collecting data" until the first full discharge.
 - **Optional cell balance check:** the spread between the highest and lowest cell after a full charge.
-- **SOC drift and cell calibration** (new in 0.5): the monitor sees when the SOC meter drifts or the cells get out of balance, and only for a pattern gives a message with what to do. One click dismisses it.
-- **Cell temperature as context (experimental)** and buttons **Chart · SOC · Cells · Report** on the battery card.
-- **Settings on the card** (new in 1.0.0): the gear opens an own settings window with the tabs Standard and Experiment, an ⓘ with the explanation for every setting, sensors to choose with their value of now, and making or restoring a back-up.
+- **Charge level meter and cell balance:** Battery Capacity Pro sees when the charge level meter drifts or the cells get out of balance, and only for a pattern gives a message with what to do. One click dismisses it.
+- **Cell temperature as context (experimental)** and the buttons **Chart · Charge level meter · Cells · Report** on the battery card.
+- **Settings on the dashboard:** four tiles, a search field and **Check my installation**, which shows whether everything is set up well. A change applies right away, with **Undo** in case you make a mistake. [How it works](docs/02-configuration.md).
+- **Report something:** a bug, a wish or a new device, with data you can read first. The app never sends anything itself. [How it works](docs/06-dashboard-gallery.md#report-something).
 - **Share your data, anonymously:** Report → Anonymous to share, then [Issues → Share data (anonymous)](https://github.com/satscan1/battery-capacity-pro/issues/new?template=share-data.yml). That way batteries can be compared.
 - **Light and local:** everything inside Home Assistant, no InfluxDB or cloud.
-- **Button row** (new in 2.0): report, settings and **Add battery**, with a blue dot when a battery is found that is not measured yet.
-- **Other brands** (new in 3.0): the monitor knows battery models from a list of battery profiles (built in, and updated now and then from the profiles repository). Add battery has a choice "Another brand". Marstek works exactly as before. The first other models are the Zendure SolarFlow 2400 AC and the Anker SOLIX Solarbank Max AC. The monitor only measures on the battery side (DC). A battery that can only be measured on the AC side is therefore not in the list.
-- **EMS connection** (new in 2.0, optional, **off by default**): shares the measured capacity and the cycles of every battery with other SatScan apps. No other SatScan apps? Leave it off. The dot next to the switch in the button row gives the status: green when everything is fine and HESC or Batterijplan Pro is found; orange when a value is blocked or missing, when a value gives an error or when no other SatScan app is found; red when nothing is shared due to errors; grey when off. Hold the mouse over it, or tap the dot, for the explanation. [How it works](docs/01-installation.md#ems-connection).
-- **One report for the whole app, and a link with Batterijplan Pro** (new in 3.1): the button Report in the button row gives an administrator one report with the status of the whole app and a block per battery. With the EMS connection on, the monitor reads the battery profile and the cell temperature that Batterijplan Pro shares. Only batteries that can be measured on the battery side (DC) are offered; the AC measurement experiment is gone.
+- **Button row** (new in 2.0): Report, Guide, Settings, Report something and **Add battery**, with an orange dot when a battery is found that is not measured yet.
+- **Other brands** (new in 3.0): Battery Capacity Pro knows battery models from a list of battery profiles (built in, and updated now and then from the profiles repository). Add battery has a choice "Another brand". Marstek works exactly as before. The first other models are the Zendure SolarFlow 2400 AC and the Anker SOLIX Solarbank Max AC. The app only measures on the battery side (DC). A battery that can only be measured on the AC side is therefore not in the list.
+- **EMS connection** (new in 2.0, optional, **off by default**): shares the measured capacity and the cycles of every battery with other SatScan apps. No other SatScan apps? Leave it off. The dot next to the switch in the button row gives the status: green when everything is fine and EV-Control Pro or Batterijplan Pro is found; orange when a value is blocked or missing, when a value gives an error or when no other SatScan app is found; red when nothing is shared due to errors; grey when off. Hold the mouse over it, or tap the dot, for the explanation. [How it works](docs/01-installation.md#ems-connection).
+- **One report for the whole app, and a link with Batterijplan Pro** (new in 3.1): the button Report in the button row gives an administrator one report with the status of the whole app and a block per battery. With the EMS connection on, Battery Capacity Pro reads the battery profile and the cell temperature that Batterijplan Pro shares. Only batteries that can be measured on the battery side (DC) are offered; the AC measurement experiment is gone.
 
 ## Install in 3 steps
 
@@ -47,7 +50,7 @@ Then restart Home Assistant and go to **Settings → Dashboards → Add dashboar
 | [04 – Troubleshooting](docs/04-troubleshooting.md) | Common messages and what to do |
 | [05 – Supported batteries](docs/05-supported-batteries.md) | Models, depth of discharge per model, **sources for the manufacturer specs** |
 | [06 – Dashboard and gallery](docs/06-dashboard-gallery.md) | Layout for 1 to 9 batteries, the card explained with numbers, gallery with and without chart |
-| [07 – How the monitor measures](docs/07-measuring-method.md) | Why only full discharges count, and why measuring while the battery charges in between is not reliable |
+| [07 – How Battery Capacity Pro measures](docs/07-measuring-method.md) | Why only full discharges count, and why measuring while the battery charges in between is not reliable |
 
 Changes per version: [CHANGELOG](CHANGELOG.md).
 
@@ -71,7 +74,7 @@ Changes per version: [CHANGELOG](CHANGELOG.md).
 
 ![Model](screenshots/03-model.png)
 
-**4. Change everything later with the gear ⚙ on the card: an own settings window (from 1.0.0)**
+**4. Change everything later: with the button Settings on the dashboard**
 
 ![Settings window](screenshots/07-settings-window.png)
 
@@ -79,7 +82,7 @@ Changes per version: [CHANGELOG](CHANGELOG.md).
 
 ![Factory data](screenshots/03-factory-data.png)
 
-**…and further down the sign of the power sensor, notifications, the sidebar menu item and the sensitivity for SOC drift and cell calibration**
+**…and further down the sign of the power sensor, notifications, the sidebar menu item and the sensitivity for the charge level meter and the cell balance**
 
 ![Settings](screenshots/04-settings.png)
 
@@ -89,17 +92,17 @@ Changes per version: [CHANGELOG](CHANGELOG.md).
 
 ![Device](screenshots/06-device.png)
 
-**6. The battery card (v0.5.1). More examples, from 1 to 9 batteries: [gallery](docs/06-dashboard-gallery.md)**
+**6. The battery card. More examples, from 1 to 9 batteries: [gallery](docs/06-dashboard-gallery.md)**
 
-![Battery card with chart](docs/images/03-kaart-marstek-en.png)
+![Battery card](docs/images/03-kaart-marstek-en.png)
 
 After a click on **Chart**: remaining capacity per month, against the manufacturer spec
 
 ![Chart](screenshots/card/en/2-chart.png)
 
-After a click on **SOC**: is the SOC meter still right?
+After a click on **Charge level meter**: is the charge level meter still right?
 
-![SOC](screenshots/card/en/3-soc.png)
+![Charge level meter](screenshots/card/en/3-soc.png)
 
 After a click on **Cells**: are the cells still in balance?
 
@@ -115,7 +118,7 @@ Open an issue on [GitHub Issues](https://github.com/satscan1/battery-capacity-pr
 
 ## Support this project
 
-Find this tool useful? Give it a ⭐ on GitHub, so others can find it too.
+Find this app useful? Give it a ⭐ on GitHub, so others can find it too.
 
 Want to do a little more? Support me on [Ko-fi](https://ko-fi.com/satscan).
 

@@ -8,24 +8,28 @@ Volg in Home Assistant of je Marstek-thuisbatterij zijn capaciteit houdt, gemete
 
 > **Houdt mijn batterij zijn capaciteit vast, vergeleken met wat de fabrikant specificeert?**
 
+✨ **[Wat maakt Battery Capacity Pro zo bijzonder?](docs/why-battery-capacity-pro.nl.md)** Lees de zes kenmerken →
+
 ![Battery Capacity Pro](https://raw.githubusercontent.com/satscan1/battery-capacity-pro/main/docs/images/infographic-en.png)
 
 ## In het kort
 
-- **Twee sensoren die je al hebt:** laadtoestand en DC-vermogen van de batterij. De integratie vindt ze zelf.
+- **Twee sensoren die je al hebt:** lading en DC-vermogen van de batterij. De integratie vindt ze zelf.
 - **Gemeten bij een volle ontlading** (≥ 95 % → ≤ 15 %) en vergeleken met de bruikbare capaciteit van een nieuwe batterij.
 - **Specificatie van de fabrikant** als maatstaf: 80 % na 6.000 cycli. Groen volgens specificatie, oranje eronder, rood bij 75 % of lager: melden via de Marstek-app.
-- **Elke koppeling die laadtoestand en DC-vermogen levert:** ESPHome, Modbus (RS485 of LAN) of een andere integratie. Venus E v1, v2, v3, 4.0, Max, Pro, Venus A, Venus C, Venus D. **B2500 V2 (test)** via de MQTT-integratie van de B2500, met *Enable Extra Battery Data* aan.
-- **Plug & play:** kies je model en installatiedatum; de fabrieksgegevens worden voor je ingevuld. De cycli van vóór de monitor komen uit de teller van de batterij als die er is (AC-kant, een schatting). Later gevonden sensoren staan klaar onder Reparaties.
+- **Elke koppeling die lading en DC-vermogen levert:** ESPHome, Modbus (RS485 of LAN) of een andere integratie. Venus E v1, v2, v3, 4.0, Max, Pro, Venus A, Venus C, Venus D. **B2500 V2 (test)** via de MQTT-integratie van de B2500, met *Enable Extra Battery Data* aan.
+- **Plug & play:** kies je model en installatiedatum; de fabrieksgegevens worden voor je ingevuld. De cycli van vóór Battery Capacity Pro komen uit de teller van de batterij als die er is (AC-kant, een schatting). Later gevonden sensoren staan klaar onder Reparaties.
 - **Laat zien of het werkt:** een status per batterij, en "verzamelt data" tot de eerste volledige ontlading.
 - **Optioneel: celbalans:** het verschil tussen de hoogste en laagste cel na een volle lading.
-- **SOC-drift en celkalibratie** (nieuw in 0.5): de monitor ziet wanneer de SOC-meter gaat afwijken of de cellen uit balans raken, en geeft alleen bij een patroon een seintje met wat je kunt doen. Eén klik en het is weg.
-- **Celtemperatuur als context (experimenteel)** en knopjes **Grafiek · SOC · Cellen** op de batterijkaart.
+- **Laadniveaumeter en celbalans:** Battery Capacity Pro ziet wanneer de laadniveaumeter gaat afwijken of de cellen uit balans raken, en geeft alleen bij een patroon een melding met wat je kunt doen. Eén klik en het is weg.
+- **Celtemperatuur als context (experimenteel)** en de knoppen **Grafiek · Laadniveaumeter · Cellen · Rapport** op de batterijkaart.
+- **Instellingen op het dashboard:** vier tegels, een zoekveld en **Controleer mijn installatie**, dat laat zien of alles goed staat. Een wijziging geldt meteen, met **Ongedaan maken** voor als je je vergist. [Zo werkt het](docs/02-configuration.nl.md).
+- **Iets melden:** een fout, een wens of een nieuw apparaat, met gegevens die je eerst zelf kunt lezen. De app verstuurt nooit zelf iets. [Zo werkt het](docs/06-dashboard-gallery.nl.md#iets-melden).
 - **Licht en lokaal:** alles in Home Assistant, geen InfluxDB of cloud.
-- **Knoppenrij** (nieuw in 2.0): rapport, instellingen en **Batterij toevoegen**, met een blauwe stip als er een batterij gevonden is die nog niet gemeten wordt.
-- **Andere merken** (nieuw in 3.0): de monitor kent batterijmodellen uit een lijst met batterijprofielen (ingebouwd, en af en toe bijgewerkt uit de profielen-repo). Bij Batterij toevoegen is er een keuze "Ander merk". Marstek werkt precies als voorheen. De eerste andere modellen zijn de Zendure SolarFlow 2400 AC en de Anker SOLIX Solarbank Max AC. De monitor meet alleen aan de batterijkant (DC). Een batterij die alleen aan de AC-kant te meten is, staat daarom niet in de lijst.
-- **EMS-koppeling** (nieuw in 2.0, optioneel, **standaard uit**): deelt de gemeten capaciteit en de cycli van elke batterij met andere SatScan-apps. Geen andere SatScan-apps? Laat hem uit. De stip bij de schakelaar in de knoppenrij geeft de status: groen als alles in orde is en HESC of Batterijplan Pro gevonden is; oranje als een waarde geblokkeerd is of ontbreekt, als een waarde een fout geeft of als er geen andere SatScan-app is gevonden; rood als er door fouten niets wordt gedeeld; grijs als hij uit staat. Houd de muis erboven, of tik op de stip, voor de uitleg. [Zo werkt het](docs/01-installation.nl.md#ems-koppeling).
-- **Eén rapport voor de hele app en een koppeling met Batterijplan Pro** (nieuw in 3.1): de knop Rapport in de knoppenrij geeft een beheerder één rapport met de status van de hele app en een blok per batterij. Met de EMS-koppeling aan leest de monitor het batterijprofiel en de celtemperatuur die Batterijplan Pro deelt. Alleen batterijen die aan de batterijkant (DC) te meten zijn worden aangeboden; het experiment met AC-meting is weg.
+- **Knoppenrij** (nieuw in 2.0): Rapport, Uitleg, Instellingen, Iets melden en **Batterij toevoegen**, met een oranje stip als er een batterij gevonden is die nog niet gemeten wordt.
+- **Andere merken** (nieuw in 3.0): Battery Capacity Pro kent batterijmodellen uit een lijst met batterijprofielen (ingebouwd, en af en toe bijgewerkt uit de profielen-repo). Bij Batterij toevoegen is er een keuze "Ander merk". Marstek werkt precies als voorheen. De eerste andere modellen zijn de Zendure SolarFlow 2400 AC en de Anker SOLIX Solarbank Max AC. De app meet alleen aan de batterijkant (DC). Een batterij die alleen aan de AC-kant te meten is, staat daarom niet in de lijst.
+- **EMS-koppeling** (nieuw in 2.0, optioneel, **standaard uit**): deelt de gemeten capaciteit en de cycli van elke batterij met andere SatScan-apps. Geen andere SatScan-apps? Laat hem uit. De stip bij de schakelaar in de knoppenrij geeft de status: groen als alles in orde is en EV-Control Pro of Batterijplan Pro gevonden is; oranje als een waarde geblokkeerd is of ontbreekt, als een waarde een fout geeft of als er geen andere SatScan-app is gevonden; rood als er door fouten niets wordt gedeeld; grijs als hij uit staat. Houd de muis erboven, of tik op de stip, voor de uitleg. [Zo werkt het](docs/01-installation.nl.md#ems-koppeling).
+- **Eén rapport voor de hele app en een koppeling met Batterijplan Pro** (nieuw in 3.1): de knop Rapport in de knoppenrij geeft een beheerder één rapport met de status van de hele app en een blok per batterij. Met de EMS-koppeling aan leest Battery Capacity Pro het batterijprofiel en de celtemperatuur die Batterijplan Pro deelt. Alleen batterijen die aan de batterijkant (DC) te meten zijn worden aangeboden; het experiment met AC-meting is weg.
 
 ## Installeren in 3 stappen
 
@@ -45,7 +49,7 @@ Herstart daarna Home Assistant en ga naar **Instellingen → Dashboards → Voeg
 | [04 – Problemen oplossen](docs/04-troubleshooting.nl.md) | Veelvoorkomende meldingen en wat te doen |
 | [05 – Ondersteunde batterijen](docs/05-supported-batteries.nl.md) | Modellen, ontlaaddiepte per model, **bronnen voor de specificaties van de fabrikant** |
 | [06 – Dashboard en galerij](docs/06-dashboard-gallery.nl.md) | Indeling bij 1 tot 9 batterijen, de kaart genummerd uitgelegd, galerij met en zonder grafiek |
-| [07 – Hoe de monitor meet](docs/07-measuring-method.nl.md) | Waarom alleen volledige ontladingen tellen, en waarom meten terwijl de batterij tussendoor laadt niet betrouwbaar is |
+| [07 – Hoe Battery Capacity Pro meet](docs/07-measuring-method.nl.md) | Waarom alleen volledige ontladingen tellen, en waarom meten terwijl de batterij tussendoor laadt niet betrouwbaar is |
 
 Wijzigingen per versie: [CHANGELOG](CHANGELOG.md) (Engels).
 
@@ -69,11 +73,11 @@ Wijzigingen per versie: [CHANGELOG](CHANGELOG.md) (Engels).
 
 ![Model](screenshots/03-model.png)
 
-**4. Alles later aanpassen onder Configureren: fabrieksgegevens en garantie…**
+**4. Alles later aanpassen: met de knop Instellingen op het dashboard, of onder Configureren in Home Assistant: fabrieksgegevens en garantie…**
 
 ![Fabrieksgegevens](screenshots/03-factory-data.png)
 
-**…en verderop plus/min van de vermogensensor, meldingen, het menu-item in de zijbalk en de gevoeligheid voor SOC-drift en celkalibratie**
+**…en verderop plus/min van de vermogensensor, meldingen, het menu-item in de zijbalk en de gevoeligheid voor de laadniveaumeter en de celbalans**
 
 ![Instellingen](screenshots/04-settings.png)
 
@@ -83,17 +87,17 @@ Wijzigingen per versie: [CHANGELOG](CHANGELOG.md) (Engels).
 
 ![Apparaat](screenshots/06-device.png)
 
-**6. De batterijkaart (v0.5.1). Meer voorbeelden, van 1 tot 9 batterijen: [galerij](docs/06-dashboard-gallery.nl.md)**
+**6. De batterijkaart. Meer voorbeelden, van 1 tot 9 batterijen: [galerij](docs/06-dashboard-gallery.nl.md)**
 
-![Batterijkaart met grafiek](docs/images/03-kaart-marstek-nl.png)
+![Batterijkaart](docs/images/03-kaart-marstek-nl.png)
 
 Na een klik op **Grafiek**: de capaciteit per maand, afgezet tegen de specificatie
 
 ![Grafiek](screenshots/card/nl/2-grafiek.png)
 
-Na een klik op **SOC**: klopt de SOC-meter nog?
+Na een klik op **Laadniveaumeter**: klopt de laadniveaumeter nog?
 
-![SOC](screenshots/card/nl/3-soc.png)
+![Laadniveaumeter](screenshots/card/nl/3-soc.png)
 
 Na een klik op **Cellen**: zijn de cellen nog in balans?
 
@@ -111,7 +115,7 @@ Maak een melding aan op [GitHub Issues](https://github.com/satscan1/battery-capa
 
 ## Steun dit project
 
-Vind je dit een bruikbare tool? Geef het een ⭐ op GitHub, dan vinden anderen hem ook.
+Vind je dit een handige app? Geef hem een ⭐ op GitHub, dan vinden anderen hem ook.
 
 Wil je iets extra's doen? Steun me via [Ko-fi](https://ko-fi.com/satscan).
 

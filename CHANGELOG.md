@@ -1,5 +1,28 @@
 # Changelog
 
+## v3.2.0 — 2026-12-25
+
+After updating: restart Home Assistant and refresh the page once (Ctrl+F5).
+
+- **Standing still no longer counts.** At 25 W or less the battery counts as standing still. That energy no longer counts, and neither does the charge that is lost in that time. Before, a battery that stood still for days could show far too much capacity. So new measurements can come out lower than before.
+- **Old measurements that were too high.** A measurement from before this version no longer counts when it took longer than 24 hours and came out above 110 %. It is kept and stays in the report, with the reason.
+- **Back-up beforehand.** Before the first start with this version, the app makes a back-up of every battery by itself.
+- **Settings in four tiles.** Batteries, Notifications, System and Experiments, with a search field. Your own settings stay.
+- **Check my installation.** Shows per part what is in order and where to fix something.
+- **Guide button.** A page in the app about the measurement, the colours and common situations.
+- **An (i) with explanation** at the overview, every battery card, the windows and the settings.
+- **Choosing another model.** The app shows the old and new capacity, reserve and warranty, and asks whether to take them over.
+- **Notifications.** Choose which phones get a message and which types of notifications, and send a test message. Everything is on by default.
+- **Report something.** A bug, a wish or a new device, with anonymous details. You read them first and send it yourself.
+- **New screens.** The app's own dark blue with a dark theme. Prefer your own colours? Switch on "Follow the colours of Home Assistant".
+- **Another name.** "SOC drift" is now called "Charge level meter".
+- **Cell temperature is an experiment with its own switch.** Off for a new installation; if you already used it, it stays on.
+- **Colour of a month above 100 %.** Once the value was confirmed, that month stays green, even when the current value changes.
+- **Battery cards next to each other** always have the same height.
+- **Phone and tablet.** Back and the cross stay in view in every window.
+- **Other brands.** For every brand, texts name the manufacturer of your own battery.
+- The domain, the sensor names and the stored measurements have not changed.
+
 ## v3.1.0 — 2026-12-20
 
 After updating: restart Home Assistant and refresh the page (Ctrl+F5, or reset the frontend cache in the app).
