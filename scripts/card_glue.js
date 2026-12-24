@@ -6,7 +6,7 @@
 const MC_VERSION = "__VERSION__";
 const MC_DOMAIN = "marstek_capacity_monitor";
 const MC_DOCS = "https://github.com/satscan1/battery-capacity-pro/blob/main/docs";
-const MC_BUILD_DATE = "19-12-2026"; // set by hand when the card changes (a date made while building would change every build)
+const MC_BUILD_DATE = "24-12-2026"; // set by hand when the card changes (a date made while building would change every build)
 
 // The code of the card that runs: the address this file was loaded from ends in ?v=<version>-<code of the file>
 function mcOwnCode() {
@@ -106,14 +106,14 @@ function mcUpdateBanner(hass, lang, row) {
   let tried = false;
   try { tried = sessionStorage.getItem("mc_reload") === v; } catch (e) { /* no storage */ }
   const T = {
-    nl: [`Nieuwe versie van de monitor geïnstalleerd (${mcEsc(v)}). Tik hier om de kaart te vernieuwen.`,
+    nl: [`Nieuwe versie van Battery Capacity Pro geïnstalleerd (${mcEsc(v)}). Tik hier om de kaart te vernieuwen.`,
       `Deze pagina gebruikt nog de oude kaart (${mcEsc(MC_VERSION)}). In de Home Assistant-app: Instellingen → Companion-app → Problemen oplossen → Frontend-cache resetten (Reset frontend cache), en daarna de app helemaal sluiten en opnieuw openen. In een browser: Ctrl+F5.`],
-    de: [`Neue Version des Monitors installiert (${mcEsc(v)}). Hier tippen, um die Karte neu zu laden.`,
+    de: [`Neue Version von Battery Capacity Pro installiert (${mcEsc(v)}). Hier tippen, um die Karte neu zu laden.`,
       `Diese Seite nutzt noch die alte Karte (${mcEsc(MC_VERSION)}). In der Home-Assistant-App: Einstellungen → Companion-App → Problemlösungen → Frontend-Cache zurücksetzen (Reset frontend cache), danach die App ganz schließen und neu öffnen. Im Browser: Strg+F5.`],
-    en: [`New version of the monitor installed (${mcEsc(v)}). Tap here to load the new card.`,
+    en: [`New version of Battery Capacity Pro installed (${mcEsc(v)}). Tap here to load the new card.`,
       `This page still runs the old card (${mcEsc(MC_VERSION)}). In the Home Assistant app: Settings → Companion app → Troubleshooting → Reset frontend cache, then close the app completely and open it again. In a browser: Ctrl+F5.`],
   }[lang] || null;
-  const t = T || [`New version of the monitor installed (${mcEsc(v)}). Tap here to load the new card.`, ""];
+  const t = T || [`New version of Battery Capacity Pro installed (${mcEsc(v)}). Tap here to load the new card.`, ""];
   return tried
     ? `<div style="margin:-4px 0 10px;padding:8px 10px;border-radius:8px;background:rgba(255,167,38,.15);color:#ffa726;font-size:12px;line-height:1.4">${t[1]}</div>`
     : `<div data-mc="mc-reload" style="margin:-4px 0 10px;padding:8px 10px;border-radius:8px;background:rgba(66,165,245,.15);color:#42a5f5;font-size:12px;line-height:1.4;cursor:pointer">⟳ ${t[0]}</div>`;
@@ -183,23 +183,44 @@ function mcRememberBack(target) {
   window.addEventListener("popstate", later);
 }
 
+/*__HUISSTIJL_PRO__*/
+
+/*__VENSTER__*/
+
 /*__SETTINGS_WINDOW__*/
+
+/*__INDELING_SCHERM__*/
+
+/*__MELDEN__*/
+
+/*__UITLEG__*/
 
 function batteryBody(states, variables, ctx) {
 /*__BATTERY_BODY__*/
 }
 
-function overviewBody(states, variables) {
+function overviewBody(states, variables, ctx) {
 /*__OVERVIEW_BODY__*/
 }
 
 const MC_STYLE = `
   :host { display: block; height: 100%; }
-  ha-card { background: #1e2128; border: 1px solid #333744; border-radius: 12px;
-    padding: 14px; color: #e8eaed; font-size: 13px; height: 100%; box-sizing: border-box;
+  ha-card { background: var(--mcm-kaart); border: 1px solid var(--mcm-rand, var(--mcm-lijn)); border-radius: 12px;
+    padding: 14px; color: var(--mcm-tekst); font-size: 13px; height: 100%; box-sizing: border-box;
     text-align: left; white-space: normal; }
-  ha-card.light { background: #ffffff; border-color: #e0e3e7; color: #1f2328; }
   [data-mc] { cursor: pointer; }
+  ${MC_I_CSS}
+  .i { font-family: inherit; }
+  :host(.naast) ha-card { height: auto; }
+  @supports (grid-template-rows: subgrid) {
+    :host(.naast), :host(.naast) ha-card.rijen, :host(.naast) .mcr { display: grid !important; grid-template: subgrid / minmax(0, 1fr); row-gap: 0; height: auto !important; }
+    :host(.naast) ha-card, :host(.naast) .mcr { grid-row: 1 / -1; grid-column: 1; }
+    :host(.naast) .mcr > *, :host(.naast) .mcr-los > * { grid-column: 1; min-width: 0; }
+    :host(.naast) .mcr-los { display: contents !important; }
+    .mcr-kop { grid-row: 1; } .mcr-status { grid-row: 2; } .mcr-knop { grid-row: 3; } .mcr-vak { grid-row: 4; } .mcr-balk { grid-row: 5; } .mcr-regel { grid-row: 6; }
+    :host(.naast) .mcr-grafiek { grid-row: 4 / span 4 !important; } .mcr-geen { grid-row: 8; }
+    :host(.naast) .mcr-voet { grid-row: 9; margin-top: 0 !important; }
+  }
 `;
 
 class MarstekCapacityBase extends HTMLElement {
@@ -211,6 +232,9 @@ class MarstekCapacityBase extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    if (!(this._config && this._config.demo)) mcAppVolg(hass); // a demo reads nothing of the real home
+    this._volg(true);
+    if (window.__mcInst && window.__mcInst.kaart === this) window.__mcInst.bijHass();
     const sig = this._signature();
     if (sig !== this._sig) {
       this._sig = sig;
@@ -235,22 +259,76 @@ class MarstekCapacityBase extends HTMLElement {
       this._lastObjs = objs;
       this._rev = (this._rev || 0) + 1;
     }
-    return `${mcLang(this._hass, this._config)}|${mcDark(this._hass)}|${ids.join(",")}|${this._rev}`;
+    return `${mcLang(this._hass, this._config)}|${mcStand(this._hass)}|${ids.join(",")}|${this._rev}`;
+  }
+
+  // The settings for the whole app (the colours, the button Cell temperature) can change while the card is on the screen
+  _volg(aan) {
+    if (aan && !this._bijApp) {
+      this._bijApp = (vond) => { if (vond && this._gevonden) this._gevonden(vond); this._sig = this._signature(); this._render(); };
+      mcApp.luister.add(this._bijApp);
+    } else if (!aan && this._bijApp) {
+      mcApp.luister.delete(this._bijApp);
+      this._bijApp = null;
+    }
+  }
+
+  connectedCallback() {
+    if (this._hass) this._volg(true);
+  }
+
+  disconnectedCallback() {
+    this._volg(false);
+    if (this._ven) this._ven.sluit();
+  }
+
+  // The window of this card, on the page itself: {titel, html, breed, css, soort}, or null when there is none. kaal: the html has its own card and title
+  _venster() {
+    const v = this._inhoud, soort = (v && v.soort) || "raam", stand = mcStand(this._hass);
+    if (this._ven && !v) this._ven.sluit();
+    if (!v) return;
+    if (this._ven && this._ven.soort !== soort) { const w = this._ven; w.o.dicht = null; this._ven = null; w.sluit(true); }
+    if (!this._ven) {
+      this._ven = new McVenster({
+        soort, lang: mcLang(this._hass, this._config),
+        luister: (root) => root.addEventListener("click", this._tik),
+        dicht: () => { this._ven = null; if (this._inhoud) { this._inhoud = null; this._dicht(); this._render(); } },
+      });
+    }
+    this._ven.teken({ titel: v.titel, key: v.titel, stand, breed: v.breed, css: v.css, html: v.kaal ? v.html : mcKijk(v.titel, v.html, stand, v.i) });
+  }
+
+  // The window was closed by its own buttons
+  _dicht() {}
+
+  // Looking and setting are apart: a window to look at has a button to its row in the settings, for an administrator. The settings open on top of it, so Back brings you back.
+  _instel(regel) {
+    if (!(this._hass.user && this._hass.user.is_admin)) return "";
+    return `<div class="btns"><button class="btn t" data-mc="instel:${regel}">${mcEsc(mcKies(MI.instel, mcLang(this._hass, this._config)))} ›</button></div>`;
   }
 
   _render() {
     if (!this._hass || !this._config) return;
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
-      this.shadowRoot.addEventListener("click", (ev) => {
-        const el = ev.composedPath().find((n) => n.dataset && n.dataset.mc);
+      this._tik = (ev) => {
+        const doe = (n) => n.dataset && (n.dataset.mc || (n.dataset.rap && "row-report") || (n.dataset.meld && "row-meld") || (n.dataset.discord && "row-discord")); // the last three: the buttons of the window Report
+        const el = ev.composedPath().find(doe);
         if (!el) return;
         ev.stopPropagation();
-        if (el.dataset.mc === "mc-reload") { mcReload(this._hass); return; }
-        this._action(el.dataset.mc);
+        const act = doe(el);
+        if (act === "mc-reload") { mcReload(this._hass); return; }
+        const naar = /^instel:(\w+)$/.exec(act);
+        const wat = /^uitleg:(\w+)$/.exec(act);
+        if (wat) { mcToonUitleg(wat[1], mcLang(this._hass, this._config), mcStand(this._hass)); return; }
+        if (naar) { mcOpenInst(this, { regel: naar[1], ...this._bij() }); return; }
+        this._action(act);
         this._render();
-      });
+      };
+      this.shadowRoot.addEventListener("click", this._tik);
     }
+    const stand = mcStand(this._hass);
+    this._inhoud = null;
     let html;
     try {
       html = this._html();
@@ -258,7 +336,8 @@ class MarstekCapacityBase extends HTMLElement {
       html = `<span style="color:#ef5350">Battery Capacity Pro: ${mcEsc(err)}</span>`;
     }
     const banner = this._banner();
-    this.shadowRoot.innerHTML = `<style>${MC_STYLE}</style><ha-card class="${mcDark(this._hass) ? "" : "light"}">${banner}${html}</ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${MC_STYLE}</style><ha-card class="${stand === "licht" ? "light" : ""}${html.includes('class="mcr"') ? " rijen" : ""}" style="${mcEsc(mcVars(stand))}">${banner}${html}</ha-card>`;
+    this._venster();
   }
 
   _banner() {
@@ -266,6 +345,9 @@ class MarstekCapacityBase extends HTMLElement {
   }
 
   _action(_act) {}
+
+  // Which battery the button Settings in a window belongs to
+  _bij() { return {}; }
 
   getCardSize() {
     return 6;
@@ -299,15 +381,11 @@ class MarstekCapacityCard extends MarstekCapacityBase {
   _action(act) {
     const nav = /pushState\(null,'','([^']+)'\)/.exec(act);
     if (nav) {
-      // The gear (0.5.5-rc3): the own settings window, for an administrator.
-      // Anyone else, or a page without the window, goes to the HA screen.
+      // The gear: the tile Batteries, at this battery. Who is no administrator reads there that only an administrator can change something.
       const user = this._hass && this._hass.user;
-      if (nav[1].startsWith(MC_SETTINGS_PATH) && user && user.is_admin) {
-        const entry = (/config_entry=([^&]+)/.exec(nav[1]) || [])[1] || this._entryId(this._battery().id);
-        if (entry) {
-          mcOpenSettings(this, entry, mcLang(this._hass, this._config), nav[1]);
-          return;
-        }
+      if (nav[1].startsWith(MC_SETTINGS_PATH) && user) {
+        mcOpenInst(this, { tegel: "batterijen", bat: this._battery().id });
+        return;
       }
       mcRememberBack(nav[1]);
       history.pushState(null, "", nav[1]);
@@ -352,8 +430,29 @@ class MarstekCapacityCard extends MarstekCapacityBase {
         de: "Noch keine Batterie gefunden. Füge eine hinzu: Einstellungen → Geräte & Dienste → Integration hinzufügen → Battery Capacity Pro.",
       }[lang] || "No battery found yet. Add one via Settings → Devices & services → Add integration → Battery Capacity Pro.";
     }
-    const variables = { battery: b.id, name: b.name, lang, months: this._config.months || 6, demo: this._config.demo, version: MC_VERSION, entry_id: this._entryId(b.id), dark: mcDark(this._hass) };
-    return batteryBody(this._hass.states, variables, { panel: this._panel, gone: this._gone, msg: this._msg, width: this.offsetWidth });
+    const variables = { battery: b.id, name: b.name, lang, months: this._config.months || 6, demo: this._config.demo, version: MC_VERSION, entry_id: this._entryId(b.id), dark: mcDark(this._hass), kleuren: MC_KAART_KLEUREN[mcStand(this._hass)] };
+    // With a page around it a window stands on the page itself
+    const venster = typeof document !== "undefined" && document.body ? (title, html) => {
+      const meer = mcBatteries(this._hass).length > 1;
+      const instel = { soc: "b_gevoelig", cells: "b_cellen" }[this._panel];
+      this._inhoud = { titel: meer || this._panel === "report" ? `${title} · ${this._naamVan(b.id)}` : title, html: `${html}${instel ? this._instel(instel) : ""}`, i: instel ? mcI(this._panel, lang) : "" };
+      return "";
+    } : null;
+    variables.guest = !!(this._hass.user && !this._hass.user.is_admin); // the full back-up is for an administrator
+    return batteryBody(this._hass.states, variables, { panel: this._panel, gone: this._gone, msg: this._msg, width: this.offsetWidth, venster, uitleg: (tekst, id) => mcMetI(tekst, id, lang) });
+  }
+
+  // The name as it is, not escaped
+  _naamVan(id) {
+    return this._config.name || (mcBatteries(this._hass).find((x) => x.id === id) || {}).name || String(id).toUpperCase();
+  }
+
+  _dicht() {
+    this._panel = "";
+  }
+
+  _bij() {
+    return { bat: this._battery().id };
   }
 
   getGridOptions() {
@@ -388,7 +487,7 @@ class MarstekCapacityOverviewCard extends MarstekCapacityBase {
       return { nl: "Nog geen batterij gevonden.", de: "Noch keine Batterie gefunden." }[lang] || "No battery found yet.";
     }
     const months = this._config.months || (list.length <= 2 ? 3 : 6);
-    return overviewBody(this._hass.states, { batteries: list, lang, months, demo: this._config.demo, dark: mcDark(this._hass) });
+    return overviewBody(this._hass.states, { batteries: list, lang, months, full: this._config.full, demo: this._config.demo, dark: mcDark(this._hass), kleuren: MC_KAART_KLEUREN[mcStand(this._hass)] }, { uitleg: (tekst, id) => mcMetI(tekst, id, lang) });
   }
 
   getGridOptions() {
@@ -400,59 +499,34 @@ class MarstekCapacityOverviewCard extends MarstekCapacityBase {
 // The row only reads states and presses the switch (switch.turn_on / switch.turn_off); the setting itself is kept by the integration.
 // The row reads nothing of other apps: which apps are installed comes from the integration (attribute "apps" of the switch).
 const MC_EMS_SWITCH = `switch.${MC_DOMAIN}_ems_aansluiten`;
-const MC_EMS_COLORS = { groen: "#66bb6a", oranje: "#ff9800", rood: "#dc2626", grijs: "var(--secondary-text-color, #9aa0a6)" };
 const MC_EMS_KEYS = ["capaciteit", "cycli"];
 const MC_EMS_UNIT_FINE = ["gezond", "overgeslagen"];
-const MC_EMS_APPS = { hesc_v4: "HESC", batterijplan_pro: "Batterijplan Pro" }; // the official names; an unknown code is shown as it is
+const MC_EMS_APPS = { hesc_v4: "EV-Control Pro", batterijplan_pro: "Batterijplan Pro" }; // the official names; an unknown code is shown as it is
 
+// The words are those of the suite (MCP.EMS_TXT); here is only what this app shares and reads
+const mcEmsWoord = (lang, eigen) => { const t = MCP.EMS_TXT[lang]; return { title: t.titel, close: t.sluit, how: t.hoe, busy: t.bezig, meaning: t.betekent, found: t.gevonden, noApp: t.geen, unit: t.staat, ...eigen, reasons: { ...t.redenen, ...eigen.reasons } }; };
 const MC_EMS_TEXT = {
-  nl: {
-    title: "Aansluiten op EMS", close: "Sluiten", how: "Uitleg van de stip", busy: "Even geduld…",
-    confirmOff: "Aansluiten op EMS uitzetten?\n\nDe gedeelde sensoren (capaciteit en cycli per batterij) verdwijnen. Andere apps die ze lezen, krijgen dan geen gemeten capaciteit meer.",
-    meaning: {
-      grijs: "Grijs: uit. Er wordt niets gedeeld.",
-      groen: "Groen: aan, alles gezond en minstens één andere SatScan-app gevonden.",
-      oranje: "Oranje: aan, maar een gedeelde waarde is geblokkeerd, ontbreekt of geeft een fout, of er is geen andere SatScan-app gevonden.",
-      rood: "Rood: aan, maar door fouten wordt niets gedeeld.",
-    },
-    shares: "Deelt: capaciteit en cycli per batterij", noShared: "Geen batterij om te delen.", found: "Gevonden", noApp: "Geen andere SatScan-app gevonden.",
-    unit: { geblokkeerd: "geblokkeerd", gefaald: "fout", ontbreekt: "niet gevonden" },
-    reads: "Leest per batterij van andere SatScan-apps (wat er niet is, is geen fout: de monitor gebruikt dan zijn eigen gegevens):", readKey: { profiel: "batterijprofiel", celtemperatuur: "celtemperatuur" },
+  nl: mcEmsWoord("nl", {
+    shares: "Deelt: capaciteit en cycli per batterij", noShared: "Geen batterij om te delen.",
+    reads: "Leest per batterij van andere SatScan-apps (wat er niet is, is geen fout: de app gebruikt dan zijn eigen gegevens):", readKey: { profiel: "batterijprofiel", celtemperatuur: "celtemperatuur" },
     readStatus: { gelezen: "via EMS", eigen_keuze: "gevonden, de eigen instelling gaat voor", andere_sensor: "gevonden, maar van een andere sensor: eigen meting", niet_actueel: "niet actueel, niet gebruikt", dubbel: "dubbel gevonden, niet gebruikt", geen_apparaat: "niet gekoppeld, de batterij heeft geen apparaat in Home Assistant", ontbreekt: "niet gevonden" },
-    key: { capaciteit: "capaciteit", cycli: "cycli" }, reasons: {},
-  },
-  de: {
-    title: "Mit EMS verbinden", close: "Schließen", how: "Erklärung zum Punkt", busy: "Einen Moment…",
-    confirmOff: "„Mit EMS verbinden“ ausschalten?\n\nDie geteilten Sensoren (Kapazität und Zyklen pro Batterie) verschwinden. Andere Apps, die sie lesen, bekommen dann keine gemessene Kapazität mehr.",
-    meaning: {
-      grijs: "Grau: aus. Es wird nichts geteilt.",
-      groen: "Grün: an, alles in Ordnung und mindestens eine andere SatScan-App gefunden.",
-      oranje: "Orange: an, aber ein geteilter Wert ist blockiert, fehlt oder meldet einen Fehler, oder es wurde keine andere SatScan-App gefunden.",
-      rood: "Rot: an, aber wegen Fehlern wird nichts geteilt.",
-    },
-    shares: "Teilt: Kapazität und Zyklen pro Batterie", noShared: "Keine Batterie zum Teilen.", found: "Gefunden", noApp: "Keine andere SatScan-App gefunden.",
-    unit: { geblokkeerd: "blockiert", gefaald: "Fehler", ontbreekt: "nicht gefunden" },
-    reads: "Liest pro Batterie von anderen SatScan-Apps (was fehlt, ist kein Fehler: der Monitor nutzt dann seine eigenen Daten):", readKey: { profiel: "Batterieprofil", celtemperatuur: "Zelltemperatur" },
+    key: { capaciteit: "capaciteit", cycli: "cycli" },
+    reasons: { "nog geen berekening van de monitor": "Battery Capacity Pro heeft nog niets berekend" },
+  }),
+  de: mcEmsWoord("de", {
+    shares: "Teilt: Kapazität und Zyklen pro Batterie", noShared: "Keine Batterie zum Teilen.",
+    reads: "Liest pro Batterie von anderen SatScan-Apps (was fehlt, ist kein Fehler: die App nutzt dann ihre eigenen Daten):", readKey: { profiel: "Batterieprofil", celtemperatuur: "Zelltemperatur" },
     readStatus: { gelezen: "über EMS", eigen_keuze: "gefunden, die eigene Einstellung geht vor", andere_sensor: "gefunden, aber von einem anderen Sensor: eigene Messung", niet_actueel: "nicht aktuell, nicht genutzt", dubbel: "doppelt gefunden, nicht genutzt", geen_apparaat: "nicht verbunden, die Batterie hat kein Gerät in Home Assistant", ontbreekt: "nicht gefunden" },
     key: { capaciteit: "Kapazität", cycli: "Zyklen" },
-    reasons: { "bron ontbreekt": "Quelle fehlt", "nog geen berekening van de monitor": "noch keine Berechnung des Monitors", "nog geen waarde": "noch kein Wert", "fout in de berekening": "Fehler in der Berechnung" },
-  },
-  en: {
-    title: "Connect to EMS", close: "Close", how: "Explanation of the dot", busy: "One moment…",
-    confirmOff: "Turn off Connect to EMS?\n\nThe shared sensors (capacity and cycles per battery) disappear. Other apps that read them then get no measured capacity.",
-    meaning: {
-      grijs: "Grey: off. Nothing is shared.",
-      groen: "Green: on, all fine and at least one other SatScan app found.",
-      oranje: "Orange: on, but a shared value is blocked, missing or gives an error, or no other SatScan app is found.",
-      rood: "Red: on, but nothing is shared because of errors.",
-    },
-    shares: "Shares: capacity and cycles per battery", noShared: "No battery to share.", found: "Found", noApp: "No other SatScan app found.",
-    unit: { geblokkeerd: "blocked", gefaald: "error", ontbreekt: "not found" },
-    reads: "Reads per battery from other SatScan apps (a missing value is not a fault: the monitor then uses its own data):", readKey: { profiel: "battery profile", celtemperatuur: "cell temperature" },
+    reasons: { "bron ontbreekt": "Quelle fehlt", "nog geen berekening van de monitor": "Battery Capacity Pro hat noch nichts berechnet", "nog geen waarde": "noch kein Wert", "fout in de berekening": "Fehler in der Berechnung" },
+  }),
+  en: mcEmsWoord("en", {
+    shares: "Shares: capacity and cycles per battery", noShared: "No battery to share.",
+    reads: "Reads per battery from other SatScan apps (a missing value is not a fault: the app then uses its own data):", readKey: { profiel: "battery profile", celtemperatuur: "cell temperature" },
     readStatus: { gelezen: "via EMS", eigen_keuze: "found, your own setting goes first", andere_sensor: "found, but from another sensor: own measurement", niet_actueel: "not current, not used", dubbel: "found twice, not used", geen_apparaat: "not connected, the battery has no device in Home Assistant", ontbreekt: "not found" },
     key: { capaciteit: "capacity", cycli: "cycles" },
-    reasons: { "bron ontbreekt": "source missing", "nog geen berekening van de monitor": "no calculation of the monitor yet", "nog geen waarde": "no value yet", "fout in de berekening": "error in the calculation" },
-  },
+    reasons: { "bron ontbreekt": "source missing", "nog geen berekening van de monitor": "Battery Capacity Pro has not calculated anything yet", "nog geen waarde": "no value yet", "fout in de berekening": "error in the calculation" },
+  }),
 };
 
 // The state of the connection, from the states only: grey = off, red = nothing shared because of faults,
@@ -511,21 +585,6 @@ function mcWhen(text, lang) {
   return d && Number.isFinite(d.getTime()) ? `${p(d.getDate())}${sep}${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}` : "";
 }
 
-// A window over the page (the explanation of the dot, the choice of a battery): a tap outside, the cross or Esc closes it.
-function mcPopup(P, title, html, closeAct, closeLabel) {
-  return `<div data-mc="${closeAct}" style="position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;cursor:default">
-    <div data-mc="noop" role="dialog" aria-label="${mcEsc(title)}" style="background:${P.bg};border:1px solid ${P.line};border-radius:12px;padding:14px;width:100%;max-width:520px;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.5);color:${P.text};font-size:13px;text-align:left;cursor:default">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:15px;font-weight:600">${mcEsc(title)}</span>
-        <span data-mc="${closeAct}" title="${mcEsc(closeLabel)}" role="button" style="cursor:pointer;font-size:18px;line-height:1;color:${P.muted};padding:2px 6px">✕</span></div>
-      ${html}</div></div>`;
-}
-
-function mcPalette(dark) {
-  return dark
-    ? { bg: "#1e2128", line: "#333744", pillLine: "#3a3f4b", pillOn: "#2f3542", text: "#e8eaed", muted: "#9aa0a6", blue: "#42a5f5", box: "#262a33" }
-    : { bg: "#ffffff", line: "#e0e3e7", pillLine: "#d0d4da", pillOn: "#e6e9ee", text: "#1f2328", muted: "#5f6368", blue: "#1976d2", box: "#f3f4f6" };
-}
-
 // The demo of the row (demo: true): made-up batteries and switch. No state, entity or
 // websocket of Home Assistant is read, and nothing is sent to it.
 const MC_DEMO_BATTERIES = [{ id: "demo1", name: "Demo 1" }, { id: "demo2", name: "Demo 2" }];
@@ -549,7 +608,7 @@ function mcDemoStates(batteries) {
   return states;
 }
 
-// The part of the row that talks to the switch: the demo, the status, pressing the switch, closing a window with Esc.
+// The part of the row that talks to the switch: the demo, the status, pressing the switch.
 class MarstekCapacityEmsBase extends MarstekCapacityBase {
   _ids() {
     return [];
@@ -576,30 +635,10 @@ class MarstekCapacityEmsBase extends MarstekCapacityBase {
     return mcEmsStatus(this._states(), this._batteries());
   }
 
-  // On at once; off only after a yes.
-  _press(on) {
+  // On at once; off only after a yes, in the same words as in the settings.
+  async _press(on) {
     if (this._demo()) return;
-    const sw = this._hass.states[MC_EMS_SWITCH];
-    if (!on && sw && sw.state === "on") {
-      const T = MC_EMS_TEXT[mcLang(this._hass, this._config)] || MC_EMS_TEXT.en;
-      if (!window.confirm(T.confirmOff)) return;
-    }
-    this._hass.callService("switch", on ? "turn_on" : "turn_off", { entity_id: MC_EMS_SWITCH });
-  }
-
-  _watchEsc(open) {
-    if (typeof document === "undefined" || !document.addEventListener) return;
-    if (open && !this._esc) {
-      this._esc = (e) => { if (e.key === "Escape") { this._action("close"); this._render(); } };
-      document.addEventListener("keydown", this._esc);
-    } else if (!open && this._esc) {
-      document.removeEventListener("keydown", this._esc);
-      this._esc = null;
-    }
-  }
-
-  disconnectedCallback() {
-    this._watchEsc(false);
+    await mcEmsZet(this._hass, mcLang(this._hass, this._config), mcStand(this._hass), on);
   }
 }
 
@@ -622,55 +661,31 @@ class MarstekCapacityEmsCard extends HTMLElement {
   }
 }
 
-// The fixed button row at the top of the dashboard: the switch, the windows, add a battery, the experiment, a new version, the build.
+// The fixed button row at the top of the dashboard: the switch, the windows, add a battery, the cell temperature, a new version, the build.
 // "Add battery" opens the form of Home Assistant for this integration (Home Assistant asks first whether to set it up).
 // "New device" (3.0.0): a page of the profiles repository where the owner describes a battery that is missing. Nothing is sent from here.
 const MC_NEWDEV_URL = "https://github.com/satscan1/satscan-battery-profiles/issues/new?template=new-device.yml";
 const MC_DISCORD_URL = "https://discord.gg/eASY4eu7rF"; // the button in the row, and only there (3.1.0)
-const MC_ISSUE_URL = "https://github.com/satscan1/battery-capacity-pro/issues/new/choose"; // a problem or a wish
+const MC_ISSUE_URL = "https://github.com/satscan1/battery-capacity-pro/issues/new?template=problem-or-wish.yml"; // a problem or a wish
 const MC_ADD_PATH = `/config/integrations/dashboard/add?domain=${MC_DOMAIN}`;
 const MC_DISCOVER_MS = 60000; // how often the scan for a battery that is not measured yet is asked again
 const MC_ROW_TEXT = {
-  nl: { meld: "Melden", meldTitle: "Melden of vragen", dev: "Nieuw apparaat", devSub: "Mijn batterij staat er niet bij: beschrijf het merk en model.", issue: "Probleem of wens", issueSub: "Een fout of een idee, op GitHub Issues.", disc: "Discord", meldNote: "Opent een pagina in een nieuw tabblad. Er wordt niets automatisch meegestuurd.", ignore: "Negeren", demoNone: "In de demo doet deze knop niets.", demoReport: "In de demo maakt dit geen rapport.", add: "Batterij toevoegen", found: "Gevonden, nog niet gemeten", foundHint: "Tik op Batterij toevoegen om er een toe te voegen. Controleer of het geen kopie is van sensoren van een batterij die je al meet.",
-    report: "Rapport", settings: "Instellingen", exp: "Experiment", fresh: "Nieuwe versie — tik om te verversen", which: "Welke batterij?", on: "aan", off: "uit", busy: "even geduld", none: "niet gevonden",
-    meld0: "Melden", made: "Rapport gemaakt", notMade: "nog niet gemaakt", repText: "Het rapport wordt gemaakt op het moment dat je het opent; er wordt niets bewaard. Het bevat sensornamen: lees het na voordat je het deelt.", repOpen: "Rapport openen", repAdmin: "Alleen een beheerder kan het rapport openen.", fail: "Het rapport kon niet worden geopend." },
-  de: { meld: "Melden", meldTitle: "Melden oder fragen", dev: "Neues Gerät", devSub: "Meine Batterie fehlt: Marke und Modell beschreiben.", issue: "Problem oder Wunsch", issueSub: "Ein Fehler oder eine Idee, auf GitHub Issues.", disc: "Discord", meldNote: "Öffnet eine Seite in einem neuen Tab. Es wird nichts automatisch mitgesendet.", ignore: "Ignorieren", demoNone: "In der Demo bewirkt dieser Knopf nichts.", demoReport: "In der Demo wird kein Bericht erstellt.", add: "Batterie hinzufügen", found: "Gefunden, noch nicht gemessen", foundHint: "Tippe auf Batterie hinzufügen, um eine hinzuzufügen. Prüfe, ob es keine Kopie der Sensoren einer Batterie ist, die du schon misst.",
-    report: "Bericht", settings: "Einstellungen", exp: "Experiment", fresh: "Neue Version — zum Aktualisieren tippen", which: "Welche Batterie?", on: "an", off: "aus", busy: "einen Moment", none: "nicht gefunden",
-    meld0: "Melden", made: "Bericht erstellt", notMade: "noch nicht erstellt", repText: "Der Bericht wird beim Öffnen erstellt; es wird nichts gespeichert. Er enthält Sensornamen: lies ihn, bevor du ihn teilst.", repOpen: "Bericht öffnen", repAdmin: "Nur ein Administrator kann den Bericht öffnen.", fail: "Der Bericht konnte nicht geöffnet werden." },
-  en: { meld: "Feedback", meldTitle: "Report or ask", dev: "New device", devSub: "My battery is not in the list: describe the brand and model.", issue: "Problem or wish", issueSub: "A fault or an idea, on GitHub Issues.", disc: "Discord", meldNote: "Opens a page in a new tab. Nothing is sent automatically.", ignore: "Ignore", demoNone: "In the demo this button does nothing.", demoReport: "The demo makes no report.", add: "Add battery", found: "Found, not measured yet", foundHint: "Tap Add battery to add one. Check that it is not a copy of the sensors of a battery you already measure.",
-    report: "Report", settings: "Settings", exp: "Experiment", fresh: "New version — tap to refresh", which: "Which battery?", on: "on", off: "off", busy: "one moment", none: "not found",
-    meld0: "Report to the developer", made: "Report made", notMade: "not made yet", repText: "The report is made the moment you open it; nothing is stored. It holds sensor names: read it before you share it.", repOpen: "Open report", repAdmin: "Only an administrator can open the report.", fail: "The report could not be opened." },
+  nl: { meld: "Iets melden", disc: "Discord", demoNone: "In de demo doet deze knop niets.", demoReport: "In de demo maakt dit geen rapport.", add: "Batterij toevoegen", report: "Rapport", settings: "Instellingen", exp: "Celtemperatuur", fresh: "Nieuwe versie — tik om te verversen" },
+  de: { meld: "Etwas melden", disc: "Discord", demoNone: "In der Demo bewirkt dieser Knopf nichts.", demoReport: "In der Demo wird kein Bericht erstellt.", add: "Batterie hinzufügen", report: "Bericht", settings: "Einstellungen", exp: "Zelltemperatur", fresh: "Neue Version — zum Aktualisieren tippen" },
+  en: { meld: "Report something", disc: "Discord", demoNone: "In the demo this button does nothing.", demoReport: "The demo makes no report.", add: "Add battery", report: "Report", settings: "Settings", exp: "Cell temperature", fresh: "New version — tap to refresh" },
 };
 
-const MC_ROW_STYLE = `
-  ha-card { padding: 10px 14px; }
-  .mcr { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .mcr button { font: inherit; }
-  .mcr-sw { display: inline-flex; align-items: stretch; border: 1px solid var(--mcr-line); border-radius: 999px; color: var(--mcr-text); font-size: 13px; user-select: none; }
-  .mcr-sw button { display: inline-flex; align-items: center; background: none; border: 0; color: inherit; cursor: pointer; }
-  .mcr-sw .mcr-toggle { gap: 8px; padding: 3px 0 3px 5px; border-radius: 999px 0 0 999px; }
-  .mcr-knob { position: relative; width: 30px; height: 18px; border-radius: 999px; background: rgba(148,163,184,.4); }
-  .mcr-knob i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
-  .mcr-sw.on { border-color: var(--mcr-state); }
-  .mcr-sw.on .mcr-knob { background: var(--mcr-state); }
-  .mcr-sw.on .mcr-knob i { left: 14px; }
-  .mcr-sw small { color: var(--mcr-muted); font-size: 11px; }
-  .mcr-sw .mcr-dotb { justify-content: center; padding: 0 14px 0 8px; border-radius: 0 999px 999px 0; }
-  .mcr-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mcr-state); }
-  .mcr-line { width: 1px; align-self: stretch; background: var(--mcr-line); }
-  .mcr-pills { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
-  .mcr-pil { font-size: 13px; padding: 3px 13px; border: 1px solid var(--mcr-line); border-radius: 999px; background: none; color: var(--mcr-muted); cursor: pointer; user-select: none; }
-  .mcr-pil:hover { color: var(--mcr-text); border-color: var(--mcr-muted); background: rgba(138,180,248,.08); }
-  .mcr-pil.exp { border-color: #06b6d4; margin-left: auto; }
-  .mcr-add { display: inline-flex; align-items: center; gap: 6px; }
-  .mcr-pil.add { position: relative; display: inline-flex; align-items: center; gap: 8px; }
-  .mcr-pil.add i { width: 9px; height: 9px; border-radius: 50%; background: #42a5f5; }
-  .mcr-badge { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #42a5f5; border: 2px solid var(--mcr-bg); }
-  .mcr button.mcr-i { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--mcr-muted); background: none; color: var(--mcr-muted); font: italic 600 12px/1 Georgia, serif; cursor: pointer; }
-  .mcr-new { cursor: pointer; font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid #ff9800; background: none; color: #ff9800; }
-  .mcr-open { font: inherit; font-size: 13px; padding: 8px 18px; border-radius: 999px; border: 1.5px solid #0e7490; background: #0e7490; color: #fff; cursor: pointer; margin-top: 10px; }
-  .mcr-build { margin-left: auto; font-size: 10px; color: var(--mcr-muted); opacity: .6; }
-`;
+const MC_TEMP_TEXT = {
+  bat: ["Batterij", "Battery", "Batterie"], nu: ["Nu", "Now", "Jetzt"], laag: ["Laagste 24 uur", "Lowest 24 hours", "Niedrigste 24 Stunden"], hoog: ["Hoogste 24 uur", "Highest 24 hours", "Höchste 24 Stunden"],
+  weinig: ["nog niet genoeg gegevens", "not enough data yet", "noch nicht genug Daten"], bron: ["Bron", "Source", "Quelle"], ems: ["via EMS", "via EMS", "über EMS"], eigen: ["eigen meting", "own measurement", "eigene Messung"],
+  accu: ["De temperatuur van de batterij, niet van de cellen", "The temperature of the battery, not of the cells", "Die Temperatur der Batterie, nicht der Zellen"],
+  geen: ["Er is nog geen sensor voor de temperatuur gekozen.", "No sensor for the temperature has been chosen yet.", "Es ist noch kein Sensor für die Temperatur gewählt."],
+  laden: ["Laden…", "Loading…", "Laden…"], mis: ["De temperatuur kon niet worden opgehaald. Is de app net bijgewerkt, herstart Home Assistant dan een keer.", "The temperature could not be read. If the app was just updated, restart Home Assistant once.", "Die Temperatur konnte nicht abgerufen werden. Wurde die App gerade aktualisiert, starte Home Assistant einmal neu."],
+};
+
+// The look of the row is KNOP_CSS of huisstijl_pro.js. Here only: the buttons are real buttons (a tap on something else does nothing in some browsers), so they lose the look a browser gives them.
+const MC_ROW_STYLE = `button.pil, button.nieuw { font: inherit; font-size: 13px; background: none; margin: 0; } button.nieuw { font-size: 12px; }
+  ${MCP.KNOP_CSS} ${MCP.TIK} ha-card { padding: 0; font-size: inherit; height: auto; }`;
 
 class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
   static getStubConfig() {
@@ -689,6 +704,7 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
   set hass(hass) {
     super.hass = hass;
     this._discover();
+    if (!this._demo()) mcBord(hass);
   }
 
   get hass() {
@@ -709,11 +725,25 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
       this._asking = false;
       if (JSON.stringify(found) === JSON.stringify(this._found || [])) return;
       this._found = found;
-      if (!found.length && this._pop && this._pop.kind === "found") this._show(null);
       this._sig = this._signature();
       this._render();
     };
     hass.callWS({ type: `${MC_DOMAIN}/discover` }).then((r) => done(r && Array.isArray(r.batteries) ? r.batteries : []), () => done([]));
+  }
+
+  // The settings looked too: a battery that was added or ignored there loses its dot here
+  _gevonden(found) {
+    this._found = found;
+  }
+
+  // The button Cell temperature: only when that experiment is on. An older monitor says nothing: no button. The demo shows every button.
+  _temp() {
+    return this._demo() || !!mcApp.temp;
+  }
+
+  // The page Guide: the button is there when the page is. The demo shows every button.
+  _gids() {
+    return mcGidsPad(this._hass, this._config) || (this._demo() ? "demo" : "");
   }
 
   _unmeasured() {
@@ -725,7 +755,7 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
     const sw = this._states()[MC_EMS_SWITCH];
     const lang = mcLang(this._hass, this._config);
     const status = this._status();
-    return JSON.stringify([lang, mcDark(this._hass), sw && sw.state, status.color, mcEmsExplain(status, MC_EMS_TEXT[lang] || MC_EMS_TEXT.en), this._newCard(), this._admin(), this._list(), this._unmeasured(), this._pop || null]);
+    return JSON.stringify([lang, mcStand(this._hass), sw && sw.state, status.color, mcEmsExplain(status, MC_EMS_TEXT[lang] || MC_EMS_TEXT.en), this._newCard(), this._admin(), this._list(), this._unmeasured(), this._temp(), this._gids(), this._pop || null]);
   }
 
   // The demo offers no new version
@@ -733,80 +763,89 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
     return this._demo() ? "" : mcNewCard(this._hass);
   }
 
-  // After "Settings", for an administrator: the button like "Discover" in the other app of the suite, a dot when something is found
+  // After "Settings", for an administrator: with a dot only when a battery was found that is not measured yet; then it opens the tile where that battery is
   _addButton(T) {
     if (!this._admin()) return "";
     const found = this._unmeasured();
-    const named = found.length ? `${T.found}: ${found.map((b) => `${b.name} (${b.soc_entity}, ${b.power_entity})`).join("; ")}` : T.add;
-    const badge = found.length ? `<span class="mcr-badge"></span>` : "";
-    const info = found.length ? `<button class="mcr-i" data-mc="row-found" title="${mcEsc(named)}" aria-label="${mcEsc(T.found)}">i</button>` : "";
-    return `<span class="mcr-add"><button class="mcr-pil add" data-mc="row-add" title="${mcEsc(named)}"><i></i>${T.add}${badge}</button>${info}</span>`;
+    const named = found.length ? `${MI.gevonden[MI_LANG.indexOf(mcLang(this._hass, this._config))]}: ${found.map((b) => b.name).join("; ")}` : T.add;
+    return `<button class="pil" data-mc="row-add" title="${mcEsc(named)}">${found.length ? '<i class="stip"></i>' : ""}${T.add}</button>`;
   }
 
   _html() {
     const lang = mcLang(this._hass, this._config);
     const T = MC_ROW_TEXT[lang] || MC_ROW_TEXT.en;
     const E = MC_EMS_TEXT[lang] || MC_EMS_TEXT.en;
-    const P = mcPalette(mcDark(this._hass));
     const sw = this._states()[MC_EMS_SWITCH];
     const status = this._status();
-    const word = status.mode === "on" ? T.on : status.mode === "off" ? T.off : status.mode === "busy" ? T.busy : T.none;
-    const on = status.mode === "on";
     // The title is the tooltip of the whole pill; the dot has its own tap for a screen without a mouse
     const why = mcEsc(mcEmsExplain(status, E).join("\n"));
-    const toggle = sw ? `<span class="mcr-sw${on ? " on" : ""}" title="${why}"><button class="mcr-toggle" data-mc="row-ems" role="switch" aria-checked="${on}"><span class="mcr-knob"><i></i></span><span><b>${E.title}</b> <small>${word}</small></span></button><button class="mcr-dotb" data-mc="row-ems-info" aria-label="${E.how}"><span class="mcr-dot"></span></button></span><span class="mcr-line"></span>` : "";
-    const has = this._list().length > 0;
-    const pil = (act, label, extra) => `<button class="mcr-pil${extra || ""}" data-mc="${act}">${label}</button>`;
-    const pills = `${has ? `${pil("row-rep", T.report)}${pil("row-set", T.settings)}` : ""}${this._addButton(T)}${this._admin() ? pil("row-meld", T.meld) : ""}${pil("row-discord", T.disc)}${has && this._admin() ? pil("row-exp", T.exp, " exp") : ""}`;
+    const toggle = sw ? `<span class="ems">${MCP.emsPil({ T: MCP.EMS_TXT[lang] || MCP.EMS_TXT.en, mode: status.mode, kleur: status.color }, why)}</span><span class="streep"></span>` : "";
+    const has = this._list().length > 0, open = this._pop ? this._pop.kind : window.__mcInst && window.__mcInst.kaart === this && window.__mcInst.ven ? "set" : "";
+    const pil = (act, label, extra) => `<button class="pil${extra || ""}${act === `row-${open === "temp" ? "exp" : open}` ? " aan" : ""}" data-mc="${act}">${label}</button>`;
+    const pills = `${has ? pil("row-rep", T.report) : ""}${this._gids() ? pil("row-gids", MC_GIDS[lang].naam) : ""}${has ? pil("row-set", T.settings) : ""}${this._addButton(T)}${pil("row-meld", T.meld)}${pil("row-discord", T.disc)}${has && this._temp() ? pil("row-exp", T.exp, " exp") : ""}`;
     const target = this._newCard();
     let tried = false;
     try { tried = !!target && sessionStorage.getItem("mc_reload_code") === target; } catch (e) { /* no storage */ }
-    const fresh = target ? `<button class="mcr-new" data-mc="row-new">${T.fresh}</button>` : "";
-    const stuck = tried ? `<div style="margin-top:6px;font-size:12px;color:#ff9800;line-height:1.4">${mcStuckText(lang)}</div>` : "";
+    const fresh = target ? `<button class="nieuw" data-mc="row-new">${T.fresh}</button>` : "";
+    const stuck = tried ? `<div style="padding:0 14px 10px;font-size:12px;color:var(--mcm-or);line-height:1.4">${mcStuckText(lang)}</div>` : "";
+    this._inhoud = this._window(T, E, lang);
     // The demo shows no date
-    const build = this._demo() ? "" : `<span class="mcr-build">${MC_BUILD_DATE}${MC_CARD_CODE ? ` · ${MC_CARD_CODE}` : ""}</span>`;
-    return `<style>${MC_ROW_STYLE}</style><div class="mcr" style="--mcr-line:${P.pillLine};--mcr-text:${P.text};--mcr-muted:${P.muted};--mcr-bg:${P.bg};--mcr-state:${MC_EMS_COLORS[status.color]}">${toggle}<div class="mcr-pills">${pills}</div>${fresh}${build}</div>${stuck}${this._window(T, E, P)}`;
+    const build = this._demo() ? "" : `<span class="bouw">${MC_BUILD_DATE}${MC_CARD_CODE ? ` · ${MC_CARD_CODE}` : ""}</span>`;
+    return `<style>${MC_ROW_STYLE}</style><div class="rij">${toggle}<div class="pillen">${pills}</div>${fresh}${build}</div>${stuck}`;
   }
 
-  _window(T, E, P) {
+  _window(T, E, lang) {
     const pop = this._pop;
-    if (!pop) return "";
-    if (pop.kind === "ems") return mcPopup(P, E.title, mcEmsExplain(this._status(), E).map((line) => `<div style="margin-top:6px;line-height:1.45">${mcEsc(line)}</div>`).join(""), "row-close", E.close);
-    if (pop.kind === "demo") return mcPopup(P, "Demo", `<div style="margin-top:8px">${T.demoNone}</div>`, "row-close", E.close);
-    if (pop.kind === "found") {
-      const rows = this._unmeasured().map((b) => `<div style="margin-top:8px"><div style="font-weight:600">${mcEsc(b.name)}</div><div style="font-size:11.5px;color:${P.muted};word-break:break-all">${mcEsc(b.soc_entity)}<br>${mcEsc(b.power_entity)}</div><div style="margin-top:6px"><button class="mcr-pil" data-mc="row-ignore:${mcEsc(b.soc_entity)}">${T.ignore}</button></div></div>`);
-      return mcPopup(P, T.found, `${rows.join("")}<div style="font-size:11px;color:${P.muted};margin-top:10px;line-height:1.35">${T.foundHint}</div>`, "row-close", E.close);
-    }
-    const choice0 = (act, title, sub) => `<div data-mc="${act}" role="button" style="border:1px solid ${P.pillLine};border-radius:8px;padding:8px 10px;margin-top:8px;cursor:pointer"><div style="font-weight:600">${title}</div>${sub ? `<div style="font-size:11.5px;color:${P.muted};margin-top:2px">${sub}</div>` : ""}</div>`;
-    if (pop.kind === "meld") {
-      return mcPopup(P, T.meldTitle, `${choice0("row-meld:device", T.dev, T.devSub)}${choice0("row-meld:issue", T.issue, T.issueSub)}<div style="font-size:11px;color:${P.muted};margin-top:8px;line-height:1.35">${T.meldNote}</div>`, "row-close", E.close);
-    }
-    if (pop.kind === "rep") {
-      // One report for the whole app (3.1.0), like the window of the other app of the suite. The reports per battery are on the card of the battery.
-      const small = `font-size:12px;color:${P.muted};line-height:1.4`;
-      const note = pop.demo ? T.demoReport : pop.failed ? T.fail : "";
-      return mcPopup(P, T.report, `<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid ${P.line};padding:8px 0;font-size:14px"><span style="color:${P.muted}">${T.made}</span><b>${mcWhen(this._made, mcLang(this._hass, this._config)) || T.notMade}</b></div>
-        <div style="${small};margin-top:6px">${T.repText}</div>
-        ${this._admin() ? `<button class="mcr-open" data-mc="row-report">${T.repOpen}</button>` : `<div style="margin-top:8px">${T.repAdmin}</div>`}${note ? `<div style="font-size:12px;color:#ff9800;margin-top:6px">${note}</div>` : ""}
-        <div style="margin:14px 0 0;font-size:14px;color:${P.muted}">${T.meld0}</div>${choice0("row-meld:issue", T.issue, T.issueSub)}`, "row-close", E.close);
-    }
-    const list = this._list();
-    const choice = (act, title, sub) => `<div data-mc="${act}" role="button" style="border:1px solid ${P.pillLine};border-radius:8px;padding:8px 10px;margin-top:8px;cursor:pointer"><div style="font-weight:600">${title}</div>${sub ? `<div style="font-size:11.5px;color:${P.muted};margin-top:2px">${sub}</div>` : ""}</div>`;
-    const title = pop.kind === "exp" ? T.exp : T.settings;
-    const html = `<div style="margin-top:8px;color:${P.muted};font-size:12px">${T.which}</div>${list.map((b) => choice(`row-pick:${b.id}`, mcEsc(b.name))).join("")}`;
-    return mcPopup(P, title, html, "row-close", E.close);
+    if (!pop) return null;
+    if (pop.kind === "ems") return { soort: "ems", kaal: true, titel: E.title, html: MCP.emsRaam({ T: MCP.EMS_TXT[lang] || MCP.EMS_TXT.en, regels: mcEmsExplain(this._status(), E), onder: this._demo() ? "" : this._instel("y_ems") }), css: MC_KNOP_CSS };
+    if (pop.kind === "temp") return { titel: T.exp, i: mcI("x_temp", lang), html: this._tempHtml() };
+    if (pop.kind === "demo") return { titel: "Demo", html: `<div>${T.demoNone}</div>` };
+    // One report for the whole app (3.1.0): the window of the suite. The reports per battery are on the card of the battery.
+    const note = pop.demo ? T.demoReport : pop.failed ? mcKies(MCP.WOORD.rpFout, lang) : "";
+    return { titel: T.report, breed: 760, kaal: true, html: `${MCP.HAKAART}${MCP.rapport(MCP.uiL(lang), mcWhen(this._made, lang)).replace(/(<div class="u" data-fout[^>]*>)/, `$1${mcEsc(note)}`)}` };
+  }
+
+  // The window Cell temperature: per battery now, and the lowest and highest of the last 24 hours
+  _tempHtml() {
+    const lang = mcLang(this._hass, this._config), i = MI_LANG.indexOf(lang), L = (k) => MC_TEMP_TEXT[k][i], d = this._temps, na = this._instel("x_temp");
+    if (!d) return `<p>${L(this._tempMis ? "mis" : "laden")}</p>${na}`;
+    if (!d.length) return `<p>${L("geen")}</p>${na}`;
+    const g = (x) => (x == null ? "–" : `${Number(x).toLocaleString(lang === "en" ? "en-GB" : lang, { maximumFractionDigits: 1 })} °C`), bron = (b) => L(b.bron === "ems" ? "ems" : "eigen"), meer = d.length > 1;
+    const bronnen = [...new Set(d.map(bron))], accu = d.filter((b) => b.soort === "batterij"), td = (k, t) => `<td data-k="${L(k)}">${t}</td>`;
+    return `<div class="tabw"><table class="tab"><tbody><tr>${["bat", "nu", "laag", "hoog"].map((k) => `<th>${L(k)}</th>`).join("")}</tr>${d.map((b) => `<tr>${td("bat", mcEsc(b.naam))}${td("nu", g(b.nu))}${b.genoeg ? td("laag", g(b.laag)) + td("hoog", g(b.hoog)) : `<td class="u" colspan="2">${L("weinig")}</td>`}</tr>`).join("")}</tbody></table></div>
+      <div class="u lucht">${L("bron")}: ${bronnen.length === 1 ? bronnen[0] : d.map((b) => `${mcEsc(b.naam)} ${bron(b)}`).join(", ")}.${accu.length ? ` ${L("accu")}${meer ? `: ${accu.map((b) => mcEsc(b.naam)).join(", ")}` : ""}.` : ""}</div>${na}`;
+  }
+
+  // Asked when the window opens and every minute while it is there
+  _askTemps() {
+    if (this._demo() || !this._hass.callWS || !this._pop || this._pop.kind !== "temp") return;
+    clearTimeout(this._tempKlok);
+    this._hass.callWS({ type: `${MC_DOMAIN}/temperatuur` }).then((r) => { this._temps = (r && r.batterijen) || []; this._tempMis = false; }, () => { this._tempMis = true; }).then(() => {
+      if (!this._pop || this._pop.kind !== "temp") return;
+      this._render();
+      this._tempKlok = setTimeout(() => this._askTemps(), 60000);
+    });
   }
 
   _show(pop) {
     this._pop = pop;
-    this._watchEsc(!!pop);
+  }
+
+  _dicht() {
+    this._pop = null;
   }
 
   _action(act) {
     if (act === "row-ems-info") { this._show({ kind: "ems" }); return; }
+    if (act === "row-gids" && this._gids() !== "demo") {
+      this._show(null);
+      history.pushState(null, "", this._gids());
+      window.dispatchEvent(new CustomEvent("location-changed"));
+      return;
+    }
     if (this._demo()) {
       // nothing real: the buttons say so, a report is only offered
-      if (/^row-(ems|set|exp|add|new)$/.test(act)) { this._show({ kind: "demo" }); return; }
+      if (/^row-(ems|set|exp|add|new|gids)$/.test(act)) { this._show({ kind: "demo" }); return; }
       if (act === "row-report") { this._pop = { kind: "rep", demo: true }; return; }
     }
     if (act === "row-ems") {
@@ -823,20 +862,9 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
     if (act === "row-add") {
       if (!this._admin()) return;
       this._show(null);
+      if (this._unmeasured().length) { mcOpenInst(this, { tegel: "batterijen" }); return; }
       history.pushState(null, "", MC_ADD_PATH);
       window.dispatchEvent(new CustomEvent("location-changed"));
-      return;
-    }
-    const ignore = /^row-ignore:(sensor\.[\w.]+)$/.exec(act);
-    if (ignore) {
-      if (!this._admin() || !this._hass.callWS) return;
-      const soc = ignore[1];
-      this._hass.callWS({ type: `${MC_DOMAIN}/ignore`, soc_entity: soc }).then(() => {
-        this._found = (this._found || []).filter((b) => b.soc_entity !== soc);
-        if (!this._found.length) this._show(null);
-        this._sig = this._signature();
-        this._render();
-      }, () => {});
       return;
     }
     if (act === "row-discord") {
@@ -844,50 +872,20 @@ class MarstekCapacityButtonsCard extends MarstekCapacityEmsBase {
       return;
     }
     if (act === "row-meld") {
-      if (this._admin()) this._show({ kind: "meld" });
-      return;
-    }
-    const meld = /^row-meld:(device|issue)$/.exec(act);
-    if (meld) {
-      // public pages only: also from the report window, for anyone
-      window.open({ device: MC_NEWDEV_URL, issue: MC_ISSUE_URL }[meld[1]], "_blank", "noopener");
-      return;
-    }
-    if (act === "row-found") {
-      if (this._unmeasured().length) this._show({ kind: "found" });
+      mcOpenMeld(this, { demo: this._demo() });
       return;
     }
     const list = this._list();
     const open = /^row-(rep|set|exp)$/.exec(act);
     if (open) {
       const kind = open[1];
-      if (!list.length || (kind === "exp" && !this._admin())) return;
+      if (!list.length || (kind === "exp" && !this._temp())) return;
       if (kind === "rep") { this._show({ kind }); this._askMade(); return; }
-      if (list.length === 1) { this._settings(list[0].id, kind); return; }
-      this._show({ kind });
+      if (kind === "exp") { this._show({ kind: "temp" }); this._askTemps(); return; }
+      mcOpenInst(this, {});
       return;
     }
-    const pick = /^row-pick:(.+)$/.exec(act);
-    if (pick && this._pop) {
-      const kind = this._pop.kind;
-      this._show(null);
-      this._settings(pick[1], kind);
-      return;
-    }
-    if (act === "row-report" && this._admin()) this._report();
-  }
-
-  // The own settings window for an administrator, the screen of Home Assistant for anyone else
-  _settings(battery, kind) {
-    const entry = mcEntryId(this._hass, battery);
-    const url = `${MC_SETTINGS_PATH}${entry ? `?config_entry=${entry}` : ""}`;
-    if (this._admin() && entry) {
-      mcOpenSettings(this, entry, mcLang(this._hass, this._config), url, kind === "exp" ? "exp" : "std");
-      return;
-    }
-    mcRememberBack(url);
-    history.pushState(null, "", url);
-    window.dispatchEvent(new CustomEvent("location-changed"));
+    if (act === "row-report") { if (this._admin()) this._report(); else this._pop = { kind: "rep", failed: true }; }
   }
 
   // When the report was last opened: the monitor keeps it until a restart. An older monitor: not made yet.
@@ -949,10 +947,47 @@ const MC_DASH_TEXT = {
   },
 };
 
+// The batteries on the dashboard of the app: two or three next to each other over the full width, below each other on a narrow screen. In the way of the card that holds the status and
+// the briefing of Batterijplan Pro (batterijplan-pro2-boven): that board is three columns wide too, and two cards do not fill three columns by themselves.
+// Cards next to each other share their rows (subgrid, as the lines of that card share their columns): they are equally high, and the title, the status, the buttons, the boxes, the bar and
+// the last lines stand at the same height, also when only one card has an extra line. The seventh row only takes what the chart needs more than what is in its place.
+class MarstekCapacityBatteriesCard extends HTMLElement {
+  setConfig(config) {
+    const root = this.shadowRoot || this.attachShadow({ mode: "open" });
+    const cards = config.cards || [], naast = cards.length === 2 || cards.length === 4 ? 2 : 3;
+    const over = "var(--ha-section-grid-column-gap,8px)", onder = "var(--ha-section-grid-row-gap,8px)";
+    root.innerHTML = `<style>:host{display:block}.naast{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(min(100%,332px),calc((100% - ${naast - 1} * ${over}) / ${naast} - 1px)),1fr));gap:${onder} ${over}}.naast>*{min-width:0;height:auto}
+      @supports (grid-template-rows:subgrid){.naast{row-gap:0;grid-auto-rows:auto auto auto auto auto auto minmax(min-content,0fr) auto auto;margin-bottom:calc(-1 * ${onder})}.naast>*{grid-row:span 9;margin-bottom:${onder}}}</style><div class="naast"></div>`;
+    this.kaarten = cards.map((c) => {
+      const el = document.createElement(c.type.replace("custom:", ""));
+      el.className = "naast";
+      el.setConfig(c);
+      root.lastElementChild.appendChild(el);
+      return el;
+    });
+    if (this._hass) this.hass = this._hass;
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    (this.kaarten || []).forEach((k) => { k.hass = hass; });
+  }
+
+  getCardSize() {
+    return 6;
+  }
+
+  getGridOptions() {
+    return { columns: "full", rows: "auto" };
+  }
+}
+
 // Dashboard that arranges the cards for 1 to 9 batteries:
 //   1-2: batteries a third each, the overview to the right (one row of three)
 //   3-9: overview two thirds plus a free spot, then 3 / 2x2 / 3+2 / 3+3,
 //        and from 7 on rows of three: 3+3+1 / 3+3+2 / 3+3+3
+// The dashboard that the integration puts in the sidebar itself (eigen: true, see dashboard.py) has the overview over the full width above the batteries,
+// and no free spot: nobody can put a card there. A dashboard that somebody made with this strategy stays as it was.
 class MarstekCapacityDashboardStrategy {
   static async generate(config, hass) {
     const T = MC_DASH_TEXT[mcLang(hass, config)] || MC_DASH_TEXT.en;
@@ -968,11 +1003,20 @@ class MarstekCapacityDashboardStrategy {
       type: "custom:marstek-capacity-overview-card", row: true, ...lang,
       grid_options: { columns, rows: "auto" },
     });
+    const base = "/" + ((typeof location !== "undefined" && location.pathname.split("/")[1]) || MC_EIGEN_PAD); // the address of this dashboard itself: Home Assistant removes relative links from markdown
     // At the top, over the full width: the button row
-    const top = [{ type: "custom:marstek-capacity-buttons-card", row: true, ...lang, grid_options: { columns: 36, rows: "auto" } }];
+    const top = [{ type: "custom:marstek-capacity-buttons-card", row: true, gids: base, ...lang, grid_options: { columns: 36, rows: "auto" } }];
+    const wide = 3; // the most columns of the screen, as in the other apps of the suite: the button row then stands on one line on a computer
     let cards;
     if (n === 0) {
       cards = [{ type: "markdown", content: T.none }];
+    } else if (config && config.eigen) {
+      const full = { columns: "full", rows: "auto" };
+      cards = [
+        { ...top[0], grid_options: full },
+        { ...overview(12), full: true, grid_options: full },
+        n === 1 ? battery(found[0], "full") : { type: "custom:marstek-capacity-batteries-card", grid_options: full, cards: found.map((b) => battery(b, 12)) },
+      ];
     } else if (n <= 2) {
       cards = [...top, ...found.map((b) => battery(b, 12)), overview(12)];
     } else {
@@ -986,8 +1030,6 @@ class MarstekCapacityDashboardStrategy {
     // Logo with the version at the top; the logo opens a page with a picture
     // that follows the season, back with a tap on the picture.
     const logo = `/${MC_DOMAIN}_frontend/mcm-logo.webp?v=${MC_VERSION}-6`;
-    // HA removes relative links from markdown: use the dashboard's own address
-    const base = "/" + ((typeof location !== "undefined" && location.pathname.split("/")[1]) || "marstek-capacity");
     const header = {
       layout: "start",
       card: {
@@ -997,15 +1039,17 @@ class MarstekCapacityDashboardStrategy {
     };
     const season = "{%- set m = now().month -%}{%- set s = 'lente' if m in [3, 4, 5] else ('zomer' if m in [6, 7, 8] else ('herfst' if m in [9, 10, 11] else 'winter')) -%}"
       + `<a href="${base}/marstek"><img src="/${MC_DOMAIN}_frontend/seizoen/mcm-seizoen-{{ s }}.webp?v=1" width="100%" alt="Battery Capacity Pro · {{ s }}"></a>`;
+    // The page Guide has no button row that gives the board its colours, when it is opened by its address
+    if (typeof location !== "undefined" && /\/guide(-nl|-de)?$/.test(location.pathname)) { mcAppVolg(hass); [300, 1500, 4000].forEach((ms) => setTimeout(() => mcBord(hass), ms)); }
     return {
       title: T.title,
       views: [{
         title: T.title,
         path: "marstek",
         type: "sections",
-        max_columns: 3,
+        max_columns: wide,
         header,
-        sections: [{ type: "grid", column_span: 3, cards }],
+        sections: [{ type: "grid", column_span: wide, cards }],
       }, {
         title: T.title,
         path: "seizoen",
@@ -1013,7 +1057,7 @@ class MarstekCapacityDashboardStrategy {
         back_path: `${base}/marstek`,
         type: "panel",
         cards: [{ type: "markdown", text_only: true, content: season }],
-      }],
+      }, ...mcGidsPaginas(base)],
     };
   }
 }
@@ -1033,6 +1077,7 @@ function mcDefine() {
   if (registry.get("marstek-capacity-card")) return;
   registry.define("marstek-capacity-card", MarstekCapacityCard);
   registry.define("marstek-capacity-overview-card", MarstekCapacityOverviewCard);
+  registry.define("marstek-capacity-batteries-card", MarstekCapacityBatteriesCard); // only for the dashboard of the app itself: not in the list of cards
   registry.define("marstek-capacity-ems-card", MarstekCapacityEmsCard);
   registry.define("marstek-capacity-buttons-card", MarstekCapacityButtonsCard);
   registry.define("marstek-capacity-demo-ems-card", MarstekCapacityDemoEmsCard);
@@ -1069,7 +1114,7 @@ function mcDefine() {
     {
       type: "marstek-capacity-buttons-card",
       name: "Battery Capacity Pro (button row)",
-      description: "The switch Connect to EMS with its status dot, report, settings, add battery, experiment and the version of the card.",
+      description: "The switch Connect to the EMS with its status dot, report, guide, settings, add battery, cell temperature and the version of the card.",
       preview: true,
       documentationURL: `${MC_DOCS}/06-dashboard-gallery.md`,
     },
@@ -1085,10 +1130,33 @@ function mcDefine() {
   console.info(`%c MARSTEK-CAPACITY-CARD %c ${MC_VERSION} `, "background:#42a5f5;color:#000", "");
 }
 
-if (mcRegistry().get("home-assistant") || !mcRegistry().whenDefined) {
+// The cards start by themselves (24-12-2026, taken over from Batterijplan Pro and made wider): a page that was opened while this file was still on its
+// way shows an error in the place of every card, and in the place of the whole dashboard "Timeout waiting for strategy element". Home Assistant does not
+// try the dashboard again by itself. Ask for it a few times: only for our own cards and our own dashboard, nothing else on the page is touched.
+const MC_RESCUE_MS = [300, 1000, 2500, 5000, 10000];
+function mcRescue(root) {
+  const text = (x) => { try { return JSON.stringify(x || {}); } catch (e) { return ""; } }; // not readable: leave it
+  root.querySelectorAll("*").forEach((el) => {
+    if (el.localName === "hui-error-card" && /marstek-capacity-/.test(text(el._config || el.config))) {
+      el.dispatchEvent(new Event("ll-rebuild", { bubbles: true, composed: true }));
+    } else if (el.localName === "hui-root" && el.lovelace && /ll-strategy-dashboard-marstek-capacity/.test(text(el.lovelace.config))) {
+      el.dispatchEvent(new Event("config-refresh", { bubbles: true, composed: true })); // what Home Assistant itself does behind "Refresh"
+    }
+    if (el.shadowRoot) mcRescue(el.shadowRoot);
+  });
+}
+
+function mcStart() {
   mcDefine();
+  if (window.__mcRescue || typeof document === "undefined" || !document.querySelector || !document.querySelector("home-assistant")) return;
+  window.__mcRescue = true;
+  MC_RESCUE_MS.forEach((ms) => setTimeout(() => mcRescue(document), ms));
+}
+
+if (mcRegistry().get("home-assistant") || !mcRegistry().whenDefined) {
+  mcStart();
 } else {
-  mcRegistry().whenDefined("home-assistant").then(mcDefine);
+  mcRegistry().whenDefined("home-assistant").then(mcStart);
   // Safety net: a page without <home-assistant> still gets the cards.
   setTimeout(mcDefine, 10000);
 }

@@ -32,7 +32,7 @@ TEXT = {
         "head": [
             "Battery Capacity Pro: ready-made dashboard for {count}",
             "",
-            "Needs button-card (HACS -> search \"button-card\" -> Download).",
+            "Needs button-card (Marketplace -> search \"button-card\" -> Download).",
             "From version 0.4.0 it also works without: see docs/01-installation.md.",
             "",
             "1. Settings -> Dashboards -> Add dashboard -> New dashboard from scratch.",
@@ -58,7 +58,7 @@ TEXT = {
         "head": [
             "Battery Capacity Pro: kant-en-klaar dashboard voor {count}",
             "",
-            "Nodig: button-card (HACS -> zoek \"button-card\" -> Downloaden).",
+            "Nodig: button-card (Marketplace -> zoek \"button-card\" -> Downloaden).",
             "Vanaf versie 0.4.0 kan het ook zonder: zie docs/01-installation.nl.md.",
             "",
             "1. Instellingen -> Dashboards -> Voeg dashboard toe -> Leeg nieuw dashboard.",
@@ -84,7 +84,7 @@ TEXT = {
         "head": [
             "Battery Capacity Pro: fertiges Dashboard für {count}",
             "",
-            "Benötigt: button-card (HACS -> \"button-card\" suchen -> Herunterladen).",
+            "Benötigt: button-card (Marketplace -> \"button-card\" suchen -> Herunterladen).",
             "Ab Version 0.4.0 geht es auch ohne: siehe docs/01-installation.de.md.",
             "",
             "1. Einstellungen -> Dashboards -> Dashboard hinzufügen -> Neues Dashboard von Grund auf.",
