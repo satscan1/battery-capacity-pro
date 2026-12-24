@@ -29,6 +29,6 @@ body:
     id: what
     attributes:
       label: What happens, or what would you like?
-      description: What did you do, what did you expect, what happened? For a battery: the brand and model.
+      description: "What did you do, what did you expect, what happened? For a battery: the brand and model."
     validations:
       required: true
