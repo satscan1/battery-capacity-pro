@@ -1,4 +1,4 @@
-# Battery Capacity Pro - standard card (no HACS needed)
+# Battery Capacity Pro - standard card (nothing from the Marketplace needed)
 # Replace mt1 with your battery id. For more batteries: copy the card,
 # or add their entities to the statistics graph in overview_card.yaml.
 type: vertical-stack
