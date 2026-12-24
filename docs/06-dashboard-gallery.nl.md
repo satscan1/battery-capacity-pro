@@ -19,58 +19,86 @@ De batterijkaart is gemaakt voor **een derde van de breedte**: drie batterijen n
 | 6 | Overzicht twee derde breed, daaronder 3 + 3 |
 | 7 tot 9 | Overzicht twee derde breed, daaronder rijen van drie (3 + 3 + 1 / 3 + 3 + 2 / 3 + 3 + 3) |
 
-Naast het overzicht is vanaf 3 batterijen een derde vrij voor een eigen kaart. Zet je daar niets neer, dan schuift Home Assistant de eerste batterij omhoog naast het overzicht; wil je de batterijen op een nieuwe rij, zet er dan een kaart neer (het dashboard met één klik, de kant-en-klare dashboards en de galerij gebruiken een tekstkaart "Vrije plek").
+Naast het overzicht is vanaf 3 batterijen een derde vrij voor een eigen kaart. Zet je daar niets neer, dan schuift Home Assistant de eerste batterij omhoog naast het overzicht; wil je de batterijen op een nieuwe rij, zet er dan een kaart neer (het dashboard met één klik en de kant-en-klare dashboards gebruiken een tekstkaart "Vrije plek").
 
-Het [dashboard met één klik](01-installation.nl.md#snelste-manier-dashboard-met-één-klik) gebruikt deze indeling vanzelf. Voor button-card staan er [kant-en-klare dashboards](01-installation.nl.md#kant-en-klaar-dashboard-met-button-card) klaar, één per aantal batterijen.
+Het [dashboard met één klik](01-installation.nl.md#snelste-manier-dashboard-met-één-klik) gebruikt deze indeling vanzelf. Het dashboard **BattCap Pro** in de zijbalk heeft een eigen indeling: het overzicht staat daar over de volle breedte, met de batterijen eronder en zonder vrije plek. Voor button-card staan er [kant-en-klare dashboards](01-installation.nl.md#kant-en-klaar-dashboard-met-button-card) klaar, één per aantal batterijen.
 
 Zelf indelen? Gebruik hiervoor de standaardindeling van Home Assistant met **secties** ("Sections"). Een voorbeeld staat in [`dashboard/button-card/layout-sections.yaml`](../dashboard/button-card/layout-sections.yaml). Je geeft elke kaart een breedte met `grid_options`: in een sectie van drie kolommen is `columns: 12` een derde en `columns: 24` twee derde. Bij 4 batterijen gebruik je `columns: 18` per batterij.
 
 ## De knoppenrij (vanaf 2.0.0)
 
-![Overzicht: button row and overview](images/01-overzicht-nl.png)
+![De knoppenrij en het overzicht](images/01-overzicht-nl.png)
 
-Het dashboard met één klik en het dashboard in de zijbalk tonen bovenaan een knoppenrij. In een eigen dashboard: **Kaart toevoegen** → zoek **Marstek** → *Battery Capacity Pro (button row)*. De kant-en-klare button-card-dashboards hebben die niet. De schermafbeeldingen op deze pagina zijn van vóór 2.0.0 en tonen hem niet.
+Het dashboard met één klik en het dashboard in de zijbalk tonen bovenaan een knoppenrij. In een eigen dashboard: **Kaart toevoegen** → zoek **Marstek** → *Battery Capacity Pro (button row)*. De kant-en-klare button-card-dashboards hebben die niet. De schermafbeeldingen in de galerij tonen het dashboard in de zijbalk.
 
 | In de rij | Wat het doet |
 |---|---|
 | **Aansluiten op EMS** | De schakelaar van de [EMS-koppeling](01-installation.nl.md#ems-koppeling), met de stand en de [statusstip](01-installation.nl.md#de-statusstip). Standaard uit. |
-| **Rapport** | Kies een batterij en dan een volledige back-up (alleen beheerder), anoniem om te delen, of voor Marstek. |
-| **Instellingen** | Het instellingenvenster van een batterij. Wie geen beheerder is, krijgt het scherm van Home Assistant. |
-| **Batterij toevoegen** | Alleen beheerder. Opent het scherm om een batterij toe te voegen. Een blauwe stip: er is een batterij gevonden die nog niet gemeten wordt; de **(i)** noemt welke. |
-| **Melden** | Alleen beheerders. Een venster met drie links: een nieuw apparaat (de profielen-repo), een probleem of wens (de issues van de repo) en Discord. Er wordt niets verstuurd; elke link opent alleen een pagina. |
-| **Discord** | Een link naar Discord, voor vragen en gesprek. Voor iedereen. |
-| **Experiment** | Alleen beheerder. Het tabblad Experiment van het instellingenvenster. |
+| **Rapport** | Eén [rapport van de hele app](#rapport). |
+| **Uitleg** | Een eigen pagina met uitleg in gewone taal: hoe de meting werkt, wat de kleuren betekenen en wat je doet als er iets opvalt. Bovenaan kies je een andere taal, met **Terug** ga je weer naar het dashboard. In een eigen dashboard staat deze knop er alleen als Battery Capacity Pro ook in de zijbalk staat: daar is de pagina. |
+| **Instellingen** | Het venster [Instellingen](02-configuration.nl.md#het-venster-instellingen), met het zoekveld, **Controleer mijn installatie** en vier tegels. |
+| **Batterij toevoegen** | Alleen voor een beheerder. Opent het scherm om een batterij toe te voegen. Een oranje stip: er is een batterij gevonden die nog niet gemeten wordt. De knop opent dan de tegel **Batterijen**, met die batterij bovenaan. |
+| **Iets melden** | Een fout, een wens of een nieuw apparaat [melden](#iets-melden). |
+| **Discord** | Een link naar Discord, voor vragen en gesprek. |
+| **Celtemperatuur** | Alleen als dit experiment aanstaat. Per batterij de temperatuur van nu, en de laagste en hoogste van de afgelopen 24 uur. Zie [Hoe het werkt](03-how-it-works.nl.md#celtemperatuur-experimenteel). |
 | **Nieuwe versie — tik om te verversen** | Alleen als de pagina nog een oudere kaart gebruikt. |
 | Datum en code | Welke kaart de pagina gebruikt. |
 
-**Rapport**, **Instellingen** en **Experiment** verschijnen zodra er een batterij is.
+**Rapport**, **Instellingen** en **Celtemperatuur** verschijnen zodra er een batterij is.
+
+Achter de titel van het overzicht, een batterijkaart, de grafiek en de vensters staat een blauwe **(i)**. Tik erop en je leest wat je ziet. De kant-en-klare button-card-dashboards hebben de knoppenrij en de (i) niet.
+
+### Rapport
+
+De knop **Rapport** in de knoppenrij opent een venster. **Rapport openen** maakt één rapport van de hele app in een nieuw tabblad. Het wordt gemaakt op het moment dat je het opent; er wordt niets bewaard. Alleen een beheerder kan het openen. Er staan namen en sensornamen in: lees het na voordat je het deelt.
+
+![Het venster Rapport](images/07-rapport-nl.png)
+
+*De knop Rapport: één rapport van de hele app.*
+
+Het rapport van één batterij, om te delen of voor de fabrikant, vind je op de [kaart van die batterij](#de-batterijkaart).
+
+### Iets melden
+
+![Het venster Iets melden](images/06-melden-nl.png)
+
+*Iets melden: kies wat je wilt melden en hoe je het deelt.*
+
+1. Kies **Bug**, **Wens** of **Nieuw apparaat** en schrijf op wat je wilt melden.
+2. Bij **Wanneer?** kies je **Nu** of **Datum en tijd**.
+3. **Gegevens voor de maker meesturen** voegt versies toe, het model en de gemeten capaciteit van je batterijen, wat er niet klopt, en of het EMS aanstaat. Er staan geen namen of adressen in. Met **Lees alles wat meegaat** lees je het eerst na.
+4. Kies hoe je het deelt: **Openen op GitHub**, **Kopieer voor Discord** of **Opslaan als bestand**.
+
+Battery Capacity Pro verstuurt nooit zelf iets. Op GitHub druk je zelf op versturen; daar heb je een gratis account voor nodig, en iedereen kan je melding lezen.
 
 ## De batterijkaart
 
-![Batterijkaart met grafiek](images/03-kaart-marstek-nl.png)
+![Batterijkaart](images/03-kaart-marstek-nl.png)
 
 ![Batterijkaart met nummers](../screenshots/gallery/card-numbered-nl.png)
 
 1. **Status**: *Goed*, *Onder specificatie*, *Melden bij de fabrikant* of *Verzamelt data*. De kleur volgt de laatste meting.
 2. **Werkt de meting?** Groen: de meting werkt en zoveel volledige ontladingen zijn gemeten. Blauw: nog data aan het verzamelen. Oranje of rood: geen nieuwe gegevens of een sensor ontbreekt. Tijdens het verzamelen of een volledige ontlading staat de volgende stap eronder; anders zie je die bij aanwijzen.
-3. **Grafiek · SOC · Cellen**: *Grafiek* toont de grafiek op de plek van de capaciteiten (nog eens drukken = terug); de kaart blijft even hoog. *SOC* en *Cellen* openen een venster midden op het scherm; ✕ of klikken ernaast sluit het. Een ⚠ (let op) of 🔧 (advies) op *SOC* of *Cellen* betekent: kijk even. *Cellen* staat er alleen als de celspanningen zijn ingevuld.
-4. **Instellingen** (tandwiel): opent het instellingenvenster van deze batterij, met de tabbladen Standaard en Experiment (vanaf 1.0.0). Zie [Instellingen](02-configuration.nl.md).
+3. **Grafiek · Laadniveaumeter · Cellen · Rapport**: *Grafiek* toont de grafiek op de plek van de capaciteiten (nog eens drukken = terug); de kaart blijft even hoog. De andere knoppen openen een venster midden op het scherm; **Terug**, ✕ of klikken ernaast sluit het. Een ⚠ (let op) of 🔧 (advies) op *Laadniveaumeter* of *Cellen* betekent: kijk even. *Cellen* staat er alleen als de celspanningen zijn ingevuld.
+4. **Instellingen** (tandwiel): opent de tegel **Batterijen** bij deze batterij. Zie [Instellingen](02-configuration.nl.md).
 5. **Drie capaciteiten**: *Opgegeven* (op het typeplaatje), *Bruikbaar* (opgegeven min de reserve die de batterij zelf vasthoudt) en *Gemeten* (wat er nu echt uitkomt, en hoeveel procent van bruikbaar dat is).
-6. **Balk**: de gemeten capaciteit, met een wit streepje voor de specificatie van de fabrikant en een rood streepje bij 75 %.
-7. **Marge**: hoeveel je boven (+) of onder (−) de specificatie zit, met het aantal cycli en de leeftijd. Wijs aan voor de specificatie in kWh en waar de cycli van vóór de monitoring vandaan komen.
+6. **Balk**: de gemeten capaciteit, met een streepje voor de specificatie van de fabrikant en een rood streepje bij 75 %.
+7. **Marge**: hoeveel je boven (+) of onder (−) de specificatie zit, met het aantal cycli en de leeftijd. Wijs aan voor de specificatie in kWh en waar de cycli van vóór het meten vandaan komen.
 8. **Laatste volle lading en laatste volle ontlading** en de versie van de kaart. Is een volledige ontlading (≥ 95 % → ≤ 15 %) na de laatst meegetelde niet meegeteld, dan zegt een oranje regel dat, met de reden: Home Assistant is herstart, geen vermogenswaarde ontvangen, of meting onderbroken (vanaf 2.0.0).
 
 **De grafiek** toont de meest recente 3 jaar. Elke stip is een maand: hoeveel van de bruikbare capaciteit er toen nog was. ● gemeten, geijkt · ○ minder betrouwbaar (in de 14 dagen ervoor niet helemaal vol, of cellen kouder dan 5 °C) · grijze stippellijn: verwacht volgens specificatie · rode stippellijn: melden bij Marstek (75 %). Wijs een stip aan voor het getal, de specificatie en de celtemperatuur in die maand.
 
-**SOC en Cellen** beantwoorden *Klopt mijn SOC-meter nog?* (per maand *Dagen tot 100 % geladen* en *SOC-meter klopte*) en *Zijn mijn cellen nog in balans?* (celverschil per maand). Bij let op of advies staat in het venster wat je kunt doen en een knop **Wegklikken**. Zie [Hoe het werkt](03-how-it-works.nl.md#soc-drift-vanaf-05).
+**Laadniveaumeter en Cellen** beantwoorden *Klopt mijn laadniveaumeter nog?* (per maand *Dagen tot 100 % geladen* en *Laadniveaumeter klopte*) en *Zijn mijn cellen nog in balans?* (celverschil per maand). Bij let op of advies staat in het venster wat je kunt doen en een knop **Wegklikken**. Een beheerder heeft er ook de knop **Instellen ›**, die naar de instelling gaat die erbij hoort. Zie [Hoe het werkt](03-how-it-works.nl.md#laadniveaumeter-vanaf-05).
 
-Heb je sensoren voor de hoogste en laagste celspanning gekoppeld, dan staat het **celverschil na volle lading** in het paneel **Cellen** (tot en met 0.4 onder de trend).
+Heb je sensoren voor de hoogste en laagste celspanning gekoppeld, dan staat het **celverschil na volle lading** in het venster **Cellen**.
+
+**Rapport** opent het venster *Rapport en back-up*: een **Volledige back-up** (alleen voor een beheerder), **Anoniem om te delen**, of een rapport voor de fabrikant, met de naam van het merk (bijvoorbeeld *Voor Marstek*).
 
 ## Het overzicht
 
 Het overzicht zet alle batterijen (tot 9) onder elkaar:
 
-- **Batterij**: met ✓ (meting werkt), ⏳ (verzamelt data) of ⚠ (controleer de koppeling). Vanaf 0.5 ook ⚠ (let op) of 🔧 (advies) voor SOC-drift of celkalibratie; wijs hem aan om te zien welke, en open de kaart van die batterij.
+- **Batterij**: met ✓ (meting werkt), ⏳ (verzamelt data) of ⚠ (controleer de koppeling). Vanaf 0.5 ook ⚠ (let op) of 🔧 (advies) voor de laadniveaumeter of de celkalibratie; wijs hem aan om te zien welke, en open de kaart van die batterij.
 - **Trend**: ▲ stijgend, ▬ gelijk, ▼ dalend over de getoonde maanden.
 - **Nu**: de laatste meting.
 - **Maanden**, van nieuw naar oud: groot getal = gemeten, klein getal = specificatie voor die maand.
@@ -84,7 +112,7 @@ De zes demobatterijen laten elk een andere situatie zien:
 
 | Batterij | Situatie |
 |---|---|
-| Demo 1 | 4 jaar oud, goed; staat buiten, dus open stippen in de winter; SOC-meter 2× flink ernaast: ⚠ let op bij SOC |
+| Demo 1 | 4 jaar oud, goed; staat buiten, dus open stippen in de winter; laadniveaumeter 2× flink ernaast: ⚠ let op bij Laadniveaumeter |
 | Demo 2 | 1,6 jaar oud, goed, met celverschil: 🔧 celkalibratie aanbevolen |
 | Demo 3 | Net geïnstalleerd: verzamelt data voor de eerste meting |
 | Demo 4 | 6,5 jaar oud, onder specificatie (oranje) |

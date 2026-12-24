@@ -6,14 +6,14 @@
 
 Pro Batterie zwei Sensoren, die du so gut wie sicher schon hast:
 
-* den **Ladezustand** (SOC, %);
+* die **Ladung** (SOC, %);
 * die **DC-Leistung der Batterie** (W oder kW), gemessen auf der Batterieseite, nicht auf der AC- bzw. Netzseite.
 
 Du musst **keine Sensoren anlegen**. Beim Hinzufügen einer Batterie durchsucht die Integration Home Assistant und schlägt pro Batterie die passenden Sensoren vor.
 
 Welche Modelle und Anbindungen funktionieren: siehe [Supported batteries](05-supported-batteries.md) (Englisch).
 
-**Plus oder Minus musst du nicht einstellen.** Manche Integrationen zeigen Laden als positiven Wert, andere als negativen. Beim ersten vollständigen Laden oder Entladen erkennt die Überwachung das selbst und dreht das Vorzeichen bei Bedarf um. Du bekommst dann eine Meldung. Du kannst das Vorzeichen auch fest einstellen.
+**Plus oder Minus musst du nicht einstellen.** Manche Integrationen zeigen Laden als positiven Wert, andere als negativen. Beim ersten vollständigen Laden oder Entladen erkennt die App das selbst und dreht das Vorzeichen bei Bedarf um. Du bekommst dann eine Meldung. Du kannst das Vorzeichen auch fest einstellen.
 
 ## Integration installieren
 
@@ -21,10 +21,10 @@ Welche Modelle und Anbindungen funktionieren: siehe [Supported batteries](05-sup
 
 [**Battery Capacity Pro im Marketplace öffnen**](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration)
 
-Dieser Link öffnet den Monitor direkt im Marketplace in deinem eigenen Home Assistant. Oder ohne Link:
+Dieser Link öffnet Battery Capacity Pro direkt im Marketplace in deinem eigenen Home Assistant. Oder ohne Link:
 
 1. Gehe zu **Einstellungen → Marketplace** und suche nach **Battery Capacity Pro**.
-2. Lade ihn herunter und starte Home Assistant neu.
+2. Wähle **Herunterladen** und starte Home Assistant neu.
 
 Im Marketplace nicht gefunden? Wähle **Add from link** und gib `satscan1/battery-capacity-pro` ein. Mach dann mit Schritt 2 weiter.
 
@@ -36,16 +36,23 @@ Kopiere `custom_components/marstek_capacity_monitor` nach `/config/custom_compon
 
 Gehe zu **Einstellungen → Geräte & Dienste → Integration hinzufügen → Battery Capacity Pro**.
 
-Steht die Knopfreihe schon auf deinem Dashboard, kann ein Administrator auch den Knopf **Batterie hinzufügen** nutzen (nach **Einstellungen**). Home Assistant fragt zuerst, ob du die Integration einrichten willst; danach folgen dieselben Schritte. Ein blauer Punkt auf dem Knopf bedeutet, dass der Monitor in Home Assistant eine Batterie findet, die noch nicht gemessen wird; das **(i)** daneben nennt, welche. Für den Punkt zählen Kopien nicht: ein Ladezustand aus einem Template-Sensor und Sensoren am Gerät (oder mit dem Leistungssensor) einer Batterie, die du schon misst. Im Dialog zum Hinzufügen stehen sie trotzdem. Prüfe, ob es keine Kopie der Sensoren einer Batterie ist, die du schon misst. Eine Batterie, die du nicht hinzufügen willst (ein Sensor, den du nicht nutzt), setzt du auf **Ignorieren**: tippe auf das **(i)** und dann auf **Ignorieren** daneben. Sie zählt dann nicht mehr für den Punkt und steht nicht mehr in der Liste. Das Formular von Home Assistant zeigt sie weiterhin an. Zurücksetzen kannst du unter **Einstellungen** (das Zahnrad einer Batterie, Teil **Ignorierte Batterien**, Knopf **Zurücksetzen**).
+Steht die Knopfreihe schon auf deinem Dashboard, kann ein Administrator auch den Knopf **Batterie hinzufügen** nutzen. Home Assistant fragt zuerst, ob du die Integration einrichten willst; danach folgen dieselben Schritte.
+
+Ein oranger Punkt auf diesem Knopf bedeutet, dass Battery Capacity Pro eine Batterie findet, die noch nicht gemessen wird. Der Knopf öffnet dann **Einstellungen → Batterien**, mit der gefundenen Batterie ganz oben. Prüfe, ob es keine Kopie der Sensoren einer Batterie ist, die du schon misst.
+
+- **Hinzufügen** öffnet das Formular, um die Batterie hinzuzufügen.
+- **Ignorieren** ist für eine Batterie, die du nicht messen willst. Sie zählt dann nicht mehr für den Punkt und steht nicht mehr in der Liste. Das Formular von Home Assistant zeigt sie weiterhin an. Zurückholen kannst du sie unter **Einstellungen → Batterien → Mehr → Batterien hinzufügen oder entfernen**, mit dem Knopf **Zurückholen**.
+
+Für den Punkt zählen Kopien nicht: eine Ladung aus einem Template-Sensor und Sensoren am Gerät (oder mit dem Leistungssensor) einer Batterie, die du schon misst. Im Formular zum Hinzufügen stehen sie trotzdem.
 
 1. Wähle eine gefundene Batterie oder wähle die Sensoren selbst („✎ Sensoren selbst wählen“).
 2. Prüfe den kurzen Code (`mt1` … `mt9`), den Namen und die beiden Sensoren. Optional: höchste und niedrigste Zellspannung für die [Zellbalance](03-how-it-works.md#cell-balance) (Englisch). Sie werden ausgefüllt, wenn die Suche sie findet.
 3. Wähle das Modell und gib das Datum der Inbetriebnahme ein. Bei einem bekannten Modell (Venus E v1/v2, v3, 4.0, Max oder Pro, Venus C oder Venus D) werden die Herstellerdaten für dich ausgefüllt (Venus D und Venus E Pro: auch die Anzahl der Packs). Bei einem anderen Modell gibst du die Herstellerdaten selbst ein.
    Eine **Venus C** kann sich mit demselben Code melden wie eine Venus E v1/v2. Wähle dann selbst **Venus C**, auch wenn Venus E v1 / v2 schon ausgewählt ist.
 
-**Andere Marke (ab 3.0.0).** Im ersten Schritt des Formulars zum Hinzufügen zeigt **＋ Andere Marke** die Modelle, die der Monitor aus seinen Batterieprofilen kennt (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron mit Pylontech und Fox ESS; Marstek hat wie immer eine eigene Liste). Eine Batterie dieser Marken, die Home Assistant schon zeigt, wird im selben Schritt angeboten, mit Marke und Modell daneben. Danach wählst du die Version, das Installationsdatum (und die Anzahl der Pakete, wenn das Modell welche hat) und die Sensoren. Manche Batterien haben einen Sensor für die Ladeleistung und einen für die Entladeleistung: du wählst beide, und der Monitor berechnet daraus die Nettoleistung. Die Zahlen stammen aus den Datenblättern der Hersteller. Was ein Profil nicht kennt, zum Beispiel die Reserve oder die Kapazität nach den Zyklen, trägst du selbst ein; der Monitor setzt keinen Wert einer anderen Batterie ein. Die Liste steht unter [Other brands](05-supported-batteries.md#other-brands-from-300) (Englisch). **Nur die Batterieseite.** Der Monitor misst nur auf der Batterieseite (DC). Eine Batterie, die nur auf der AC-Seite messbar ist, steht deshalb nicht in der Liste und zählt nicht für den blauen Punkt. Weiß das Profil nicht, welche Seite der Leistungssensor misst, fragt das Formular danach; die Batterie wird nur hinzugefügt, wenn du DC wählst.
+**Andere Marke (ab 3.0.0).** Im ersten Schritt des Formulars zum Hinzufügen zeigt **＋ Andere Marke** die Modelle, die Battery Capacity Pro aus seinen Batterieprofilen kennt (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron mit Pylontech und Fox ESS; Marstek hat wie immer eine eigene Liste). Eine Batterie dieser Marken, die Home Assistant schon zeigt, wird im selben Schritt angeboten, mit Marke und Modell daneben. Danach wählst du die Version, das Installationsdatum (und die Anzahl der Pakete, wenn das Modell welche hat) und die Sensoren. Manche Batterien haben einen Sensor für die Ladeleistung und einen für die Entladeleistung: du wählst beide, und die App berechnet daraus die Nettoleistung. Die Zahlen stammen aus den Datenblättern der Hersteller. Was ein Profil nicht kennt, zum Beispiel die Reserve oder die Kapazität nach den Zyklen, trägst du selbst ein; Battery Capacity Pro setzt keinen Wert einer anderen Batterie ein. Die Liste steht unter [Other brands](05-supported-batteries.md#other-brands-from-300) (Englisch). **Nur die Batterieseite.** Die App misst nur auf der Batterieseite (DC). Eine Batterie, die nur auf der AC-Seite messbar ist, steht deshalb nicht in der Liste und zählt nicht für den orangen Punkt. Weiß das Profil nicht, welche Seite der Leistungssensor misst, fragt das Formular danach; die Batterie wird nur hinzugefügt, wenn du DC wählst.
 
-Alle Herstellerdaten kannst du später über das Zahnrad ⚙ auf der Karte ändern.
+Alle Herstellerdaten kannst du später unter **Einstellungen → Batterien → Macht Battery Capacity Pro selbst** ändern.
 
 Beim Hinzufügen schaut die Integration im Verlauf von Home Assistant (meist die letzten 10 Tage) nach, ob es schon eine vollständige Entladung gab. Wenn ja, gibt es sofort eine erste Messung. Sonst zeigt die Batterie **sammelt Daten** bis zur ersten vollständigen Entladung (≥ 95 % → ≤ 15 %). Die Statuszeile auf der Karte zeigt dir den nächsten Schritt.
 
@@ -55,11 +62,11 @@ Ab Version 0.4.0 bringt die Integration ihre eigenen Karten mit. Du musst nichts
 
 ### Von selbst in der Seitenleiste (ab 0.5.1)
 
-Nach dem Hinzufügen der ersten Batterie und einem Neustart steht **BattCap Pro** von selbst in der Seitenleiste, mit allen deinen Batterien (1 bis 9, in der [Aufteilung](06-dashboard-gallery.de.md) der Galerie). Du musst nichts einstellen. Dieses Dashboard änderst du nicht; für eine eigene Aufteilung erstellst du selbst ein Dashboard wie unten beschrieben.
+Nach dem Hinzufügen der ersten Batterie und einem Neustart steht **BattCap Pro** von selbst in der Seitenleiste, mit allen deinen Batterien (1 bis 9): oben die Knopfreihe, dann die Übersicht über die volle Breite und darunter die Batterien. Du musst nichts einstellen. Dieses Dashboard änderst du nicht; für eine eigene Aufteilung erstellst du selbst ein Dashboard wie unten beschrieben.
 
-- **Ausschalten:** Zahnrad ⚙ auf der Karte → **Menüeintrag in der Seitenleiste**. Ist er bei einer Batterie aus, verschwindet der ganze Menüeintrag.
+- **Ausschalten:** **Einstellungen → System → Mehr → In der Seitenleiste zeigen**. Das gilt für den ganzen Menüeintrag, mit allen deinen Batterien.
 - **Ausgeblendet oder an der falschen Stelle?** Halte **Home Assistant** oben in der Seitenleiste gedrückt (oder gehe in dein Profil → Seitenleiste anpassen). Dort blendest du Einträge wieder ein, aus oder verschiebst sie. Das gilt pro Gerät: auf dem Handy stellst du es separat ein.
-- Hast du schon ein eigenes Dashboard unter `/marstek-capacity`, lässt der Monitor es in Ruhe.
+- Hast du schon ein eigenes Dashboard unter `/marstek-capacity`, lässt Battery Capacity Pro es in Ruhe.
 
 ### Am schnellsten: Dashboard mit einem Klick
 
@@ -127,11 +134,11 @@ In [`dashboard/standard/`](../dashboard/standard/) liegen eine Entitätenkarte u
 
 ## EMS-Anbindung
 
-*Ab 2.0.0.* Nutzt du weitere SatScan-Apps in Home Assistant, kann der Monitor seine Ergebnisse mit diesen Apps teilen. **Der Schalter ist standardmäßig aus.** Nutzt du keine anderen SatScan-Apps, lass ihn einfach aus: Der Monitor misst und arbeitet dann genau wie ohne die Anbindung.
+*Ab 2.0.0.* Nutzt du weitere SatScan-Apps in Home Assistant, kann Battery Capacity Pro seine Ergebnisse mit diesen Apps teilen. **Der Schalter ist standardmäßig aus.** Nutzt du keine anderen SatScan-Apps, lass ihn einfach aus: Die App misst und arbeitet dann genau wie ohne die Anbindung.
 
 ### Was sie macht
 
-Ist die Anbindung an, teilt der Monitor für jede Batterie:
+Ist die Anbindung an, teilt Battery Capacity Pro für jede Batterie:
 
 * die **Kapazität** (kWh): die gemessene Kapazität, wenn die letzte Messung höchstens 7 Tage alt ist. Sonst teilt er die nutzbare Kapazität aus deinen Einstellungen und gibt an, dass es die Einstellung ist;
 * die Zahl der **Zyklen** seit dem Kauf.
@@ -140,30 +147,31 @@ Dafür kommen pro Batterie zwei Sensoren hinzu, jeder mit einem Zustandssensor: 
 
 Jeder geteilte Wert sagt auch, zu welcher Batterie er gehört: das Gerät in Home Assistant (`apparaat_id`) und das Batterieprofil (`profiel`). Andere Apps erkennen die Batterie am Gerät, die Kurznamen müssen also nicht gleich sein.
 
-*Ab 3.1.0* liest der Monitor auch, wenn Batterijplan Pro es teilt (die Verbindung mit Batterijplan Pro läuft über das EMS):
+*Ab 3.1.0* liest Battery Capacity Pro auch, wenn Batterijplan Pro es teilt (die Verbindung mit Batterijplan Pro läuft über das EMS):
 
 * das **Batterieprofil**: Eine Batterie, die die andere App kennt und die du hier noch nicht misst, steht bei **Batterie hinzufügen** mit dem Zusatz „über EMS“. Die Sensoren und die Werksdaten sind dann schon ausgefüllt. Was du selbst eingibst, hat immer Vorrang;
-* die **Zelltemperatur** (Experiment): nur wenn die andere App denselben Sensor liest wie der Monitor. Im Einstellungsfenster, Reiter Experiment, steht, ob es die Temperatur der Zellen oder der Batterie ist und ob sie „über EMS“ oder aus „eigener Messung“ kommt. Bei der Venus E v1/v2 sind höchste und niedrigste Zelltemperatur meist gleich. Das liegt an einer Einschränkung der Firmware, nicht an der Messung selbst.
+* die **Zelltemperatur** (Experiment): nur wenn die andere App denselben Sensor liest wie Battery Capacity Pro. Im Fenster **Zelltemperatur** steht, ob sie „über EMS“ oder aus „eigene Messung“ kommt, und es steht dabei, wenn es die Temperatur der Batterie und nicht der Zellen ist. Bei der Venus E v1/v2 sind höchste und niedrigste Zelltemperatur meist gleich. Das liegt an einer Einschränkung der Firmware, nicht an der Messung selbst.
 
-Ist die andere App weg oder der Wert nicht aktuell, sucht und misst der Monitor selbst, wie ohne die Anbindung.
+Ist die andere App weg oder der Wert nicht aktuell, sucht und misst Battery Capacity Pro selbst, wie ohne die Anbindung.
 
-Ist die Anbindung an, prüft der Monitor, ob eine andere SatScan-App installiert ist (HESC oder Batterijplan Pro).
+Ist die Anbindung an, prüft Battery Capacity Pro, ob eine andere SatScan-App installiert ist (EV-Control Pro oder Batterijplan Pro).
 
 ### Ein- und ausschalten
 
 * mit dem Schalter **Mit EMS verbinden** in der [Knopfreihe](06-dashboard-gallery.de.md#die-knopfreihe-ab-200), oder
+* unter **Einstellungen → System → Mit dem EMS verbinden**, oder
 * unter **Einstellungen → Geräte & Dienste → Battery Capacity Pro → Konfigurieren → EMS-Anbindung**.
 
-Die Wahl gilt für alle Batterien. Findet der Monitor eine andere SatScan-App, während die Anbindung aus ist, fragt er einmal unter **Einstellungen → Reparaturen**: *Soll ich mich mit dem EMS verbinden?* Das Kästchen ist angehakt; nimm den Haken weg und sende ab, um mit Nein zu antworten. Die Frage kommt dann nicht wieder. Schaltest du die Anbindung aus, verschwinden die zusätzlichen Sensoren wieder.
+Die Wahl gilt für alle Batterien. Findet Battery Capacity Pro eine andere SatScan-App, während die Anbindung aus ist, fragt es einmal unter **Einstellungen → Reparaturen**: *Soll ich mich mit dem EMS verbinden?* Das Kästchen ist angehakt; nimm den Haken weg und sende ab, um mit Nein zu antworten. Die Frage kommt dann nicht wieder. Schaltest du die Anbindung mit dem Schalter aus, fragt die App zuerst, ob du sicher bist. Danach verschwinden die zusätzlichen Sensoren wieder.
 
 ### Der Statuspunkt
 
-Der Schalter **Mit EMS verbinden** in der Knopfreihe hat einen farbigen Punkt. Halte die Maus über den Schalter oder den Punkt, dann liest du, was die Farbe bedeutet, was geteilt wird, welche Apps gefunden wurden und bei Orange oder Rot, welcher Wert das Problem macht. Auf dem Telefon oder Tablet tippe auf den Punkt: Du siehst dieselbe Erklärung, und der Schalter wird nicht betätigt. Ab 3.1.0 steht dort auch pro Batterie, was von anderen Apps gelesen wird (Batterieprofil und Zelltemperatur) und ob der Wert genutzt wird. Ein fehlender Wert ist kein Fehler und ändert die Farbe nicht.
+Der Schalter **Mit EMS verbinden** in der Knopfreihe hat einen farbigen Punkt. Halte die Maus über den Schalter oder den Punkt, dann liest du, was die Farbe bedeutet, was geteilt wird, welche Apps gefunden wurden und bei Orange oder Rot, welcher Wert das Problem macht. Oder tippe auf den Punkt: Es öffnet sich ein Fenster mit derselben Erklärung, und der Schalter wird nicht betätigt. Ab 3.1.0 steht dort auch pro Batterie, was von anderen Apps gelesen wird (Batterieprofil und Zelltemperatur) und ob der Wert genutzt wird. Ein fehlender Wert ist kein Fehler und ändert die Farbe nicht.
 
 | Farbe | Bedeutung |
 |---|---|
 | Grau | Die Anbindung ist aus. Es wird nichts geteilt. |
-| Grün | Die Anbindung ist an, alle geteilten Werte sind in Ordnung und mindestens eine andere SatScan-App wurde gefunden (HESC oder Batterijplan Pro). |
+| Grün | Die Anbindung ist an, alle geteilten Werte sind in Ordnung und mindestens eine andere SatScan-App wurde gefunden (EV-Control Pro oder Batterijplan Pro). |
 | Orange | Die Anbindung ist an, aber ein geteilter Wert ist blockiert, fehlt oder meldet einen Fehler, oder es wurde keine andere SatScan-App gefunden. |
 | Rot | Die Anbindung ist an, aber wegen Fehlern wird nichts geteilt, oder es gibt keine Batterie zum Teilen. |
 
@@ -173,6 +181,6 @@ Eine neu installierte App wird innerhalb von zehn Minuten erkannt. Direkt nach e
 
 Wir bauen gemeinsam eine gemeinsame Datenbank von Marken und Modellen auf, damit andere Nutzer ihre Batterie sofort mit den richtigen Daten messen können. Teilen ist freiwillig.
 
-Wenn du beim Hinzufügen einer Batterie Zahlen selbst eintragen musstest (zum Beispiel die Reserve oder die Garantie), gibt es in den Einstellungen dieser Batterie den Teil **Profil teilen**. Er zeigt, was geteilt würde: nur Marke, Modell, die Integration, die Endstücke der Sensornamen und die Zahlen, die du eingetragen hast. Es geht nichts Persönliches mit: keine Namen, Entitäts-IDs oder Adressen. Der Knopf öffnet das Formular des Profile-Repositorys in einem neuen Tab, mit allem schon ausgefüllt; du kannst dort noch alles ändern und sendest selbst ab. Nichts wird automatisch gesendet.
+Wenn du beim Hinzufügen einer Batterie Zahlen selbst eintragen musstest (zum Beispiel die Reserve oder die Garantie), findest du unter **Einstellungen → Batterien → Macht Battery Capacity Pro selbst** ganz unten den Knopf **Profil teilen**. Er zeigt, was geteilt würde: nur Marke, Modell, die Integration, die Endstücke der Sensornamen und die Zahlen, die du eingetragen hast. Es geht nichts Persönliches mit: keine Namen, Entitäts-IDs oder Adressen. Der Knopf **Formular öffnen** öffnet das Formular des Profile-Repositorys in einem neuen Tab, mit allem schon ausgefüllt; du kannst dort noch alles ändern und sendest selbst ab. Nichts wird automatisch gesendet.
 
 Eine Zahl, die der Hersteller in einem Datenblatt oder in den Garantiebedingungen bestätigt, ist im Profil eingefroren: Meldungen von Nutzern können sie nicht ändern, nur eine neuere Quelle des Herstellers.

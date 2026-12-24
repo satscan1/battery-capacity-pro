@@ -12,19 +12,19 @@
 
 ## Hoe er gemeten wordt
 
-1. **Event** — elke wijziging van de laadtoestand of het DC-vermogen.
-2. **Context** — de tool telt het DC-vermogen op tot energie (net als een Riemann-helper, maximaal 1 minuut per stap) en herkent laad- en ontlaadbeurten. Een beurt sluit pas als de laadtoestand 3 punten terugloopt vanaf het bereikte uiterste. Alleen beurten van minstens 20 punten worden vastgelegd.
+1. **Event** — elke wijziging van de lading of het DC-vermogen.
+2. **Context** — de app telt het DC-vermogen op tot energie (net als een Riemann-helper, maximaal 1 minuut per stap) en herkent laad- en ontlaadbeurten. Een beurt sluit pas als de lading 3 punten terugloopt vanaf het bereikte uiterste. Alleen beurten van minstens 20 punten worden vastgelegd.
 3. **Result** — één record per beurt, bewaard in Home Assistant zelf (`.storage`). Je hebt geen InfluxDB nodig.
 
 Alleen **volledige ontladingen** tellen voor de capaciteit: beginnen op 95 % of hoger, eindigen op 15 % of lager. De berekening:
 
 ```
-gemeten kWh = DC-energie uit de cellen ÷ daling van de laadtoestand × bruikbare band
+gemeten kWh = DC-energie uit de cellen ÷ daling van de lading × bruikbare band
 ```
 
 ### Omrekening naar 100 % van nieuw
 
-De laadtoestand (SOC) van de batterij loopt van 0 tot 100 % van de **opgegeven capaciteit**. Bruikbaar is alleen het deel binnen de ontlaaddiepte: bij 90 % zijn dat 90 SOC-punten. De tool meet hoeveel kWh er per SOC-punt uit de cellen komt en rekent dat om naar die volle bruikbare band. Dat resultaat is wat de batterij nu levert, en dat wordt vergeleken met de bruikbare capaciteit van een nieuwe batterij (= 100 %).
+De lading (SOC) van de batterij loopt van 0 tot 100 % van de **opgegeven capaciteit**. Bruikbaar is alleen het deel binnen de ontlaaddiepte: bij 90 % zijn dat 90 SOC-punten. De app meet hoeveel kWh er per SOC-punt uit de cellen komt en rekent dat om naar die volle bruikbare band. Dat resultaat is wat de batterij nu levert, en dat wordt vergeleken met de bruikbare capaciteit van een nieuwe batterij (= 100 %).
 
 Voorbeeld (opgegeven 5,12 kWh, reserve 0,61 kWh, dus 88 % bruikbaar = 4,51 kWh):
 
@@ -41,9 +41,17 @@ De getoonde waarde is de **mediaan van de laatste 3** volledige ontladingen van 
 
 Gedeeltelijke ontladingen tellen bewust niet mee: een procent onderin levert meer kWh dan een procent bovenin. Een herstart van Home Assistant van hooguit 10 minuten wordt overbrugd: de energie in die minuten wordt geschat uit het vermogen vlak ervoor en vlak erna (meestal minder dan 0,5 % verschil). Is de vermogenssensor even niet beschikbaar (bijvoorbeeld een haperende Modbus-verbinding), dan wordt dat op dezelfde manier overbrugd, tot 5 minuten. Duurt de herstart of de onderbreking langer, dan telt die beurt niet mee.
 
+### Stilstand telt niet mee
+
+*Vanaf 3.2.0.* Staat de batterij stil, dan meldt de vermogensensor vaak toch een paar watt. Over dagen telt dat op tot energie die nooit is gebruikt, en dan lijkt de batterij beter dan hij is. Daarom:
+
+* Bij **25 W of minder** staat de batterij stil. Wat de sensor dan meldt, telt niet mee: niet voor de meting en niet voor de cycli. Vanaf 26 W telt alles gewoon mee.
+* Zakt de lading terwijl de batterij stilstaat, dan gaan die punten er ook af. Dat begint na 10 minuten, want de laadniveaumeter loopt vaak iets na.
+* **Oudere metingen** die langer dan 24 uur duurden én boven 110 % uitkwamen, tellen niet meer mee: daar zat te veel stilstand in. Alle andere oudere metingen blijven gewoon meetellen. De metingen die afvallen blijven bewaard en staan in het rapport met *te lang stilgestaan*. Voordat dat de eerste keer gebeurt, maakt de app zelf een back-up. Je cycli blijven staan.
+
 ## Specificatie fabrikant en kleuren
 
-De lijn waarmee de meting wordt vergeleken is de **specificatie van de fabrikant per cyclus**: 80 % capaciteit na 6.000 volle cycli, dus 0,0033 punt per cyclus. Het aantal volle cycli is de DC-ontladen kWh gedeeld door de bruikbare capaciteit, plus eventueel de cycli van vóór de monitoring. Die laatste komen, als de batterij een teller *totaal ontladen* heeft, uit die teller: die meet aan de AC-kant en is dus een schatting, minder precies dan wat de monitor zelf aan de DC-kant meet. Wijs op de kaart de regel met de cycli aan om te zien waar het getal vandaan komt. Het getal "specificatie" op de kaart is die lijn, doorgerekend naar het aantal cycli van nu (bijvoorbeeld 98,8 % bij 369 cycli).
+De lijn waarmee de meting wordt vergeleken is de **specificatie van de fabrikant per cyclus**: 80 % capaciteit na 6.000 volle cycli, dus 0,0033 punt per cyclus. Het aantal volle cycli is de DC-ontladen kWh gedeeld door de bruikbare capaciteit, plus eventueel de cycli van vóór het meten. Die laatste komen, als de batterij een teller *totaal ontladen* heeft, uit die teller: die meet aan de AC-kant en is dus een schatting, minder precies dan wat Battery Capacity Pro zelf aan de DC-kant meet. Wijs op de kaart de regel met de cycli aan om te zien waar het getal vandaan komt. Het getal "specificatie" op de kaart is die lijn, doorgerekend naar het aantal cycli van nu (bijvoorbeeld 98,8 % bij 369 cycli).
 
 Dit is een **specificatie, geen garantie**. Marstek geeft geen capaciteitsgarantie in jaren; daarom is er geen tijdlijn.
 
@@ -67,8 +75,8 @@ Naast de status van de capaciteit heeft elke batterij een **status meting**. Die
 |---|---|
 | Meet | De sensoren leveren gegevens en er is minstens één volledige ontlading gemeten |
 | Verzamelt data | De sensoren leveren gegevens; wacht op de eerste volledige ontlading |
-| Geen recente data | De batterij was aan het laden of ontladen (meer dan 50 W), maar laadtoestand en vermogen hebben een uur geen nieuwe waarde doorgegeven; controleer de koppeling van de batterij. Een batterij die stilstaat (leeg of vol, rond 0 W) geeft vaak urenlang dezelfde waarden; dat telt niet mee |
-| Sensor niet beschikbaar | De sensor voor laadtoestand of vermogen is niet beschikbaar |
+| Geen recente data | De batterij was aan het laden of ontladen (meer dan 50 W), maar lading en vermogen hebben een uur geen nieuwe waarde doorgegeven; controleer de koppeling van de batterij. Een batterij die stilstaat (leeg of vol, rond 0 W) geeft vaak urenlang dezelfde waarden; dat telt niet mee |
+| Sensor niet beschikbaar | De sensor voor lading of vermogen is niet beschikbaar |
 
 De kaart toont de volgende stap op weg naar een meting: laden tot 95 % of meer, daarna ontladen tot 15 % of lager. Een ontlading die onderbroken is (gat in de gegevens) telt niet mee; de kaart meldt dat.
 
@@ -80,17 +88,17 @@ Optioneel, als je koppeling de hoogste en laagste celspanning levert.
 * **Context:** de batterij staat 5 minuten in rust (vermogen binnen ±50 W), zodat belasting de spanningen niet vertekent. LFP-cellen verschillen midden in de band nauwelijks; verschillen worden pas zichtbaar bij bijna vol.
 * **Resultaat:** het verschil tussen de hoogste en laagste cel, in mV. Eén meting per volle lading; voor de volgende meting moet de batterij eerst onder de 90 % komen. De kaart toont het midden (mediaan) per maand, trendkolom eerst, nieuw → oud.
 
-Marstek publiceert geen normaalwaarde voor het celverschil. Vanaf 0.5 vergelijkt de monitor daarom met wat normaal is voor **jouw** batterij (de eerste 3 maanden): een ⚠ bij 2× zo veel. Zie Celkalibratie hieronder.
+Marstek publiceert geen normaalwaarde voor het celverschil. Vanaf 0.5 vergelijkt Battery Capacity Pro daarom met wat normaal is voor **jouw** batterij (de eerste 3 maanden): een ⚠ bij 2× zo veel. Zie Celkalibratie hieronder.
 
-## SOC-drift (vanaf 0.5)
+## Laadniveaumeter (vanaf 0.5)
 
-**Wat is het?** De batterij weet niet precies hoe vol hij is; de laadtoestand (SOC) is een schatting die hij bijhoudt door stroom op te tellen. Kleine fouten stapelen zich op. Alleen als de batterij helemaal vol is (het laden stopt vanzelf) zet hij de teller weer recht. Gebeurt dat lang niet, dan gaat de SOC-meter steeds verder ernaast zitten: **SOC-drift**. Je merkt het aan sprongen (bijv. van 57 % naar 91 % in een minuut), aan "99 %" waarbij nog veel bijgeladen wordt, of aan een batterij die lang op 100 % blijft hangen terwijl hij ontlaadt.
+**Wat is het?** De batterij weet niet precies hoe vol hij is; de lading (SOC) is een schatting die hij bijhoudt door stroom op te tellen. Kleine fouten stapelen zich op. Alleen als de batterij helemaal vol is (het laden stopt vanzelf) zet hij de teller weer recht. Gebeurt dat lang niet, dan gaat de laadniveaumeter steeds verder ernaast zitten. Je merkt het aan sprongen (bijv. van 57 % naar 91 % in een minuut), aan "99 %" waarbij nog veel bijgeladen wordt, of aan een batterij die lang op 100 % blijft hangen terwijl hij ontlaadt.
 
-**Waarom is het belangrijk?** Met een scheve SOC-meter stopt de batterij te vroeg of te laat, en een capaciteitsmeting wordt minder zeker. Daarom krijgt een meting in de grafiek een **open stip** als de batterij in de 14 dagen ervoor niet helemaal vol is geweest (of als de cellen kouder waren dan 5 °C).
+**Waarom is het belangrijk?** Met een scheve laadniveaumeter stopt de batterij te vroeg of te laat, en een capaciteitsmeting wordt minder zeker. Daarom krijgt een meting in de grafiek een **open stip** als de batterij in de 14 dagen ervoor niet helemaal vol is geweest (of als de cellen kouder waren dan 5 °C).
 
-**Hoe meet de monitor het?**
-* **Gebeurtenis:** de laadtoestand verandert.
-* **Context:** het opgetelde DC-vermogen. Loopt de SOC meer dan 3 % harder dan de energie verklaart, dan is dat een correctie. Gaten in de gegevens, een herstart, kortstondig 0 % en sprongen die tegelijk bij een andere batterij gebeuren (dan ligt het aan de koppeling) tellen niet mee.
+**Hoe meet Battery Capacity Pro het?**
+* **Gebeurtenis:** de lading verandert.
+* **Context:** het opgetelde DC-vermogen. Loopt de lading meer dan 3 % harder dan de energie verklaart, dan is dat een correctie. Gaten in de gegevens, een herstart, kortstondig 0 % en sprongen die tegelijk bij een andere batterij gebeuren (dan ligt het aan de koppeling) tellen niet mee.
 * **Resultaat:** een **voorval** is een afwijking van 5 % of meer, of 14 dagen niet helemaal vol (terwijl Home Assistant draaide). Een voorval telt alleen als de batterij in de 14 dagen ervoor op minder dan 7 dagen helemaal vol was; een batterij die bijna elke dag vol is, corrigeert zichzelf al.
 
 **De meldladder** (termijn 45 dagen):
@@ -99,49 +107,53 @@ Marstek publiceert geen normaalwaarde voor het celverschil. Vanaf 0.5 vergelijkt
 |---|---|---|
 | 1 | niets, alleen vastgelegd | – |
 | 2 | ⚠ **Let op** | ontlaad de batterij **één keer** tot de ontlaadgrens en laad hem daarna in één keer vol, tot het laden echt stopt |
-| 3 | 🔧 **SOC-drift geconstateerd** | doe dat **twee keer** |
+| 3 | 🔧 **De laadniveaumeter klopt niet** | doe dat **twee keer** |
 
-De monitor ziet zelf wanneer je dat gedaan hebt (een ontlading tot 20 % of lager, daarna helemaal vol); de melding verdwijnt dan. Na 45 dagen zonder nieuw voorval verdwijnt hij ook vanzelf.
+Battery Capacity Pro ziet zelf wanneer je dat gedaan hebt (een ontlading tot 20 % of lager, daarna helemaal vol); de melding verdwijnt dan. Na 45 dagen zonder nieuw voorval verdwijnt hij ook vanzelf.
 
 ## Celkalibratie (vanaf 0.5)
 
 **Wat is het?** De cellen in een batterij lopen langzaam uit elkaar: de ene cel is eerder vol dan de andere. De batterij brengt ze weer gelijk (balanceren), maar alleen als hij een tijd **vol en in rust** staat. Staat hij nooit lang vol, dan wordt het celverschil groter en kan de batterij minder kwijt.
 
-**Hoe meet de monitor het?** Met de hoogste en laagste celspanning (optioneel, zie Celbalans hierboven). Wat normaal is, verschilt per batterij; de monitor neemt daarom het midden van de **eerste 3 maanden** als normaal. Een **voorval** is een celverschil van **2× normaal** of meer.
+**Hoe meet Battery Capacity Pro het?** Met de hoogste en laagste celspanning (optioneel, zie Celbalans hierboven). Wat normaal is, verschilt per batterij; de app neemt daarom het midden van de **eerste 3 maanden** als normaal. Een **voorval** is een celverschil van **2× normaal** of meer.
 
 | Wanneer | Wat je ziet | Wat te doen |
 |---|---|---|
 | 2 voorvallen achter elkaar | ⚠ **Let op** | laad de batterij vol en laat hem ongeveer **4 uur** vol staan (heeft je model een UPS-modus: zet die in de Marstek-app 4 uur aan en daarna terug naar je eigen modus) |
 | 3 voorvallen in 45 dagen | 🔧 **Celkalibratie aanbevolen** | laad vol en zet **UPS-modus 8 uur** aan (geen UPS-modus: laat hem 8 uur in de laadmodus staan), daarna terug naar je eigen modus. Kalibreren duurt lang. Blijft het celverschil daarna hoog, meld het dan via de Marstek-app |
 
-De monitor ziet zelf hoe lang de batterij vol en in rust stond (4 uur bij let op, 8 uur bij advies); de melding verdwijnt dan.
+Battery Capacity Pro ziet zelf hoe lang de batterij vol en in rust stond (4 uur bij let op, 8 uur bij advies); de melding verdwijnt dan.
 
-## Seintjes en wegklikken (vanaf 0.5)
+## Meldingen en wegklikken (vanaf 0.5)
 
-* **Waar:** op de kaart (knoppen **SOC** en **Cellen** met ⚠ of 🔧), als bericht op je telefoon (Home Assistant-app) en onder **Instellingen → Reparaties**.
+* **Waar:** op de kaart (knoppen **Laadniveaumeter** en **Cellen** met ⚠ of 🔧), als bericht op je telefoon (Home Assistant-app) en onder **Instellingen → Reparaties**.
 * **Wegklikken:** één klik is genoeg: **Wegklikken** op de kaart, in het bericht op je telefoon, of **Negeren** onder Reparaties. Dat geldt overal. De melding komt pas terug bij een nieuwe reeks voorvallen.
-* **Helemaal uit:** per batterij via het tandwiel ⚙ op de kaart → **Seintjes** (staat standaard aan). De kaart blijft de stand tonen; je krijgt alleen geen berichten meer.
-* **Gevoeligheid:** per batterij via het tandwiel ⚙ op de kaart, apart voor SOC-drift en celkalibratie: *Uit* (alleen op de kaart, nooit let op of advies), *Ruim* (SOC 8 %, cellen 3× normaal), *Normaal* (5 %, 2×, standaard) of *Extra* (3 %, 1,5×).
+* **Uitzetten:** bij **Instellingen → Meldingen** kies je welke telefoons een bericht krijgen. Onder **Meer** zet je berichten uit per type of per batterij (standaard aan). De kaart blijft de stand tonen.
+* **Gevoeligheid:** per batterij bij **Instellingen → Batterijen → Meer → Gevoeligheid**, apart voor de laadniveaumeter en de celbalans: *Uit* (alleen op de kaart, nooit let op of advies), *Ruim* (8 %, cellen 3× normaal), *Normaal* (5 %, 2×, standaard) of *Extra* (3 %, 1,5×).
 * **Extra sensoren gevonden:** celspanningen of een teller *totaal ontladen* die nog niet gebruikt worden, staan ook onder Reparaties; daar voeg je ze met één klik toe. Zie [Instellingen](02-configuration.nl.md#extra-sensoren-gevonden).
 * Voor automatiseringen: de sensoren `sensor.marstek_<id>_soc_health` en `sensor.marstek_<id>_cell_health` (ok / letop / advies), het event `marstek_capacity_monitor_advice` en de dienst `marstek_capacity_monitor.dismiss_advice`.
 
 ## Celtemperatuur (experimenteel)
 
-Optioneel. Als je de hoogste en/of laagste celtemperatuur instelt, bewaart de monitor bij elke volledige ontlading de gemiddelde celtemperatuur bij die meting. De kaart toont die per maand onder de capaciteit (bijv. *spec. 98 · 16 °C*) en in de grafiek.
+![Het venster Celtemperatuur](images/08-celtemperatuur-nl.png)
 
-Waarom: een koude batterij geeft minder af. Een lagere meting in de winter wordt dan verklaard door de temperatuur, in plaats van aangezien voor slijtage. De temperatuur is alleen context; hij verandert de gemeten capaciteit en de kleuren niet.
+*Celtemperatuur: per batterij nu, en de laagste en hoogste van de afgelopen 24 uur.*
+
+Optioneel, standaard uit. Aanzetten doe je bij **Instellingen → Experimenten → Celtemperatuur**; daar kies je ook de sensoren. Met een sensor voor de hoogste of laagste celtemperatuur bewaart Battery Capacity Pro bij elke volledige ontlading de gemiddelde celtemperatuur bij die meting. De kaart toont die per maand onder de capaciteit (bijv. *spec. 98 · 16 °C*) en in de grafiek.
+
+Een koude batterij geeft minder af. Een lage meting in de winter hoeft dus geen slijtage te zijn. De temperatuur is alleen context; hij verandert de gemeten capaciteit en de kleuren niet. Achter de **(i)** in het venster staat waarom de temperatuur handig is en waarom dit een experiment is.
 
 Alleen **cel**temperaturen horen hier. Sommige koppelingen geven MOSFET-temperaturen (van de schakeltransistors) door als "celtemperatuur"; de scan stelt nooit sensoren voor met *mos*, *internal* of *board* in de naam. Bij Venus E v1/v2 zijn hoogste en laagste celtemperatuur meestal gelijk. Dat komt door een beperking in de firmware, niet door de meting zelf.
 
-Daarom houdt de monitor de temperatuur die hij gebruikt ook over een periode bij (vanaf 3.1.0). In het instellingenvenster, tabblad Experiment, staat naast *Nu* de laagste en hoogste temperatuur van de afgelopen 24 uur, bijvoorbeeld *Nu 12 °C · via EMS · afgelopen 24 uur: laagste 9 °C, hoogste 17 °C*; bij minder dan een halve dag aan gegevens staat er *nog niet genoeg gegevens*. Dat werkt met het EMS en met je eigen sensor, en het venster van 24 uur wordt bewaard, dus een herstart maakt het niet leeg. Het rapport van de app (knop **Rapport** in de knoppenrij) heeft per batterij een tabel **Celtemperatuur per dag**: de laagste en hoogste per kalenderdag, nieuwste eerst, de laatste 14 dagen. Batterijen waarvan de hoogste en laagste cel echt verschillen houden beide sensoren en de regels daarvoor, zoals eerst.
+Daarom houdt Battery Capacity Pro de temperatuur die hij gebruikt ook over een periode bij (vanaf 3.1.0). De knop **Celtemperatuur** in de knoppenrij opent een venster met per batterij *Nu*, *Laagste 24 uur* en *Hoogste 24 uur*, en waar de temperatuur vandaan komt (*via EMS* of *eigen meting*); bij minder dan een halve dag aan gegevens staat er *nog niet genoeg gegevens*. Dat werkt met het EMS en met je eigen sensor, en het venster van 24 uur wordt bewaard, dus een herstart maakt het niet leeg. Het rapport van de app (knop **Rapport** in de knoppenrij) heeft per batterij een tabel **Celtemperatuur per dag**: de laagste en hoogste per kalenderdag, nieuwste eerst, de laatste 14 dagen. Batterijen waarvan de hoogste en laagste cel echt verschillen houden beide sensoren en de regels daarvoor, zoals eerst.
 
 ## Grafiek
 
-Onder de status staan drie knopjes: **Grafiek · SOC · Cellen**, en rechts een tandwiel voor de instellingen. *Grafiek* komt op de plek van de capaciteiten (nog eens drukken = terug), zodat de kaart even hoog blijft; *SOC* en *Cellen* openen als venster midden op het scherm. De grafiek (oud → nieuw, van links naar rechts) toont de meest recente 3 jaar en verder alleen:
+Onder de status staan de knoppen **Grafiek · Laadniveaumeter · Cellen · Rapport**, en rechts een tandwiel voor de instellingen. *Grafiek* komt op de plek van de capaciteiten (nog eens drukken = terug), zodat de kaart even hoog blijft; *Laadniveaumeter*, *Cellen* en *Rapport* openen als venster midden op het scherm. De grafiek (oud → nieuw, van links naar rechts) toont de meest recente 3 jaar en verder alleen:
 
 * **●** gemeten, geijkt
 * **○** minder betrouwbaar: in de 14 dagen vóór de meting niet helemaal vol, of cellen kouder dan 5 °C
 * **grijze stippellijn**: verwacht volgens specificatie
 * **rode stippellijn**: melden bij de fabrikant (75 % bij Marstek; bij een ander merk het eindpercentage van die fabrikant)
 
-Ga met de muis over een stip voor het getal, de celtemperatuur en waarom hij minder betrouwbaar is. Het venster **SOC** toont per maand *Dagen tot 100 % geladen* en *SOC-meter klopte* (✓ of ⚠ met hoeveel hij ernaast zat); **Cellen** toont *Cellen in balans* (celverschil in mV, ⚠ vanaf de grens die bij de gevoeligheid hoort). De details van elke ⚠-maand staan onder de tabel. Een dag tot 100 % geladen ijkt de SOC-meter; dat is geen capaciteitsmeting. Een meting telt pas na een volledige ontlading, zie *Volledige ontladingen gemeten* in het rapport. Zie [06 – Dashboard en galerij](06-dashboard-gallery.nl.md) voor de kaart genummerd uitgelegd.
+Ga met de muis over een stip voor het getal, de celtemperatuur en waarom hij minder betrouwbaar is. Het venster **Laadniveaumeter** toont per maand *Dagen tot 100 % geladen* en *Laadniveaumeter klopte* (✓ of ⚠ met hoeveel hij ernaast zat); **Cellen** toont *Cellen in balans* (celverschil in mV, ⚠ vanaf de grens die bij de gevoeligheid hoort). De details van elke ⚠-maand staan onder de tabel. Een dag tot 100 % geladen ijkt de laadniveaumeter; dat is geen capaciteitsmeting. Een meting telt pas na een volledige ontlading, zie *Volledige ontladingen gemeten* in het rapport. Zie [06 – Dashboard en galerij](06-dashboard-gallery.nl.md) voor de kaart genummerd uitgelegd.

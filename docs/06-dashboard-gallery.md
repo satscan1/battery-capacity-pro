@@ -19,58 +19,86 @@ The battery card is made for **one third of the width**: three batteries side by
 | 6 | Overview two thirds wide, then 3 + 3 |
 | 7 to 9 | Overview two thirds wide, then rows of three (3 + 3 + 1 / 3 + 3 + 2 / 3 + 3 + 3) |
 
-From 3 batteries on, one third next to the overview is free for a card of your own. If you leave it empty, Home Assistant moves the first battery up next to the overview; to start the batteries on a new row, put a card there (the one-click dashboard and the ready-made dashboards use a text card "Free spot"; the gallery shows the Dutch "Vrije plek").
+From 3 batteries on, one third next to the overview is free for a card of your own. If you leave it empty, Home Assistant moves the first battery up next to the overview; to start the batteries on a new row, put a card there (the one-click dashboard and the ready-made dashboards use a text card "Free spot").
 
-The [one-click dashboard](01-installation.md#quickest-way-dashboard-in-one-click) uses this layout by itself. For button-card there are [ready-made dashboards](01-installation.md#ready-made-dashboard-with-button-card), one per number of batteries.
+The [one-click dashboard](01-installation.md#quickest-way-dashboard-in-one-click) uses this layout by itself. The dashboard **BattCap Pro** in the sidebar has a layout of its own: there the overview is over the full width, with the batteries below it and without a free spot. For button-card there are [ready-made dashboards](01-installation.md#ready-made-dashboard-with-button-card), one per number of batteries.
 
 Arranging it yourself? Use Home Assistant's standard **Sections** layout. An example is in [`dashboard/button-card/layout-sections.yaml`](../dashboard/button-card/layout-sections.yaml). Give each card a width with `grid_options`: in a section three columns wide, `columns: 12` is one third and `columns: 24` is two thirds. With 4 batteries use `columns: 18` per battery.
 
 ## The button row (from 2.0.0)
 
-![Overview: button row and overview](images/01-overzicht-en.png)
+![The button row and the overview](images/01-overzicht-en.png)
 
-The one-click dashboard and the dashboard in the sidebar show a button row at the top. In your own dashboard: **Add card** → search **Marstek** → *Battery Capacity Pro (button row)*. The ready-made button-card dashboards do not have it. The screenshots on this page were made before 2.0.0 and do not show it.
+The one-click dashboard and the dashboard in the sidebar show a button row at the top. In your own dashboard: **Add card** → search **Marstek** → *Battery Capacity Pro (button row)*. The ready-made button-card dashboards do not have it. The screenshots in the gallery show the dashboard in the sidebar; they are in Dutch.
 
 | In the row | What it does |
 |---|---|
 | **Connect to EMS** | The switch of the [EMS connection](01-installation.md#ems-connection), with its state and the [status dot](01-installation.md#the-status-dot). Off by default. |
-| **Report** | Choose a battery, then a full back-up (administrator only), anonymous to share, or for Marstek. |
-| **Settings** | The settings window of a battery. Someone who is not an administrator gets the screen of Home Assistant. |
-| **Add battery** | Administrator only. Opens the form to add a battery. A blue dot: a battery is found that is not measured yet; the **(i)** names it. |
-| **Feedback** | Administrator only. A window with three links: a new device (the profiles repository), a problem or a wish (the issues of the repository) and Discord. Nothing is sent; each link only opens a page. |
-| **Discord** | A link to Discord, for questions and chat. For everyone. |
-| **Experiment** | Administrator only. The tab Experiment of the settings window. |
+| **Report** | One [report of the whole app](#report). |
+| **Guide** | A page of its own with an explanation in plain words: how the measuring works, what the colours mean and what to do when something stands out. At the top you choose another language, with **Back** you return to the dashboard. In your own dashboard this button is only there when Battery Capacity Pro is in the sidebar too: that is where the page is. |
+| **Settings** | The window [Settings](02-configuration.md#the-window-settings), with the search field, **Check my installation** and four tiles. |
+| **Add battery** | Only for an administrator. Opens the form to add a battery. An orange dot: a battery was found that is not measured yet. The button then opens the tile **Batteries**, with that battery at the top. |
+| **Report something** | [Report](#report-something) a bug, a wish or a new device. |
+| **Discord** | A link to Discord, for questions and chat. |
+| **Cell temperature** | Only when this experiment is on. Per battery the temperature now, and the lowest and highest of the past 24 hours. See [How it works](03-how-it-works.md#cell-temperature-experimental). |
 | **New version — tap to refresh** | Only when the page still runs an older card. |
 | Date and code | Which card the page runs. |
 
-**Report**, **Settings** and **Experiment** appear once there is a battery.
+**Report**, **Settings** and **Cell temperature** appear once there is a battery.
+
+Behind the title of the overview, a battery card, the chart and the windows there is a blue **(i)**. Tap it to read what you see. The ready-made button-card dashboards do not have the button row and the (i).
+
+### Report
+
+The button **Report** in the button row opens a window. **Open report** makes one report of the whole app in a new tab. It is made the moment you open it; nothing is stored. Only an administrator can open it. It holds names and sensor names: read it before you share it.
+
+![The window Report](images/07-rapport-en.png)
+
+*The button Report: one report of the whole app.*
+
+The report of one battery, to share or for the manufacturer, is on the [card of that battery](#the-battery-card).
+
+### Report something
+
+![The window Report something](images/06-melden-en.png)
+
+*Report something: choose what you want to report and how you share it.*
+
+1. Choose **Bug**, **Wish** or **New device** and write down what you want to report.
+2. At **When?** choose **Now** or **Date and time**.
+3. **Add the details for the developer** adds versions, the model and the measured capacity of your batteries, what is not right, and whether the EMS is on. There are no names or addresses in it. With **Read everything that goes along** you read it first.
+4. Choose how you share it: **Open on GitHub**, **Copy for Discord** or **Save as a file**.
+
+Battery Capacity Pro never sends anything itself. On GitHub you press send yourself; you need a free account for that, and everybody can read your report.
 
 ## The battery card
 
-![Battery card with chart](images/03-kaart-marstek-en.png)
+![Battery card](images/03-kaart-marstek-en.png)
 
 ![Battery card with numbers](../screenshots/gallery/card-numbered-en.png)
 
 1. **Status**: *Good*, *Below spec*, *Report to the manufacturer* or *Collecting data*. The colour follows the latest measurement.
-2. **Is the monitor working?** Green: working, with the number of full discharges measured. Blue: still collecting data. Orange or red: no new data, or a sensor is missing. While collecting data or during a full discharge, a second line tells the next step; otherwise point at the line to see it.
-3. **Chart · SOC · Cells**: press *Chart* to see the chart in place of the capacities (press again to go back); the card keeps its height. *SOC* and *Cells* open a window in the middle of the screen; ✕ or a click next to it closes it. A ⚠ (attention) or 🔧 (advice) on *SOC* or *Cells* means: look inside. *Cells* only appears when the cell voltages are filled in.
-4. **Settings** (gear): opens the settings window of this battery, with the tabs Standard and Experiment (from 1.0.0). See [Configuration](02-configuration.md).
+2. **Does the measuring work?** Green: working, with the number of full discharges measured. Blue: still collecting data. Orange or red: no new data, or a sensor is missing. While collecting data or during a full discharge, a second line tells the next step; otherwise point at the line to see it.
+3. **Chart · Charge level meter · Cells · Report**: press *Chart* to see the chart in place of the capacities (press again to go back); the card keeps its height. The other buttons open a window in the middle of the screen; **Back**, ✕ or a click next to it closes it. A ⚠ (attention) or 🔧 (advice) on *Charge level meter* or *Cells* means: look inside. *Cells* only appears when the cell voltages are filled in.
+4. **Settings** (gear): opens the tile **Batteries** at this battery. See [Configuration](02-configuration.md).
 5. **Three capacities**: *Rated* (on the type plate), *Usable* (rated minus the reserve the battery keeps) and *Measured* (what really comes out now, and what percentage of usable that is).
-6. **Bar**: the measured capacity, with a white mark for the manufacturer spec and a red mark at 75 %.
-7. **Margin**: how far above (+) or below (−) the manufacturer spec you are, with the cycles and the age. Point at it for the spec in kWh and where the cycles before monitoring come from.
+6. **Bar**: the measured capacity, with a mark for the manufacturer spec and a red mark at 75 %.
+7. **Margin**: how far above (+) or below (−) the manufacturer spec you are, with the cycles and the age. Point at it for the spec in kWh and where the cycles from before measuring come from.
 8. **Last full charge and last full discharge** and the version of the card. When a full discharge (≥ 95 % → ≤ 15 %) after the last counted one was not counted, an orange line says so, with the reason: Home Assistant restarted, no power value received, or measurement interrupted (from 2.0.0).
 
 **The chart** shows the most recent 3 years. Each dot is one month: how much of the usable capacity was left. ● measured, calibrated · ○ less reliable (not completely full in the 14 days before, or cells colder than 5 °C) · grey dashed line: expected per spec · red dashed line: report to Marstek (75 %). Point at a dot for the value, the spec and the cell temperature that month.
 
-**SOC and Cells** answer *Is my SOC meter still right?* (per month *Days charged to 100 %* and *SOC meter was right*) and *Are my cells still in balance?* (cell spread per month). With attention or advice the window shows what to do and a **Dismiss** button. See [How it works](03-how-it-works.md#soc-drift-from-05).
+**Charge level meter and Cells** answer *Is my charge level meter still right?* (per month *Days charged to 100 %* and *Charge level meter was right*) and *Are my cells still in balance?* (cell spread per month). With attention or advice the window shows what to do and a **Dismiss** button. An administrator also has the button **Settings ›** there, which goes to the setting that goes with it. See [How it works](03-how-it-works.md#charge-level-meter-from-05).
 
-If you linked sensors for the highest and lowest cell voltage, the **cell spread after full charge** is in the **Cells** panel (until 0.4 it was below the trend).
+If you linked sensors for the highest and lowest cell voltage, the **cell spread after full charge** is in the window **Cells**.
+
+**Report** opens the window *Report and back-up*: a **Full back-up** (administrator only), **Anonymous to share**, or a report for the manufacturer, with the name of the brand (for example *For Marstek*).
 
 ## The overview
 
 The overview lists all batteries (up to 9):
 
-- **Battery**: with ✓ (monitor working), ⏳ (collecting data) or ⚠ (check the connection). From 0.5 also ⚠ (attention) or 🔧 (advice) for SOC drift or cell calibration; point at it for which one, and open the card of that battery.
+- **Battery**: with ✓ (measuring works), ⏳ (collecting data) or ⚠ (check the connection). From 0.5 also ⚠ (attention) or 🔧 (advice) for the charge level meter or the cell calibration; point at it for which one, and open the card of that battery.
 - **Trend**: ▲ rising, ▬ stable, ▼ falling over the months shown.
 - **Now**: the latest measurement.
 - **Months**, new to old: large number = measured, small number = spec for that month.
@@ -84,7 +112,7 @@ Each of the six demo batteries shows a different situation:
 
 | Battery | Situation |
 |---|---|
-| Demo 1 | 4 years old, good; outside, so open dots in winter; SOC meter clearly off twice: ⚠ attention on SOC |
+| Demo 1 | 4 years old, good; outside, so open dots in winter; charge level meter clearly off twice: ⚠ attention on Charge level meter |
 | Demo 2 | 1.6 years old, good, with cell spread: 🔧 cell calibration advised |
 | Demo 3 | Just installed: collecting data for the first measurement |
 | Demo 4 | 6.5 years old, below spec (orange) |
