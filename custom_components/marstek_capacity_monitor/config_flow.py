@@ -855,6 +855,9 @@ class MarstekCapacityOptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        from .indeling_ws import nu_bewaren
+
+        nu_bewaren(self.hass, self.config_entry.entry_id)  # what the window with the tiles still gathers goes in first
         return self.async_show_menu(
             step_id="init", menu_options=["settings", "sensors", "ems", "restore"]
         )

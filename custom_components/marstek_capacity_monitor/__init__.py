@@ -128,7 +128,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     from .demo import SCENARIOS
 
-    hass.services.async_register(
+    async_register_admin_service(  # only for an administrator: it adds a battery and sends messages
+        hass,
         DOMAIN,
         SERVICE_DEMO,
         _demo,
@@ -140,6 +141,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     from .settings_ws import async_register as _register_settings
 
     await _register_settings(hass)
+    # The settings for the whole app, and the window with the tiles that changes everything at once
+    from .app_instellingen import async_setup_app
+    from .indeling_ws import async_register as _register_tiles
+
+    await async_setup_app(hass)
+    _register_tiles(hass)
     hass.http.register_view(ReportView())
     hass.http.register_view(AppReportView())
     hass.http.register_view(BackupView())
@@ -226,15 +233,15 @@ class AppReportView(HomeAssistantView):
 
 REFRESH_NOTICE = {
     "nl": ("BattCap Pro: vernieuw de pagina",
-           "De monitor is net toegevoegd. Vernieuw de pagina één keer om **BattCap Pro** te openen: "
+           "Battery Capacity Pro is net toegevoegd. Vernieuw de pagina één keer om **BattCap Pro** te openen: "
            "in een browser met **Ctrl+F5**, in de Home Assistant-app door de app helemaal te sluiten en opnieuw te openen. "
            "Anders zie je de melding *Timeout waiting for strategy element*. Dit is alleen de eerste keer nodig."),
     "de": ("BattCap Pro: Seite neu laden",
-           "Der Monitor wurde gerade hinzugefügt. Lade die Seite einmal neu, um **BattCap Pro** zu öffnen: "
+           "Battery Capacity Pro wurde gerade hinzugefügt. Lade die Seite einmal neu, um **BattCap Pro** zu öffnen: "
            "im Browser mit **Strg+F5**, in der Home-Assistant-App, indem du die App ganz schließt und neu öffnest. "
            "Sonst erscheint die Meldung *Timeout waiting for strategy element*. Das ist nur beim ersten Mal nötig."),
     "en": ("BattCap Pro: refresh the page",
-           "The monitor was just added. Refresh the page once to open **BattCap Pro**: "
+           "Battery Capacity Pro was just added. Refresh the page once to open **BattCap Pro**: "
            "in a browser with **Ctrl+F5**, in the Home Assistant app by closing the app completely and opening it again. "
            "Otherwise you see the message *Timeout waiting for strategy element*. This is only needed the first time."),
 }
@@ -390,4 +397,11 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """The settings of a battery were stored. Only what the measuring uses starts it again; the rest is taken over while it runs."""
+    if hass.is_stopping or hass.config_entries.async_get_entry(entry.entry_id) is None:
+        return
+    monitor = getattr(entry, "runtime_data", None)
+    if isinstance(monitor, BatteryMonitor) and monitor.entry is entry and not monitor.settings_changed():
+        async_update_sidebar(hass)
+        return
     await hass.config_entries.async_reload(entry.entry_id)

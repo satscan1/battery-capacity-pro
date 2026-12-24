@@ -25,7 +25,7 @@ SIGN = {"bad": "⛔ ", "wr": "⚠ "}
 CSS = (
     X._CSS
     + ".chips a.wr{border-color:var(--wr);color:var(--wr)}.chips a.bad{border-color:var(--bad);color:var(--bad)}"
-    ".stl{list-style:none;margin:0;padding:0}.stl li{margin:6px 0}.stl a.go{margin-left:8px;color:var(--ac)}"
+    ".stl{list-style:none;margin:0;padding:0}.stl li{margin:6px 0}.stl a.go{margin-left:8px;color:var(--lk)}"
     ".bat{margin-top:14px;border:1px solid var(--ln);border-radius:12px;padding:0 14px 14px}.bat>summary{cursor:pointer;font-weight:600;font-size:16px;padding:12px 0 0}"
     ".bat>summary .r{font-weight:400;font-size:14px}h3{font-size:15px;margin:20px 0 8px}"
     ".collapsed .x{display:none}button.more{margin-top:10px;padding:6px 12px}"
@@ -39,9 +39,9 @@ T: dict[str, dict[str, Any]] = {
         "trend_soc": "trend afwijking", "all": "Toon alles ({n})", "less": "Toon minder", "measured": "gemeten", "about": "Over dit rapport",
         "about_text": "Dit rapport is gemaakt op het moment dat je het opende; er wordt niets bewaard. Het bevat de namen van je batterijen en sensoren: lees het na voordat je het deelt. "
                       "Het is geen back-up: die maak je per batterij, met de knop Rapport op de kaart van de batterij.",
-        "down": "De monitor van deze batterij draait niet.", "missing": "Een sensor is niet beschikbaar: {x}.", "stale": "Er komen geen nieuwe meetwaarden binnen.",
+        "down": "Battery Capacity Pro draait niet voor deze batterij.", "missing": "Een sensor is niet beschikbaar: {x}.", "stale": "Er komen geen nieuwe meetwaarden binnen.",
         "critical": "De capaciteit ligt onder de rode grens.", "attention": "De capaciteit ligt onder de specificatie.", "check_model": "Controleer of het model klopt.",
-        "check_power": "Controleer de vermogensensor.", "soc": "SOC-drift", "cells": "Celkalibratie", "ems": "Een gedeelde waarde (EMS) is niet in orde: {x}.",
+        "check_power": "Controleer de vermogensensor.", "soc": "Laadniveaumeter", "cells": "Celkalibratie", "ems": "Een gedeelde waarde (EMS) is niet in orde: {x}.",
         "ems_state": {"geblokkeerd": "geblokkeerd", "gefaald": "fout"}, "ems_key": {"capaciteit": "capaciteit", "cycli": "cycli"}, "no_cells": "Er zijn geen celsensoren gekozen.",
         "state": {"measuring": "meet", "collecting": "verzamelt gegevens", "no_recent_data": "geen recente gegevens", "sensor_missing": "sensor niet beschikbaar"},
         "phase": {"full_discharge_running": "volledige ontlading loopt", "ready": "klaar voor een volledige ontlading", "waiting_full_charge": "wacht op een volle lading"},
@@ -52,9 +52,9 @@ T: dict[str, dict[str, Any]] = {
         "trend_soc": "trend deviation", "all": "Show all ({n})", "less": "Show less", "measured": "measured", "about": "About this report",
         "about_text": "This report was made the moment you opened it; nothing is stored. It holds the names of your batteries and sensors: read it before you share it. "
                       "It is not a back-up: you make that per battery, with the button Report on the card of the battery.",
-        "down": "The monitor of this battery is not running.", "missing": "A sensor is not available: {x}.", "stale": "No new values are coming in.",
+        "down": "Battery Capacity Pro is not running for this battery.", "missing": "A sensor is not available: {x}.", "stale": "No new values are coming in.",
         "critical": "The capacity is below the red line.", "attention": "The capacity is below the specification.", "check_model": "Check whether the model is right.",
-        "check_power": "Check the power sensor.", "soc": "SOC drift", "cells": "Cell calibration", "ems": "A shared value (EMS) is not fine: {x}.",
+        "check_power": "Check the power sensor.", "soc": "Charge level meter", "cells": "Cell calibration", "ems": "A shared value (EMS) is not fine: {x}.",
         "ems_state": {"geblokkeerd": "blocked", "gefaald": "error"}, "ems_key": {"capaciteit": "capacity", "cycli": "cycles"}, "no_cells": "No cell sensors have been chosen.",
         "state": {"measuring": "measuring", "collecting": "collecting data", "no_recent_data": "no recent data", "sensor_missing": "sensor not available"},
         "phase": {"full_discharge_running": "a full discharge is running", "ready": "ready for a full discharge", "waiting_full_charge": "waiting for a full charge"},
@@ -65,9 +65,9 @@ T: dict[str, dict[str, Any]] = {
         "trend_soc": "Trend Abweichung", "all": "Alles zeigen ({n})", "less": "Weniger zeigen", "measured": "gemessen", "about": "Über diesen Bericht",
         "about_text": "Dieser Bericht wurde beim Öffnen erstellt; es wird nichts gespeichert. Er enthält die Namen deiner Batterien und Sensoren: lies ihn, bevor du ihn teilst. "
                       "Er ist kein Backup: das machst du pro Batterie, mit dem Knopf Bericht auf der Karte der Batterie.",
-        "down": "Der Monitor dieser Batterie läuft nicht.", "missing": "Ein Sensor ist nicht verfügbar: {x}.", "stale": "Es kommen keine neuen Messwerte an.",
+        "down": "Battery Capacity Pro läuft für diese Batterie nicht.", "missing": "Ein Sensor ist nicht verfügbar: {x}.", "stale": "Es kommen keine neuen Messwerte an.",
         "critical": "Die Kapazität liegt unter der roten Grenze.", "attention": "Die Kapazität liegt unter der Herstellerangabe.", "check_model": "Prüfe, ob das Modell stimmt.",
-        "check_power": "Prüfe den Leistungssensor.", "soc": "SOC-Drift", "cells": "Zellkalibrierung", "ems": "Ein geteilter Wert (EMS) ist nicht in Ordnung: {x}.",
+        "check_power": "Prüfe den Leistungssensor.", "soc": "Ladestandsanzeige", "cells": "Zellkalibrierung", "ems": "Ein geteilter Wert (EMS) ist nicht in Ordnung: {x}.",
         "ems_state": {"geblokkeerd": "blockiert", "gefaald": "Fehler"}, "ems_key": {"capaciteit": "Kapazität", "cycli": "Zyklen"}, "no_cells": "Es wurden keine Zellsensoren gewählt.",
         "state": {"measuring": "misst", "collecting": "sammelt Daten", "no_recent_data": "keine aktuellen Daten", "sensor_missing": "Sensor nicht verfügbar"},
         "phase": {"full_discharge_running": "eine volle Entladung läuft", "ready": "bereit für eine volle Entladung", "waiting_full_charge": "wartet auf eine volle Ladung"},
@@ -126,7 +126,7 @@ def problems(item: dict[str, Any], lang: str) -> list[tuple[str, str]]:
 
 
 def _parts(export: dict[str, Any], lang: str, temp_days: list[dict[str, Any]] | None = None) -> dict[str, str]:
-    """The parts of one battery, as HTML. ``temp_days``: the lowest and highest temperature per calendar day, newest first."""
+    """The parts of one battery, as HTML. ``temp_days``: the lowest and highest temperature per calendar day, newest first (klus 9)."""
     t, L = T[lang], X._L[lang]
     K = L["k"]
     n = lambda x, d=1: X._num(x, d, lang)  # noqa: E731
@@ -147,10 +147,11 @@ def _parts(export: dict[str, Any], lang: str, temp_days: list[dict[str, Any]] | 
 
     caps = [X._capacity(r, bat) for r in full]
     pcts = [c / float(bat.get("usable_kwh") or 1) * 100 if c else None for c in caps]
-    arrows = _trends(pcts, True, 0.5)
+    counted = iter(_trends([p for p, r in zip(pcts, full) if not X.stood_too_long(r, p)], True, 0.5))  # one that does not count is no step in the trend
+    arrows = [trend(None, None, True, 0.5) if X.stood_too_long(r, p) else next(counted) for p, r in zip(pcts, full)]
     out["meas"] = _table(head(L["th_meas"], t["trend"]), [
-        [X._date(r.get("ts"), lang, True), arrows[i], f'{n(r.get("soc_start"), 0)} → {n(r.get("soc_end"), 0)} %', f'{n(r.get("e_dc_kwh"), 3)} kWh', f"{n(caps[i], 2)} kWh",
-         n(pcts[i]), temp(r), L["rel"]["no"] if (r.get("edge_ratio") or 0) >= 2 else L["rel"]["yes"]]
+        [X._date(r.get("ts"), lang, True), arrows[i], f'{n(r.get("soc_start"), 0)} → {n(r.get("soc_end"), 0)} %', f'{n(X.worked({"e_dc_kwh": 0, **r})[0], 3)} kWh', f"{n(caps[i], 2)} kWh",
+         n(pcts[i]), temp(r), X._counts(r, pcts[i], L)]
         for i, r in enumerate(full)], t) if full else none
 
     level = lambda word, part: f'<p>{word}: <b>{escape(str(L["level"].get(part.get("level", "ok"), part.get("level"))))}</b></p>'  # noqa: E731

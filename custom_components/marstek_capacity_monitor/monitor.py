@@ -50,11 +50,13 @@ from .calc import (
     evaluate_cells,
     is_full_charge,
     is_full_discharge,
+    left_out,
     prune_records,
     measurement_phase,
     replay_history,
     to_mv,
 )
+from .app_instellingen import phones_for
 from .const import (
     CONF_B2500_CURRENT,
     CONF_B2500_VOLTAGE,
@@ -88,6 +90,7 @@ from .const import (
     CONF_PURCHASE_DATE,
     CONF_RESERVE_KWH,
     CONF_SOC_ENTITY,
+    CONF_RED_OWN,
     CONF_RED_PCT,
     CONF_TOLERANCE_PCT,
     CONF_WARRANTY_YEARS,
@@ -100,6 +103,7 @@ from .const import (
     SIGNAL_UPDATE,
     SIGN_AUTO,
     IDLE_POWER_W,
+    LIVE_OPTIONS,
     IMPLAUSIBLE_CLEAR_S,
     MAX_PLAUSIBLE_POWER_W,
     STALE_SECONDS,
@@ -131,9 +135,15 @@ def red_pct_of(entry: ConfigEntry) -> float:
     of its own manufacturer: the line to report at is the one of that manufacturer, not the one of Marstek. Marstek and a value the
     user set (anything but the standard) stay as they are."""
     red = float(entry_setting(entry, CONF_RED_PCT))
-    if entry.data.get(CONF_PROFILE) and red == float(DEFAULTS[CONF_RED_PCT]):
+    if entry.data.get(CONF_PROFILE) and red == float(DEFAULTS[CONF_RED_PCT]) and not entry_setting(entry, CONF_RED_OWN):
         return float(entry_setting(entry, CONF_CYCLE_EOL))
     return red
+
+
+def measuring_settings(entry: ConfigEntry) -> dict[str, Any]:
+    """Everything of a battery that the measuring was started with. Messages and side bar are left out: they can change while it runs."""
+    values = {**DEFAULTS, **entry.data, **entry.options}
+    return {"title": entry.title, **{k: v for k, v in values.items() if k not in LIVE_OPTIONS}}
 
 
 def spec_from_entry(entry: ConfigEntry) -> BatterySpec:
@@ -223,6 +233,7 @@ class BatteryMonitor:
         self.hass = hass
         self.entry = entry
         self.spec = spec_from_entry(entry)
+        self.started_with = measuring_settings(entry)
         self.soc_entity: str = entry.data[CONF_SOC_ENTITY]
         self.power_entity: str = entry.data[CONF_POWER_ENTITY]
         self.sign_mode: str = entry_setting(entry, CONF_POWER_SIGN) or SIGN_AUTO
@@ -250,7 +261,7 @@ class BatteryMonitor:
         self.temp_source: str | None = None
         self.temp_kind: str | None = None
         self._temp_sources: deque[tuple[float, str]] = deque(maxlen=2880)  # (ts, source), next to _temps
-        # The temperature the monitor uses (the highest one, else the lowest) over a period (3.1.0): a sliding window of 24 hours as
+        # The temperature the monitor uses (the highest one, else the lowest) over a period (3.1.0, klus 9): a sliding window of 24 hours as
         # [start of 5 minutes, lowest, highest], and per calendar day [lowest, highest]. Both are stored, so a restart does not empty them.
         self._temp_window: list[list[float]] = []
         self.temp_days: dict[str, list[float]] = {}
@@ -259,6 +270,8 @@ class BatteryMonitor:
         self.cell_result: dict[str, Any] = evaluate_cells([])
         self.status: dict[str, Any] = {}
         self._history_until: float | None = None
+        # 24-12-2026: standing still does not count, and old measurements of more than 24 hours above 110 % are left out. A back-up is made once, before that.
+        self._still_backup = True
         self._seed_task = None
         self._store: Store = MonitorStore(
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"
@@ -426,9 +439,23 @@ class BatteryMonitor:
         self._temp_window = _clean_window(data.get("temp_window"))
         self.temp_days = _clean_days(data.get("temp_days"))
 
+    async def _backup_before_still(self, data: dict[str, Any]) -> None:
+        """The first start with the rule about standing still: a back-up of what is stored, before anything is calculated with it. When it
+        fails the start goes on (nothing is thrown away) and the next start tries again."""
+        self._still_backup = bool(data.get("still_backup"))
+        if self._still_backup or self.entry.data.get(CONF_BATTERY_ID) == "demo":
+            return
+        try:
+            await self.async_write_backup(data, "before-update-standstill")
+        except Exception:  # noqa: BLE001 - a failed back-up must never stop the start
+            _LOGGER.exception("%s: back-up before the update failed", self.entry.title)
+            return
+        self._still_backup = True
+
     async def async_start(self) -> None:
         data = await self._store.async_load()
         if data:
+            await self._backup_before_still(data)
             self._apply(data)
             self.health.after_restart()
             # HA was down: a short gap (<= 10 min) is bridged with the average
@@ -767,6 +794,21 @@ class BatteryMonitor:
 
     # -- helpers ------------------------------------------------------------
 
+    @callback
+    def settings_changed(self) -> bool:
+        """The settings of this battery were stored. True: something the measuring uses changed, so it has to start again. Otherwise the
+        messages follow the switch here, exactly as they would after a new start, and the measuring goes on."""
+        if measuring_settings(self.entry) != self.started_with:
+            return True
+        notify = bool(entry_setting(self.entry, CONF_NOTIFY))
+        if notify != self.notify:
+            self.notify = notify
+            if not notify:
+                for kind in (KIND_SOC, KIND_CELLS):
+                    self._clear_issue(kind)
+            self._recalculate()
+        return False
+
     def _new_tracker(self, state: dict[str, Any] | None = None) -> SwingTracker:
         auto = self.sign_mode == SIGN_AUTO
         tracker = SwingTracker(state, auto_sign=auto)
@@ -801,6 +843,7 @@ class BatteryMonitor:
             "cell_records": self.cell_records,
             # set while the one-time history check has not finished yet
             "history_until": self._history_until,
+            "still_backup": self._still_backup,
             "health": self.health.s,
             "soc_events": self.soc_events,
             "full_days": self.full_days,
@@ -901,6 +944,12 @@ class BatteryMonitor:
     def check_model_issue_id(self) -> str:
         return f"check_model_{self.entry.entry_id}"
 
+    def _maker(self) -> str | None:
+        """For the texts of the messages: None for a Marstek (only then its app and its models are named), else the brand, or empty when it is not known."""
+        from .profiles_update import other_maker  # noqa: PLC0415
+
+        return other_maker(self)
+
     def _check_model_issue(self) -> None:
         """About half of the set capacity measured: ask whether the model is
         right (a Venus C set up as a Venus E), under Settings -> Repairs."""
@@ -916,7 +965,7 @@ class BatteryMonitor:
             is_fixable=False,
             is_persistent=False,
             severity=ir.IssueSeverity.WARNING,
-            translation_key="check_model",
+            translation_key="check_model" if self._maker() is None else "check_model_other",
             translation_placeholders={
                 "name": self.entry.title,
                 "pct": f"{self.result.get('measured_pct') or 0:.1f}".replace(".", dec),
@@ -1053,7 +1102,7 @@ class BatteryMonitor:
             "en": f"{self.entry.title}: capacity {pct} %, {self.result.get('red_count')} measurements in a row below the red line of {red} %. {todo}",
             "de": f"{self.entry.title}: Kapazität {pct} %, {self.result.get('red_count')} Messungen in Folge unter der roten Linie von {red} %. {todo}",
         }[lang]
-        for name in self._phones():
+        for name in phones_for(self.hass, self._phones(), "critical"):
             self.hass.async_create_task(
                 self.hass.services.async_call(
                     "notify", name,
@@ -1092,7 +1141,7 @@ class BatteryMonitor:
     def _phone(self, kind: str, text: str | None, since: float | None = None) -> None:
         """Send (text) or remove (None) the message on every phone with the app."""
         lang = advice.lang_of(self.hass.config.language)
-        for name in self._phones():
+        for name in self._phones() if text is None else phones_for(self.hass, self._phones(), kind):  # taking a message away: from every phone, also one that was left out since
             if text is None:
                 data = {"message": "clear_notification", "data": {"tag": self._tag(kind)}}
             else:
@@ -1154,7 +1203,7 @@ class BatteryMonitor:
     def _ensure_issue(self, kind: str, level: str, since: float, res: dict[str, Any]) -> str:
         """Create (or keep) the message under Settings -> Repairs; returns its text."""
         text = advice.message(
-            kind, level, self.entry.title, res, self.model, self.hass.config.language
+            kind, level, self.entry.title, res, self.model, self.hass.config.language, self._maker()
         )
         issue = self._issue_id(kind, since)
         if self._issues.get(kind) not in (None, issue):
@@ -1299,7 +1348,7 @@ class BatteryMonitor:
             if st is None or st.state in BAD_STATES
         ]
         ages = [a for a in (self._age_s(soc_s, now), self._age_s(pow_s, now)) if a is not None]
-        full = sum(1 for r in self.records if is_full_discharge(r))
+        full = sum(1 for r in self.records if is_full_discharge(r) and not left_out(self.spec, r))
         if missing:
             state = STATUS_SENSOR_MISSING
         elif (

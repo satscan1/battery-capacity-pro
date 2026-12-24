@@ -1,4 +1,4 @@
-"""The battery profiles in Home Assistant (3.0.0): the built-in set, a cache of a newer set, the daily fetch, and the search.
+"""The battery profiles in Home Assistant (3.0.0, klus 3): the built-in set, a cache of a newer set, the daily fetch, and the search.
 
 The built-in copy (``profile_data/``) always works, also without internet. Five minutes after the start and then every 24 hours the index of
 ``satscan-battery-profiles`` is fetched; only when its ``set_version`` is higher, the files of the set are fetched too. A set is used only when
@@ -11,7 +11,8 @@ import logging
 from datetime import timedelta
 from typing import Any, Awaitable, Callable
 
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
@@ -38,6 +39,7 @@ class ProfileBook:
         self.last = "never"  # never | same | updated | failed
         self._store: Store = Store(hass, 1, f"{DOMAIN}.profiles")
         self._schemas: dict[str, Any] = {}
+        self._clocks: list[Any] = []
 
     async def async_load(self) -> None:
         self._schemas = await self.hass.async_add_executor_job(P.load_schemas)
@@ -98,8 +100,14 @@ class ProfileBook:
         async def tick(_now: Any = None) -> None:
             await self.async_refresh()
 
-        async_track_time_interval(self.hass, tick, timedelta(seconds=EVERY_S))
-        async_call_later(self.hass, FIRST_S, tick)
+        self._clocks = [async_track_time_interval(self.hass, tick, timedelta(seconds=EVERY_S)), async_call_later(self.hass, FIRST_S, tick)]
+        self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self.stop)
+
+    @callback
+    def stop(self, _event: Any = None) -> None:
+        """Home Assistant stops: no clock of ours keeps running."""
+        while self._clocks:
+            self._clocks.pop()()
 
 
 async def async_setup_profiles(hass: HomeAssistant) -> ProfileBook:
@@ -163,6 +171,12 @@ def brand_label(monitor: Any) -> str:
     return "" if monitor.model == MODEL_OTHER else str((catalog.brands.get("marstek") or {}).get("name") or "Marstek")
 
 
+def other_maker(monitor: Any) -> str | None:
+    """None for a Marstek, else the name of the brand; empty when it is not known."""
+    brand = brand_label(monitor)
+    return None if brand and (not monitor.profile or monitor.brand_name == "marstek") else brand
+
+
 # What to do when the capacity stays below the red line, for the message on the phone. The app of Marstek only for a Marstek (3.1.0).
 _CRITICAL_TODO = {
     "critical": {
@@ -187,7 +201,7 @@ def critical_notice(monitor: Any, lang: str) -> tuple[str, dict[str, str], str]:
     """The message "below the red line" of this battery: the key of its text under Repairs, the words of the brand for that text, and what to do for the
     message on the phone. The warranty text is the one of the model, otherwise the one of the brand. A brand that is not known gets the general text."""
     brand = brand_label(monitor)
-    if brand and (not monitor.profile or monitor.brand_name == "marstek"):
+    if other_maker(monitor) is None:
         return "critical", {}, _CRITICAL_TODO["critical"][lang]
     catalog = get_catalog(monitor.hass)
     text = None

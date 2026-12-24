@@ -18,6 +18,7 @@ from datetime import timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
@@ -72,6 +73,7 @@ class EmsHub:
         self._listeners: list[Any] = []
         self.runners: dict[str, Any] = {}  # battery id -> its runner, only while the setting is on
         self._gelezen: dict[str, dict[str, str]] = {}
+        self._klokken: list[Any] = []
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
@@ -135,8 +137,15 @@ class EmsHub:
 
     @callback
     def start(self) -> None:
-        async_track_time_interval(self.hass, self.check, timedelta(seconds=EXTRAS_RECHECK_S))
-        async_call_later(self.hass, FIRST_CHECK_S, self.check)
+        self._klokken = [async_track_time_interval(self.hass, self.check, timedelta(seconds=EXTRAS_RECHECK_S)),
+                         async_call_later(self.hass, FIRST_CHECK_S, self.check)]
+        self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self.stop)
+
+    @callback
+    def stop(self, _event: Any = None) -> None:
+        """Home Assistant stops: no clock of ours keeps running."""
+        while self._klokken:
+            self._klokken.pop()()
 
 
 async def async_setup_hub(hass: HomeAssistant) -> EmsHub:
@@ -325,7 +334,7 @@ class _EmsBase(RestoreEntity, SensorEntity):
         self._attr_unique_id = EK.unique_id(runner.bid, key, health)
         self.entity_id = EK.entity_id(runner.bid, key, health)
         self._attr_translation_key = ("ems_capacity" if key == "capaciteit" else "ems_cycles") + ("_health" if health else "")
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name=entry.title, manufacturer="Battery Capacity Pro", model="DC capacity monitor")
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name=entry.title, manufacturer="Battery Capacity Pro", model="DC capacity")
 
     def _version(self) -> str:
         return str(getattr(self._r.monitor, "app_version", "?"))

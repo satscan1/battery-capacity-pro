@@ -1,15 +1,26 @@
 # Wijzigingen (Nederlands)
 
-Dit bestand bevat alleen wat nieuw is in 3.1.0. De volledige lijst staat in het Engelse `CHANGELOG.md`.
+Dit bestand bevat alleen wat nieuw is in 3.2.0. De volledige lijst staat in het Engelse `CHANGELOG.md`.
 
-## 3.1.0 — 2026-12-20
+## 3.2.0 — 2026-12-25
 
-- **Batterijdatabase bijgewerkt.** Nieuwe merken en modellen: Hoymiles komt erbij naast Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron, Fox ESS en Marstek; AECC en HomeWizard staan ook in de database, maar zijn alleen aan de AC-kant te meten en worden dus niet aangeboden. Een profiel zegt nu per aansluiting wat er te meten is (`meetbaar`: batterijkant, alleen AC, niets of nog niet bekend) en welke sensor de cel- of batterijtemperatuur heeft. De ingebouwde kopie wordt gebruikt tot de openbare lijst een nieuwere set met hetzelfde schema heeft.
-- **AC-meting verwijderd.** Het experiment dat een hele cyclus aan de AC-kant mat, is weg uit de app, de kaart, de teksten en de handleiding. De sensor `ac_cycle` gaat bij het opstarten uit het entiteitenregister; opgeslagen AC-gegevens worden genegeerd. De DC-meting, de rekenregels, de trend, de entiteit-ids en de sensornamen zijn niet veranderd.
-- **Alleen batterijen die aan de batterijkant (DC) te meten zijn.** De lijst met gevonden batterijen en **Ander merk** bieden alleen batterijen aan die volgens de database aan de batterijkant te meten zijn. Een batterij die alleen aan de AC-kant meetbaar is, wordt niet aangeboden; weet de database het nog niet, dan vraagt het toevoegscherm het je. Batterijen die al gemeten worden, veranderen niet.
-- **Koppeling met Batterijplan Pro via het EMS.** Alleen als **Aansluiten op EMS** aan staat (uit = er verandert niets): de gedeelde capaciteit en cycli zeggen nu bij welk apparaat en welk batterijprofiel ze horen; het batterijprofiel en de celtemperatuur die Batterijplan Pro deelt, worden gelezen bij het toevoegen en bij het meten, en de kaart zegt "via EMS" waar een waarde daarvandaan komt. Een batterij zonder apparaat wordt niet gekoppeld. De uitleg bij de statusstip noemt ook wat er gelezen wordt en in welke staat.
-- **Eén rapport voor de hele app.** De knop **Rapport** in de knoppenrij opent een venster (gemaakt op het moment dat je het opent, niets bewaard, alleen beheerders) en **Rapport openen** geeft één rapport: bovenaan de status van de hele app (*Alles werkt.* of wat er mis is), daarna een blok per batterij met samenvatting, capaciteit per maand, metingen, SOC, cellen, instellingen en werking. Vanaf twee batterijen is elk blok uitklapbaar. Tabellen staan nieuwste eerst, met de trend direct na het label. Het is geen back-up.
-- **De merknaam bij het rapport voor de fabrikant.** Op de batterijkaart heet het derde rapport *Voor Marstek*, *Voor Zendure* enzovoort, met de naam uit de database; alleen een onbekend merk zegt *Voor de fabrikant*. Titel, statuswoord en bestandsnaam van dat rapport noemen de naam ook. De melding "capaciteit onder de rode lijn", op je telefoon en bij Reparaties, noemt de Marstek-app alleen bij Marstek; bij een ander merk staat de garantietekst van dat model of merk, en een onbekend merk krijgt een algemene tekst.
-- **Discord alleen in de knoppenrij.** Het venster Melden heeft twee keuzes: een nieuw apparaat en een probleem of wens. De Discord-knop in de rij blijft.
-- **Temperatuur over een periode.** Bij Venus E v1/v2 zijn hoogste en laagste celtemperatuur meestal gelijk (een beperking van de firmware), dus een meting zegt weinig over het verloop. De monitor houdt nu de temperatuur die hij gebruikt (de hoogste celwaarde, van het EMS of van je eigen sensor) 24 uur bij en per kalenderdag, en bewaart die, zodat een herstart hem niet leegmaakt. In de instellingen, tabblad Experiment, staat naast *Nu* bijvoorbeeld *Nu 12 °C · via EMS · afgelopen 24 uur: laagste 9 °C, hoogste 17 °C* (*nog niet genoeg gegevens* bij minder dan een halve dag). Het rapport van de app heeft per batterij een tabel *Celtemperatuur per dag* (laagste en hoogste, nieuwste eerst, de laatste 14 dagen). Batterijen waarvan de hoogste en laagste cel echt verschillen houden de regels voor allebei. De uitleg bij het experiment noemt de firmwarebeperking van de Venus E v1/v2. De DC-meting, de rekenregels, de trend, de entiteit-ids en de sensornamen zijn niet veranderd.
-- Een rapport zonder installatiedatum toont een streepje in plaats van "None".
+Na het bijwerken: herstart Home Assistant en ververs de pagina één keer (Ctrl+F5).
+
+- **Stilstand telt niet meer mee.** Bij 25 W of minder geldt de batterij als stilstaand. Die energie telt niet meer mee, en het laadniveau dat in die tijd verloren gaat ook niet. Eerder kon een batterij die dagen stilstond veel te veel capaciteit laten zien. Nieuwe metingen kunnen dus lager uitkomen dan voorheen.
+- **Oude metingen die te hoog waren.** Een meting van vóór deze versie telt niet meer mee als hij langer dan 24 uur duurde én boven 110 % uitkwam. Hij blijft bewaard en staat met de reden in het rapport.
+- **Back-up vooraf.** Vóór de eerste start met deze versie maakt de app zelf een back-up van elke batterij.
+- **Instellingen in vier tegels.** Batterijen, Meldingen, Systeem en Experimenten, met een zoekveld. Je eigen instellingen blijven staan.
+- **Controleer mijn installatie.** Laat per onderdeel zien wat in orde is en waar je iets oplost.
+- **Knop Uitleg.** Een pagina in de app over de meting, de kleuren en veelvoorkomende situaties.
+- **Een (i) met uitleg** bij het overzicht, elke batterijkaart, de vensters en de instellingen.
+- **Ander model kiezen.** De app toont de oude en nieuwe capaciteit, reserve en garantie, en vraagt of je ze overneemt.
+- **Meldingen.** Kies welke telefoons een bericht krijgen en welk type meldingen, en stuur een testbericht. Alles staat standaard aan.
+- **Iets melden.** Een bug, een wens of een nieuw apparaat, met anonieme gegevens. Je leest ze eerst en verstuurt het zelf.
+- **Nieuwe schermen.** Een eigen donkerblauw bij een donker thema. Liever je eigen kleuren? Zet dan "Volg de kleuren van Home Assistant" aan.
+- **Andere naam.** "SOC-drift" heet nu "Laadniveaumeter".
+- **Celtemperatuur is een experiment met een eigen schakelaar.** Uit bij een nieuwe installatie; gebruikte je het al, dan blijft het aan.
+- **Kleur van een maand boven 100 %.** Stond de waarde eenmaal vast, dan blijft die maand groen, ook als de waarde van nu verandert.
+- **Batterijkaarten naast elkaar** zijn altijd even hoog.
+- **Mobiel en tablet.** Terug en het kruisje blijven in elk venster in beeld.
+- **Andere merken.** Teksten noemen bij elk merk de fabrikant van je eigen batterij.
+- Het domein, de sensornamen en de opgeslagen metingen zijn niet veranderd.

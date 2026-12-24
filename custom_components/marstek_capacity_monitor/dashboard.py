@@ -40,7 +40,9 @@ except ImportError:  # pragma: no cover - older or changed Home Assistant
     LovelaceConfig = object  # type: ignore[assignment,misc]
 
 MODE = "yaml"  # read-only in the frontend: no edit pencil, no "take control"
-STRATEGY = {"strategy": {"type": "custom:marstek-capacity"}}
+# "eigen" marks the integration's own dashboard: the overview stands above the battery cards there. A dashboard that somebody made from
+# the same strategy does not have it and stays as it is; an older card does not know it and skips it.
+STRATEGY = {"strategy": {"type": "custom:marstek-capacity", "eigen": True}}
 
 
 def dashboard_title(language: str | None) -> str:

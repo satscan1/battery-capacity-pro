@@ -41,10 +41,10 @@ class EmsSwitch(SwitchEntity):
         self._hub = hub
         self._attr_unique_id = "ems_aansluiten"
         self.entity_id = SWITCH_ENTITY_ID
-        # A device of its own (not of one battery), so the name has no battery in it: "Capacity Monitor Aansluiten op EMS". The entity id stays as it was.
+        # A device of its own (not of one battery), so the name has no battery in it: "Battery Capacity Pro Aansluiten op EMS". The entity id stays as it was.
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, "ems")},
-            name="Capacity Monitor",
+            name="Battery Capacity Pro",
             manufacturer="Battery Capacity Pro",
             model="EMS connection",
         )

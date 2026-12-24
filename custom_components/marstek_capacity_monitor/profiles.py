@@ -1,4 +1,4 @@
-"""Battery profiles (3.0.0; no Home Assistant imports).
+"""Battery profiles (3.0.0, klus 3; no Home Assistant imports).
 
 A profile describes a battery model: how to recognise it, which sensor is which, factory capacity and reserve, warranty. The files are
 plain JSON in the format of ``satscan-battery-profiles`` (schema_version 2). A copy is built in (``profile_data/``); a newer set is fetched
@@ -201,7 +201,7 @@ def known_numbers(variant: dict[str, Any]) -> bool:
     return variant["capacity"]["nominal_kwh"] is not None and variant["capacity"]["reserve_kwh"] is not None
 
 
-# ---------------------------------------------------------------- frozen values (3.0.0)
+# ---------------------------------------------------------------- frozen values (3.0.0, klus 9)
 # A value confirmed by a source of the manufacturer (data sheet, warranty terms, manual) is frozen: ``frozen`` of the variant names the field, the
 # source and the date. A frozen value is the truth. Reports of users cannot change it. Only a newer source of the manufacturer can, and the change
 # is told in the changelog of the set (``changes``: profile, variant, field, source).
@@ -457,7 +457,7 @@ def net_power(charge_w: float | None, discharge_w: float | None) -> float | None
     return round(charge_w - discharge_w, 1)
 
 
-# ---------------------------------------------------------------- sharing a profile (3.0.0)
+# ---------------------------------------------------------------- sharing a profile (3.0.0, klus 9)
 def sensor_tail(entity_id: str, device_name: str | None) -> str:
     """The end of an entity id without the name of the device in front of it (letters, digits and underscores only). The user sees it and can change it."""
     oid = entity_id.split(".", 1)[-1].lower()

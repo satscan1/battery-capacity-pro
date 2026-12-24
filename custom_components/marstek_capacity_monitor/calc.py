@@ -60,6 +60,18 @@ EDGE_PTS = 3
 EDGE_RATIO = 2.0
 EDGE_MID = (30.0, 80.0)
 EDGE_MIN_MID_STEPS = 5
+# Standing still (order of 24-12-2026). At rest a power sensor often reports 10 to
+# 25 W; over days that adds up to energy that never went through the battery.
+# At STILL_W or less (charging and discharging) no energy is counted. What the
+# charge level loses at rest is no work either: those points are taken off the
+# difference, from STILL_SOC_S of standing still on (the meter runs behind a bit).
+STILL_W = 25.0
+STILL_SOC_S = 600.0
+# Measurements from before that rule cannot be corrected afterwards: the ones that
+# took longer than this and came out above this percentage do not count (kept, and
+# in the report with the reason). All other old ones count as they always did.
+OLD_MAX_MIN = 24 * 60.0
+OLD_MAX_PCT = 110.0
 
 
 @dataclass
@@ -177,26 +189,32 @@ HIGH_BREAK_N = 3
 
 
 def high_confirmed_state(pcts: list[float]) -> bool:
-    """Replay the history: is "above new" confirmed right now?
+    """Is "above new" confirmed right now?"""
+    return bool(pcts) and high_confirmed_history(pcts)[-1]
+
+
+def high_confirmed_history(pcts: list[float]) -> list[bool]:
+    """Replay the history: was "above new" confirmed, after every measurement?
 
     Confirmed when 5 measurements in a row are above 100 % within STABLE_PTS
     of each other. Once confirmed it holds until HIGH_BREAK_N measurements in
     a row fall out of the pattern: at or below 100 %, or more than STABLE_PTS
     from the middle of the 5 measurements before them.
     """
-    confirmed, misses = False, 0
+    confirmed, misses, history = False, 0, []
     for i, p in enumerate(pcts):
         if not confirmed:
             win = pcts[max(0, i - CONFIRM_N + 1): i + 1]
             if len(win) == CONFIRM_N and all(x > 100 for x in win) and max(win) - min(win) <= STABLE_PTS:
                 confirmed, misses = True, 0
-            continue
-        ref = median(pcts[max(0, i - CONFIRM_N): i])
-        out = p <= 100 or abs(p - ref) > STABLE_PTS
-        misses = misses + 1 if out else 0
-        if misses >= HIGH_BREAK_N:
-            confirmed, misses = False, 0
-    return confirmed
+        else:
+            ref = median(pcts[max(0, i - CONFIRM_N): i])
+            out = p <= 100 or abs(p - ref) > STABLE_PTS
+            misses = misses + 1 if out else 0
+            if misses >= HIGH_BREAK_N:
+                confirmed, misses = False, 0
+        history.append(confirmed)
+    return history
 
 
 def confidence(pcts: list[float], measured_pct: float | None) -> dict[str, Any]:
@@ -264,12 +282,36 @@ def temperature_words(recs: list[dict[str, Any]]) -> dict[str, str]:
     return out
 
 
+def worked(rec: dict[str, Any]) -> tuple[float, float]:
+    """(energy in kWh, SOC points) of a swing without the time the battery stood
+    still. ``e_dc_kwh`` and ``delta_soc`` are the whole swing."""
+    return rec["e_dc_kwh"] - (rec.get("idle_kwh") or 0), (rec.get("delta_soc") or 0) - (rec.get("idle_soc") or 0)
+
+
+def stood_too_long(rec: dict[str, Any], pct: float | None) -> bool:
+    """A measurement of more than 24 hours that came out above 110 % (``pct``,
+    in % of new), of which it is not (or only partly) known how long the battery
+    stood still: made before that was kept."""
+    if pct is None or pct <= OLD_MAX_PCT or ("idle_min" in rec and not rec.get("idle_partial")):
+        return False
+    minutes = rec.get("duration_min")
+    if minutes is None:
+        minutes = (rec["ts"] - rec.get("start_ts", rec["ts"])) / 60
+    return minutes > OLD_MAX_MIN
+
+
 def capacity_from_record(spec: BatterySpec, rec: dict[str, Any]) -> float | None:
     """Measured usable capacity (kWh) from one session record."""
-    delta = rec.get("delta_soc") or 0
-    if delta <= 0:
+    if (rec.get("delta_soc") or 0) <= 0:
         return None
-    return rec["e_dc_kwh"] / delta * spec.usable_band_pct
+    energy, points = worked(rec)
+    return energy / points * spec.usable_band_pct if points > 0 else None
+
+
+def left_out(spec: BatterySpec, rec: dict[str, Any]) -> bool:
+    """An old measurement that stood still too long, for this battery."""
+    cap = capacity_from_record(spec, rec)
+    return stood_too_long(rec, cap / spec.usable_kwh * 100 if cap is not None and spec.usable_kwh else None)
 
 
 def is_full_discharge(rec: dict[str, Any]) -> bool:
@@ -326,7 +368,17 @@ def new_tracker_state() -> dict[str, Any]:
         "sign_confirmed": False,
         "sign_flipped": False,
         "bridge": None,  # {"ts", "p"}: last power before a restart, to bridge the gap
+        # Standing still (|power| <= STILL_W), cumulative like the energy above
+        "idle_since": None,
+        "idle_s": 0.0,  # seconds
+        "idle_charge_kwh": 0.0,  # energy that was not counted
+        "idle_discharge_kwh": 0.0,
+        "idle_soc": 0.0,  # change of the SOC at rest, + = up
     }
+
+
+# The totals of standing still that every point of a swing carries along
+IDLE_KEYS = ("idle_s", "idle_charge_kwh", "idle_discharge_kwh", "idle_soc")
 
 
 def edge_ratio(steps: list[list[float]] | None, direction: str) -> float | None:
@@ -339,9 +391,17 @@ def edge_ratio(steps: list[list[float]] | None, direction: str) -> float | None:
     if not steps or len(steps) < EDGE_MIN_MID_STEPS + 2:
         return None
     k = 1 if direction == "charge" else 2
+
+    def points(a: list[float], b: list[float]) -> float:
+        """Points between two steps, without the ones that went at rest."""
+        d = b[0] - a[0]
+        if len(a) > 3 and len(b) > 3:
+            d -= b[3] - a[3]
+        return abs(d)
+
     rates = []
     for a, b in zip(steps, steps[1:]):
-        d = abs(b[0] - a[0])
+        d = points(a, b)
         if d > 0 and EDGE_MID[0] <= min(a[0], b[0]) and max(a[0], b[0]) <= EDGE_MID[1]:
             rates.append((b[k] - a[k]) / d)
     if len(rates) < EDGE_MIN_MID_STEPS:
@@ -352,7 +412,7 @@ def edge_ratio(steps: list[list[float]] | None, direction: str) -> float | None:
 
     def rate(first: list[float], others: list[list[float]]) -> float | None:
         for st in others:
-            d = abs(st[0] - first[0])
+            d = points(first, st)
             if d >= EDGE_PTS:
                 return abs(st[k] - first[k]) / d
         return None
@@ -374,6 +434,22 @@ class SwingTracker:
     ) -> None:
         self.s = {**new_tracker_state(), **(state or {})}
         self.auto_sign = auto_sign
+        self._mark_old_swing()
+
+    def _mark_old_swing(self) -> None:
+        """A swing that was already running when standing still was not kept yet:
+        what came before is unknown, so it starts from the totals of now."""
+        sw = self.s.get("swing")
+        if not sw:
+            return
+        now = {k: self.s[k] for k in IDLE_KEYS}
+        for pt in (sw.get("start"), sw.get("extreme")):
+            if pt and "idle_s" not in pt:
+                pt.update(now, idle_partial=True)
+                sw["idle_partial"] = True
+        for st in sw.get("steps") or []:
+            if len(st) == 3:
+                st.append(self.s["idle_soc"])
 
     # -- energy -------------------------------------------------------------
 
@@ -391,14 +467,23 @@ class SwingTracker:
             self._invalidate_swing("data_gap")
             self.s["power_ts"] = ts
             return
-        self._add_energy(p * dt / 3_600_000.0)  # left Riemann sum
+        self._add_energy(p, dt)  # left Riemann sum
         self.s["power_ts"] = ts
 
-    def _add_energy(self, kwh: float) -> None:
-        if kwh >= 0:
-            self.s["e_charge_kwh"] += kwh
-        else:
-            self.s["e_discharge_kwh"] += -kwh
+    def _add_energy(self, power_w: float, seconds: float) -> None:
+        still = abs(power_w) <= STILL_W
+        kwh = abs(power_w) * seconds / 3_600_000.0
+        self.s[("idle" if still else "e") + ("_charge_kwh" if power_w >= 0 else "_discharge_kwh")] += kwh
+        if still:
+            self.s["idle_s"] += seconds
+
+    def _note_rest(self, ts: float) -> None:
+        """Since when the battery stands still, after a new power value."""
+        p = self.s["power_w"]
+        if p is None or abs(p) > STILL_W:
+            self.s["idle_since"] = None
+        elif self.s["idle_since"] is None:
+            self.s["idle_since"] = ts
 
     def start_after_restart(self, ts: float) -> None:
         """Home Assistant was down. Keep the last power value so a short gap
@@ -408,6 +493,7 @@ class SwingTracker:
         self.s["power_ts"] = None
         if last_ts is None or p is None or ts - last_ts > MAX_BRIDGE_S:
             self.s["bridge"] = None
+            self.s["idle_since"] = None
             self._invalidate_swing("restart")
         else:
             self.s["bridge"] = {"ts": last_ts, "p": p}
@@ -425,19 +511,27 @@ class SwingTracker:
         gap = ts - br["ts"]
         if gap > br.get("limit", MAX_BRIDGE_S):
             self.s["bridge"] = None
+            self.s["idle_since"] = None
+            self._note_rest(ts)
             self._invalidate_swing(br.get("reason", "restart"))
         elif p_new is None:
             return None  # still waiting for the first value after the restart
         else:
             if gap > 0:
-                self._add_energy((br["p"] + p_new) / 2 * gap / 3_600_000.0)
+                # half of the gap at the power before, half at the one after
+                self._add_energy(br["p"], gap / 2)
+                self._add_energy(p_new, gap / 2)
                 sw = self.s.get("swing")
                 if sw is not None:
                     sw["bridged_s"] = round(sw.get("bridged_s", 0) + gap)
             self.s["bridge"] = None
+            if abs(br["p"]) > STILL_W:
+                self.s["idle_since"] = None
+            self._note_rest(ts - gap / 2)
         pending = br.get("soc")
         if pending is None:
             return None
+        self.s["soc"] = br.get("soc_before")
         return self.update_soc(pending, ts)
 
     def update_power(self, power_w: float | None, ts: float) -> dict[str, Any] | None:
@@ -463,6 +557,8 @@ class SwingTracker:
         self.s["power_w"] = None if power_w is None else power_w * self.s["sign"]
         if power_w is None:
             self.s["power_ts"] = None
+        else:
+            self._note_rest(ts)
         return None
 
     def tick(self, ts: float) -> dict[str, Any] | None:
@@ -491,6 +587,7 @@ class SwingTracker:
             "ts": ts,
             "e_charge": self.s["e_charge_kwh"],
             "e_discharge": self.s["e_discharge_kwh"],
+            **{k: self.s[k] for k in IDLE_KEYS},
         }
 
     def update_soc(self, soc: float, ts: float) -> dict[str, Any] | None:
@@ -498,10 +595,14 @@ class SwingTracker:
         points has completed, otherwise None."""
         if self.s.get("bridge"):
             # Restart gap not filled yet: hold the SOC back (see _close_bridge).
+            self.s["bridge"].setdefault("soc_before", self.s["soc"])
             self.s["soc"] = soc
             self.s["bridge"]["soc"] = soc
             return None
         self._integrate(ts)
+        prev, since = self.s["soc"], self.s["idle_since"]
+        if prev is not None and since is not None and ts - since >= STILL_SOC_S:
+            self.s["idle_soc"] += soc - prev
         self.s["soc"] = soc
         sw = self.s.get("swing")
         if sw is None:
@@ -545,12 +646,14 @@ class SwingTracker:
             "valid": True,
             "steps": [self._step(ext), self._step(new_ext)],
         }
+        if ext.get("idle_partial"):
+            self.s["swing"]["idle_partial"] = True
         return record
 
     @staticmethod
     def _step(pt: dict[str, float]) -> list[float]:
-        """[soc, energy charged, energy discharged] at a new SOC extreme."""
-        return [pt["soc"], round(pt["e_charge"], 4), round(pt["e_discharge"], 4)]
+        """[soc, energy charged, energy discharged, SOC change at rest] at a new SOC extreme."""
+        return [pt["soc"], round(pt["e_charge"], 4), round(pt["e_discharge"], 4), pt["idle_soc"]]
 
     def _check_sign(self, sw: dict[str, Any]) -> bool:
         """Auto-detect whether the power sensor reports charging as negative.
@@ -589,10 +692,12 @@ class SwingTracker:
             self.s["e_discharge_kwh"],
             self.s["e_charge_kwh"],
         )
+        self.s["idle_charge_kwh"], self.s["idle_discharge_kwh"] = self.s["idle_discharge_kwh"], self.s["idle_charge_kwh"]
         sw = self.s.get("swing") or {}
         for pt in (sw.get("start"), sw.get("extreme")):
             if pt:
                 pt["e_charge"], pt["e_discharge"] = pt["e_discharge"], pt["e_charge"]
+                pt["idle_charge_kwh"], pt["idle_discharge_kwh"] = pt["idle_discharge_kwh"], pt["idle_charge_kwh"]
         for st in sw.get("steps") or []:
             st[1], st[2] = st[2], st[1]
         if self.s["power_w"] is not None:
@@ -622,6 +727,14 @@ class SwingTracker:
         else:
             e = ex["e_charge"] - st["e_charge"]
             e_counter = ex["e_discharge"] - st["e_discharge"]
+        # The time the battery stood still, kept apart: worked() takes it off.
+        idle = {k: ex[k] - st[k] for k in IDLE_KEYS}
+        along, against = idle["idle_charge_kwh"], idle["idle_discharge_kwh"]
+        lost = idle["idle_soc"]
+        if sw["direction"] == "discharge":
+            along, against, lost = against, along, -lost
+        lost = min(max(lost, 0.0), delta)
+        points = delta - lost
         dur_h = max(ex["ts"] - st["ts"], 1) / 3600.0
         return {
             "ts": ex["ts"],
@@ -631,10 +744,14 @@ class SwingTracker:
             "soc_end": ex["soc"],
             "delta_soc": round(delta, 1),
             "duration_min": round(dur_h * 60, 1),
-            "e_dc_kwh": round(e, 4),
-            "e_dc_counter_kwh": round(e_counter, 4),
-            "kwh_per_100pct_dc": round(e / delta * 100, 4),
-            "avg_power_dc_w": round(e / dur_h * 1000, 0),
+            "e_dc_kwh": round(e + along, 4),
+            "e_dc_counter_kwh": round(e_counter + against, 4),
+            "kwh_per_100pct_dc": round(e / points * 100, 4) if points > 0 else 0.0,
+            "avg_power_dc_w": round((e + along) / dur_h * 1000, 0),
+            "idle_min": round(idle["idle_s"] / 60, 1),
+            "idle_kwh": round(along, 4),
+            "idle_soc": round(lost, 1),
+            **({"idle_partial": True} if sw.get("idle_partial") else {}),
             "valid": bool(sw.get("valid", True)) and e > 0,
             "reason": sw.get("reason"),
             "bridged_s": sw.get("bridged_s"),
@@ -757,6 +874,7 @@ def evaluate(
 
     window_start = now.timestamp() - MEASURE_WINDOW_DAYS * 86400
     every_full = sorted((r for r in records if is_full_discharge(r)), key=lambda r: r["ts"])
+    counted = [r for r in every_full if not left_out(spec, r)]
     # A full-looking discharge (>= 95 % -> <= 15 %) that was rejected AFTER the
     # last good one: the card says so, with the reason, instead of staying silent.
     last_ok_ts = every_full[-1]["ts"] if every_full else 0
@@ -774,10 +892,11 @@ def evaluate(
         c = capacity_from_record(spec, r)
         return c is not None and pct(c) > IMPOSSIBLE_PCT
 
-    # Impossible measurements are kept (history, report) but never counted.
-    full = [r for r in every_full if not impossible(r)]
-    bad = [r for r in every_full if impossible(r)]
-    last_bad = bool(every_full) and impossible(every_full[-1])
+    # Impossible measurements, and old ones that stood still too long, are kept
+    # (history, report) but never counted.
+    full = [r for r in counted if not impossible(r)]
+    bad = [r for r in counted if impossible(r)]
+    last_bad = bool(counted) and impossible(counted[-1])
     charges = sorted((r for r in records if is_full_charge(r)), key=lambda r: r["ts"])
     recent = [r for r in full if r["ts"] >= window_start]
     caps = [
@@ -814,6 +933,11 @@ def evaluate(
     red_since = full[-red_count]["ts"] if red_count else None
     red_confirmed = status == "critical" and red_count >= CONFIRM_N
 
+    # A period above 100 % is settled when "above new" was confirmed in that
+    # period or later. What the value is now does not change that (3.2.0).
+    known = [(r["ts"], pct(c)) for r in full if (c := capacity_from_record(spec, r))]
+    settled_ts = max((ts for (ts, _), ok in zip(known, high_confirmed_history([p for _, p in known])) if ok), default=0)
+
     def summary(recs: list[dict[str, Any]]) -> dict[str, Any] | None:
         """One chart point: the middle of the measurements in a period."""
         mc = [c for c in (capacity_from_record(spec, r) for r in recs) if c]
@@ -844,6 +968,7 @@ def evaluate(
                 "reliable": good * 2 >= len(rel),
                 "why": max(set(whys), key=whys.count) if whys and good * 2 < len(rel) else None,
                 "ref_age_d": round(median(ages), 1) if ages else None,
+                **({"settled": recs[0]["ts"] <= settled_ts} if round(m_pct, 1) > 100 else {}),
             }
 
     # Monthly trend, newest month first
@@ -878,6 +1003,7 @@ def evaluate(
         history.append(
             {
                 "impossible": impossible(r),
+                **({"too_long": True} if left_out(spec, r) else {}),
                 "date": datetime.fromtimestamp(r["ts"]).strftime("%Y-%m-%d"),
                 "kwh": round(cap, 3),
                 "pct": round(pct(cap), 1),

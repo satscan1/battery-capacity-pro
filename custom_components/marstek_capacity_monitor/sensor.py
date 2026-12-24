@@ -400,7 +400,7 @@ class CapacitySensor(SensorEntity):
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             manufacturer="Battery Capacity Pro",
-            model="DC capacity monitor",
+            model="DC capacity",
         )
 
     async def async_added_to_hass(self) -> None:
@@ -453,7 +453,7 @@ class B2500PowerSensor(SensorEntity):
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             manufacturer="Battery Capacity Pro",
-            model="DC capacity monitor",
+            model="DC capacity",
         )
 
     async def async_added_to_hass(self) -> None:
@@ -512,7 +512,7 @@ class PairPowerSensor(SensorEntity):
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             manufacturer="Battery Capacity Pro",
-            model="DC capacity monitor",
+            model="DC capacity",
         )
 
     async def async_added_to_hass(self) -> None:

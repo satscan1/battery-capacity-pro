@@ -1,15 +1,26 @@
 # Änderungen (Deutsch)
 
-Diese Datei enthält nur, was in 3.1.0 neu ist. Die vollständige Liste steht im englischen `CHANGELOG.md`.
+Diese Datei enthält nur, was in 3.2.0 neu ist. Die vollständige Liste steht im englischen `CHANGELOG.md`.
 
-## 3.1.0 — 2026-12-20
+## 3.2.0 — 2026-12-25
 
-- **Batteriedatenbank aktualisiert.** Neue Marken und Modelle: Hoymiles kommt zu Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron, Fox ESS und Marstek hinzu; AECC und HomeWizard stehen ebenfalls in der Datenbank, sind aber nur auf der AC-Seite messbar und werden daher nicht angeboten. Ein Profil sagt jetzt je Anschluss, was messbar ist (`meetbaar`: Batterieseite, nur AC, nichts oder noch nicht bekannt) und welcher Sensor die Zell- oder Batterietemperatur hat. Die eingebaute Kopie gilt, bis die öffentliche Liste einen neueren Satz mit demselben Schema hat.
-- **AC-Messung entfernt.** Das Experiment, das einen ganzen Zyklus auf der AC-Seite maß, ist aus der App, der Karte, den Texten und dem Handbuch verschwunden. Der Sensor `ac_cycle` wird beim Start aus dem Entitätenregister entfernt; gespeicherte AC-Daten werden ignoriert. DC-Messung, Rechenregeln, Trend, Entitäts-IDs und Sensornamen sind unverändert.
-- **Nur Batterien, die auf der Batterieseite (DC) messbar sind.** Die Liste der gefundenen Batterien und **Andere Marke** bieten nur Batterien an, die laut Datenbank auf der Batterieseite messbar sind. Eine Batterie, die nur auf der AC-Seite messbar ist, wird nicht angeboten; kennt die Datenbank sie noch nicht, fragt das Formular nach. Bereits gemessene Batterien ändern sich nicht.
-- **Verbindung mit Batterijplan Pro über das EMS.** Nur wenn **Mit EMS verbinden** an ist (aus = nichts ändert sich): Die geteilte Kapazität und die Zyklen sagen jetzt, zu welchem Gerät und Batterieprofil sie gehören; das Batterieprofil und die Zelltemperatur, die Batterijplan Pro teilt, werden beim Hinzufügen und beim Messen gelesen, und die Karte sagt „über EMS“, wo ein Wert daher kommt. Eine Batterie ohne Gerät wird nicht verbunden. Die Erklärung am Statuspunkt nennt auch, was gelesen wird und in welchem Zustand.
-- **Ein Bericht für die ganze App.** Der Knopf **Bericht** in der Knopfreihe öffnet ein Fenster (beim Öffnen erstellt, nichts gespeichert, nur Administratoren), und **Bericht öffnen** liefert einen Bericht: oben der Status der ganzen App (*Alles funktioniert.* oder was nicht stimmt), danach ein Block pro Batterie mit Zusammenfassung, Kapazität pro Monat, Messungen, SOC, Zellen, Einstellungen und Betrieb. Ab zwei Batterien lässt sich jeder Block einklappen. Tabellen: neueste zuerst, der Trend direkt hinter dem Label. Es ist kein Backup.
-- **Der Markenname im Bericht für den Hersteller.** Auf der Batteriekarte heißt der dritte Bericht *Für Marstek*, *Für Zendure* usw., mit dem Namen aus der Datenbank; nur eine unbekannte Marke sagt *Für den Hersteller*. Titel, Statuswort und Dateiname des Berichts nennen den Namen ebenfalls. Die Meldung „Kapazität unter der roten Linie“ auf dem Telefon und unter Reparaturen nennt die Marstek-App nur bei Marstek; bei einer anderen Marke steht der Garantietext dieses Modells oder dieser Marke, eine unbekannte Marke bekommt einen allgemeinen Text.
-- **Discord nur in der Knopfreihe.** Das Fenster Melden hat zwei Auswahlmöglichkeiten: ein neues Gerät und ein Problem oder Wunsch. Der Discord-Knopf in der Reihe bleibt.
-- **Temperatur über einen Zeitraum.** Bei der Venus E v1/v2 sind höchste und niedrigste Zelltemperatur meist gleich (eine Einschränkung der Firmware), eine Messung sagt daher wenig über den Verlauf. Der Monitor hält die Temperatur, die er verwendet (der höchste Zellwert, vom EMS oder von deinem eigenen Sensor), jetzt 24 Stunden und pro Kalendertag fest und speichert sie, sodass ein Neustart sie nicht leert. In den Einstellungen, Reiter Experiment, steht neben *Jetzt* zum Beispiel *Jetzt 12 °C · über EMS · letzte 24 Stunden: niedrigste 9 °C, höchste 17 °C* (*noch nicht genug Daten* bei weniger als einem halben Tag). Der Bericht der App hat pro Batterie eine Tabelle *Zelltemperatur pro Tag* (niedrigste und höchste, neueste zuerst, die letzten 14 Tage). Batterien, bei denen höchste und niedrigste Zelle wirklich verschieden sind, behalten die Regeln für beide. Die Erklärung beim Experiment nennt die Firmware-Einschränkung der Venus E v1/v2. Die DC-Messung, die Rechenregeln, der Trend, die Entitäts-IDs und die Sensornamen sind unverändert.
-- Ein Bericht ohne Installationsdatum zeigt einen Strich statt „None“.
+Nach dem Aktualisieren: Home Assistant neu starten und die Seite einmal neu laden (Strg+F5).
+
+- **Stillstand zählt nicht mehr mit.** Bei 25 W oder weniger gilt die Batterie als stillstehend. Diese Energie zählt nicht mehr mit, und der Ladestand, der in dieser Zeit verloren geht, auch nicht. Vorher konnte eine Batterie, die tagelang stillstand, viel zu viel Kapazität anzeigen. Neue Messungen können also niedriger ausfallen als bisher.
+- **Alte Messungen, die zu hoch waren.** Eine Messung von vor dieser Version zählt nicht mehr, wenn sie länger als 24 Stunden dauerte und über 110 % lag. Sie bleibt gespeichert und steht mit dem Grund im Bericht.
+- **Sicherung vorab.** Vor dem ersten Start mit dieser Version erstellt die App selbst eine Sicherung jeder Batterie.
+- **Einstellungen in vier Kacheln.** Batterien, Benachrichtigungen, System und Experimente, mit einem Suchfeld. Deine eigenen Einstellungen bleiben.
+- **Meine Installation prüfen.** Zeigt für jeden Teil, was in Ordnung ist und wo du etwas behebst.
+- **Knopf Anleitung.** Eine Seite in der App über die Messung, die Farben und häufige Situationen.
+- **Ein (i) mit Erklärung** bei der Übersicht, jeder Batteriekarte, den Fenstern und den Einstellungen.
+- **Anderes Modell wählen.** Die App zeigt die alte und neue Kapazität, Reserve und Garantie und fragt, ob du sie übernimmst.
+- **Benachrichtigungen.** Wähle, welche Telefone eine Nachricht bekommen und welche Benachrichtigungstypen, und sende eine Testnachricht. Alles ist standardmäßig an.
+- **Etwas melden.** Ein Fehler, ein Wunsch oder ein neues Gerät, mit anonymen Daten. Du liest sie zuerst und sendest es selbst.
+- **Neue Bildschirme.** Ein eigenes Dunkelblau bei einem dunklen Theme. Lieber deine eigenen Farben? Schalte „Den Farben von Home Assistant folgen“ ein.
+- **Anderer Name.** „SOC-Drift“ heißt jetzt „Ladestandsanzeige“.
+- **Zelltemperatur ist ein Experiment mit eigenem Schalter.** Aus bei einer neuen Installation; hast du sie schon benutzt, bleibt sie an.
+- **Farbe eines Monats über 100 %.** Stand der Wert einmal fest, bleibt dieser Monat grün, auch wenn sich der aktuelle Wert ändert.
+- **Batteriekarten nebeneinander** sind immer gleich hoch.
+- **Handy und Tablet.** Zurück und das Kreuz bleiben in jedem Fenster sichtbar.
+- **Andere Marken.** Texte nennen bei jeder Marke den Hersteller deiner eigenen Batterie.
+- Die Domäne, die Sensornamen und die gespeicherten Messungen sind unverändert.

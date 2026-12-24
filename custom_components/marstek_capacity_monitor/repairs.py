@@ -47,6 +47,9 @@ class ExtrasFlow(RepairsFlow):
             return self.async_create_entry(data={})
 
         if user_input is not None:
+            from .indeling_ws import nu_bewaren
+
+            nu_bewaren(self.hass, self._entry_id)
             options = dict(entry.options)
             declined = list(options.get(CONF_EXTRAS_DECLINED, []))
             if found.get("cells"):

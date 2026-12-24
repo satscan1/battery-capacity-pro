@@ -53,52 +53,52 @@ def start_cycles(kwh: float, usable_kwh: float, counted_kwh: float = 0.0) -> flo
 
 # Shown in the add-battery flow and in the Repairs message.
 COUNTER_NOTE = {
-    "nl": "Cycli vóór de monitoring: ongeveer {cycles}, uitgerekend met de teller "
+    "nl": "Cycli van vóór het meten: ongeveer {cycles}, uitgerekend met de teller "
     "totaal ontladen van de batterij ({entity}, {kwh} kWh) gedeeld door de bruikbare "
     "capaciteit. Die teller meet aan de AC-kant: dit is een schatting, minder precies dan "
-    "de cycli die deze monitor zelf aan de DC-kant telt. Aanpassen kan later via Configureren.",
-    "en": "Cycles before monitoring: about {cycles}, worked out from the battery's "
+    "de cycli die Battery Capacity Pro zelf aan de DC-kant telt. Aanpassen kan later via het tandwiel op de kaart van de batterij.",
+    "en": "Cycles from before measuring: about {cycles}, worked out from the battery's "
     "total discharged counter ({entity}, {kwh} kWh) divided by the usable capacity. That "
-    "counter measures on the AC side: this is an estimate, less exact than the cycles this "
-    "monitor counts itself on the DC side. You can change it later under Configure.",
-    "de": "Zyklen vor der Überwachung: etwa {cycles}, berechnet aus dem Zähler "
+    "counter measures on the AC side: this is an estimate, less exact than the cycles "
+    "Battery Capacity Pro counts itself on the DC side. You can change it later with the gear on the card of the battery.",
+    "de": "Zyklen von vor dem Messen: etwa {cycles}, berechnet aus dem Zähler "
     "Gesamtentladung der Batterie ({entity}, {kwh} kWh) geteilt durch die nutzbare "
     "Kapazität. Dieser Zähler misst auf der AC-Seite: eine Schätzung, ungenauer als die "
-    "Zyklen, die dieser Monitor selbst auf der DC-Seite zählt. Ändern kannst du das später "
-    "unter Konfigurieren.",
+    "Zyklen, die Battery Capacity Pro selbst auf der DC-Seite zählt. Ändern kannst du das später "
+    "über das Zahnrad auf der Karte der Batterie.",
 }
 
 # Shown when adding a battery (model step); the number follows from the model.
 FLOW_NOTE = {
-    "nl": "Cycli vóór de monitoring worden geschat met de teller totaal ontladen van de "
+    "nl": "Cycli van vóór het meten worden geschat met de teller totaal ontladen van de "
     "batterij ({entity}, {kwh} kWh) gedeeld door de bruikbare capaciteit. Die teller meet "
-    "aan de AC-kant: een schatting, minder precies dan de cycli die deze monitor zelf aan de "
-    "DC-kant telt. Aanpassen kan later via Configureren.",
-    "en": "Cycles before monitoring are estimated from the battery's total discharged "
+    "aan de AC-kant: een schatting, minder precies dan de cycli die Battery Capacity Pro zelf aan de "
+    "DC-kant telt. Aanpassen kan later via het tandwiel op de kaart van de batterij.",
+    "en": "Cycles from before measuring are estimated from the battery's total discharged "
     "counter ({entity}, {kwh} kWh) divided by the usable capacity. That counter measures on "
-    "the AC side: an estimate, less exact than the cycles this monitor counts itself on the "
-    "DC side. You can change it later under Configure.",
-    "de": "Die Zyklen vor der Überwachung werden aus dem Zähler Gesamtentladung der Batterie "
+    "the AC side: an estimate, less exact than the cycles Battery Capacity Pro counts itself on the "
+    "DC side. You can change it later with the gear on the card of the battery.",
+    "de": "Die Zyklen von vor dem Messen werden aus dem Zähler Gesamtentladung der Batterie "
     "({entity}, {kwh} kWh) geteilt durch die nutzbare Kapazität geschätzt. Dieser Zähler misst "
-    "auf der AC-Seite: eine Schätzung, ungenauer als die Zyklen, die dieser Monitor selbst auf "
-    "der DC-Seite zählt. Ändern kannst du das später unter Konfigurieren.",
+    "auf der AC-Seite: eine Schätzung, ungenauer als die Zyklen, die Battery Capacity Pro selbst auf "
+    "der DC-Seite zählt. Ändern kannst du das später über das Zahnrad auf der Karte der Batterie.",
 }
 
 CELLS_NOTE = {
-    "nl": "Celspanning hoogste en laagste: {max} en {min}. Daarmee volgt de monitor de "
+    "nl": "Celspanning hoogste en laagste: {max} en {min}. Daarmee volgt Battery Capacity Pro de "
     "celbalans (knopje Cellen op de kaart).",
-    "en": "Highest and lowest cell voltage: {max} and {min}. With these the monitor follows "
+    "en": "Highest and lowest cell voltage: {max} and {min}. With these Battery Capacity Pro follows "
     "the cell balance (Cells button on the card).",
-    "de": "Höchste und niedrigste Zellspannung: {max} und {min}. Damit verfolgt der Monitor "
+    "de": "Höchste und niedrigste Zellspannung: {max} und {min}. Damit verfolgt Battery Capacity Pro "
     "die Zellbalance (Taste Zellen auf der Karte).",
 }
 
 INTRO = {
-    "nl": "Op het apparaat van {name} staan sensoren die de monitor nog niet gebruikt. "
+    "nl": "Op het apparaat van {name} staan sensoren die Battery Capacity Pro nog niet gebruikt. "
     "Vink aan wat je wilt toevoegen en kies Verzenden.",
-    "en": "The device of {name} has sensors the monitor does not use yet. Tick what you "
+    "en": "The device of {name} has sensors Battery Capacity Pro does not use yet. Tick what you "
     "want to add and press Submit.",
-    "de": "Das Gerät von {name} hat Sensoren, die der Monitor noch nicht nutzt. Hake an, "
+    "de": "Das Gerät von {name} hat Sensoren, die Battery Capacity Pro noch nicht nutzt. Hake an, "
     "was du hinzufügen willst, und wähle Absenden.",
 }
 

@@ -30,7 +30,9 @@ CONF_CYCLE_COUNTER = "cycle_counter"
 # Found sensors the user chose not to add (Repairs): not offered again
 CONF_EXTRAS_DECLINED = "extras_declined"
 # Options the options form does not show but must keep
-HIDDEN_OPTIONS = (CONF_CYCLE_COUNTER, CONF_EXTRAS_DECLINED)
+# Another brand: 75 % as the red line is a choice of the user, not "follow the manufacturer" (see monitor.red_pct_of)
+CONF_RED_OWN = "red_pct_own"
+HIDDEN_OPTIONS = (CONF_CYCLE_COUNTER, CONF_EXTRAS_DECLINED, CONF_RED_OWN)
 EXTRAS_RECHECK_S = 600
 
 DEFAULTS = {
@@ -229,6 +231,8 @@ EVENT_SESSION = f"{DOMAIN}_session"
 # all batteries in it. On by default; off for one battery = no menu item.
 CONF_SIDEBAR = "sidebar"
 DEFAULTS[CONF_SIDEBAR] = True
+# Settings that say nothing about the measuring: a change of these never starts the measuring of the battery again
+LIVE_OPTIONS = (CONF_NOTIFY, CONF_SIDEBAR)
 DASHBOARD_URL = "marstek-capacity"
 DASHBOARD_ICON = "mdi:home-battery"
 DASHBOARD_TITLE = {"nl": "BattCap Pro", "de": "BattCap Pro", "en": "BattCap Pro"}

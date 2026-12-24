@@ -91,6 +91,14 @@ SETTINGS = (*NUMBERS, CONF_PURCHASE_DATE, *CHOICES, *BOOLS, *CELL_SENSORS)
 _TEXTS: dict[str, dict[str, Any]] = {}
 
 
+@callback
+def nu_bewaren(hass: HomeAssistant, entry_id: str) -> None:
+    """What the window with the tiles still gathers for this battery goes in first (see ``indeling_ws``)."""
+    from . import indeling_ws
+
+    indeling_ws.nu_bewaren(hass, entry_id)
+
+
 def _load_texts() -> None:
     """Labels and help of the fields, from the translations of the options
     form: one place for the texts, in all three languages."""
@@ -281,6 +289,7 @@ def ws_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     if entry is None:
         connection.send_error(msg["id"], "not_found", "Unknown battery")
         return
+    nu_bewaren(hass, entry.entry_id)
     current = _current(entry)
     values, errors = validate(current, msg["values"])
     if errors:
@@ -322,6 +331,7 @@ async def ws_sensors(hass: HomeAssistant, connection, msg: dict[str, Any]) -> No
     if entry is None:
         connection.send_error(msg["id"], "not_found", "Unknown battery")
         return
+    nu_bewaren(hass, entry.entry_id)
     soc, power, restart = msg["soc"], msg["power"], msg["restart"]
     if soc == power:
         connection.send_result(msg["id"], {"error": "same_entity"})

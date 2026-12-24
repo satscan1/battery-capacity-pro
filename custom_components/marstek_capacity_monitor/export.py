@@ -13,7 +13,7 @@ One format, three forms:
 * marstek     - the readable part that matters for a report to the manufacturer (the report names the brand, 3.1.0):
                 summary, capacity per month, measurements
 
-The file is an HTML report in the house style with the
+The file is an HTML report in the house style (as the reports of the suite) with the
 data embedded as JSON. A person reads the report; the monitor (restore) and
 the shared collection read the embedded data. What you see is what you share.
 
@@ -29,6 +29,19 @@ import json
 import math
 import re
 from typing import Any, Callable
+
+try:
+    from .calc import stood_too_long, worked
+except ImportError:  # loaded on its own, without Home Assistant (tests)
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+    import sys as _sys
+
+    _cs = _ilu.spec_from_file_location("mcm_calc_of_export", _Path(__file__).with_name("calc.py"))
+    _calc = _ilu.module_from_spec(_cs)
+    _sys.modules[_cs.name] = _calc
+    _cs.loader.exec_module(_calc)
+    stood_too_long, worked = _calc.stood_too_long, _calc.worked
 
 FORMAT = "marstek-capacity-monitor-export"
 SCHEMA = 1
@@ -316,14 +329,14 @@ def merge(current: dict[str, Any], incoming: dict[str, Any], mode: str) -> dict[
 
 
 # ---------------------------------------------------------------------------
-# Report (HTML, house style)
+# Report (HTML, house style of the suite)
 # ---------------------------------------------------------------------------
 
 _CSS = (
-    ":root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--ln:#e3e6ea;--ac:#1f7ae0;"
+    ":root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--ln:#e3e6ea;--ac:#1f7ae0;--lk:#1f7ae0;"
     "--ok:#2e9e5b;--wr:#d9822b;--bad:#d64545}"
-    "@media (prefers-color-scheme: dark){:root{--bg:#15181e;--card:#1e2128;--tx:#e8eaed;"
-    "--mut:#9aa0a6;--ln:#333744;--ac:#42a5f5;--ok:#66bb6a;--wr:#ffa726;--bad:#ef5350}}"
+    "@media (prefers-color-scheme: dark){:root{--bg:#111827;--card:#1f2937;--tx:#e5e7eb;"
+    "--mut:#9ca3af;--ln:rgba(148,163,184,.25);--ac:#0e7490;--lk:#38bdf8;--ok:#66bb6a;--wr:#ff9800;--bad:#ef5350}}"
     "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);"
     "font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}"
     ".wrap{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:22px;margin:0 0 4px}"
@@ -357,132 +370,132 @@ _L: dict[str, dict[str, Any]] = {
         "title": {"full": "Back-up batterijcapaciteit", "anonymous": "Batterijcapaciteit — anoniem om te delen", "marstek": "Battery capacity report"},
         "made": "gemaakt", "download": "Rapport downloaden", "back": "← Terug naar Home Assistant", "share_in": "Dit staat in het bestand", "share_out": "Dit zit er níet in",
         "sec": {"summary": "Samenvatting", "share": "Dit deel je", "months": "Capaciteit per maand",
-                "meas": "Metingen (nieuwste eerst)", "soc": "SOC-meter per maand", "cells": "Cellen per maand",
+                "meas": "Metingen (nieuwste eerst)", "soc": "Laadniveaumeter per maand", "cells": "Cellen per maand",
                 "settings": "Instellingen", "runtime": "Werking", "about": "Over dit rapport"},
         "chips": {"summary": "Samenvatting", "share": "Dit deel je", "months": "Per maand", "meas": "Metingen",
-                  "soc": "SOC", "cells": "Cellen", "settings": "Instellingen", "runtime": "Werking", "about": "Over"},
+                  "soc": "Laadniveaumeter", "cells": "Cellen", "settings": "Instellingen", "runtime": "Werking", "about": "Over"},
         "k": {"battery": "Batterij", "model": "Model", "model_none": "Niet ingevuld (kies het bij ⚙ Instellingen op de kaart)", "model_other": "Ander model", "status": "Status", "measured": "Gemeten (midden laatste 3)",
               "expected": "Specificatie fabrikant", "margin": "Marge t.o.v. specificatie", "since": "Sinds begin meting",
               "cycles": "Volle cycli", "age": "Leeftijd", "count": "Volledige ontladingen gemeten",
               "first": "Eerste meting", "last": "Laatste meting", "installed": "Installatie", "code": "Code (anoniem)",
               "nominal": "Opgegeven capaciteit", "usable": "Bruikbaar (100 % van nieuw)", "red": "Rode grens",
-              "tol": "Tolerantie", "spec": "Specificatie", "init": "Cycli vóór de monitor",
+              "tol": "Tolerantie", "spec": "Specificatie", "init": "Cycli van vóór het meten",
               "conn": "Koppeling", "sign": "Teken vermogen", "cells": "Celspanning", "temps": "Celtemperatuur", "temps_bat": "Batterijtemperatuur", "src": {"ems": "via EMS", "eigen": "eigen meting"},
-              "sens": "Gevoeligheid SOC / cellen", "notify": "Seintjes", "app": "Monitor-versie", "ha": "Home Assistant",
+              "sens": "Gevoeligheid laadniveaumeter / cellen", "notify": "Seintjes", "app": "App-versie", "ha": "Home Assistant",
               "made": "Gemaakt op", "monitor": "Status meting", "phase": "Volgende stap", "invalid": "Afgekeurde rondes",
-              "soc_level": "SOC-drift", "cell_level": "Celkalibratie"},
+              "soc_level": "Laadniveaumeter", "cell_level": "Celkalibratie"},
         "yes": "ja", "no": "nee", "years": "jaar", "cyc": "cycli",
         "after": "{eol} % na {life} cycli",
         "th_months": ["Maand", "Gemeten %", "Spec. %", "Verschil", "Metingen", "Temp.", "Betrouwbaar"],
         "th_meas": ["Datum", "SOC", "DC-energie", "Capaciteit", "% van nieuw", "Temp.", "Betrouwbaar"],
         "th_soc": ["Maand", "Dagen tot 100 % geladen", "Grootste afwijking", "Bijladen op 99 %", "Sprong", "Langst niet vol"],
         "th_cells": ["Maand", "Celverschil", "Metingen"],
-        "rel": {"yes": "● ja", "no": "○ minder"},
+        "rel": {"yes": "● ja", "no": "○ minder"}, "too_long": "te lang stilgestaan, telt niet mee",
         "why": {"no_calibration": "niet helemaal vol in de 14 dagen ervoor", "cold": "cellen kouder dan 5 °C",
-                "soc_edge": "SOC-meter liep aan het begin of eind niet mee"},
+                "soc_edge": "laadniveaumeter liep aan het begin of eind niet mee"},
         "state": {"good": "Goed", "attention": "Onder specificatie", "critical": "Melden bij Marstek",
                   "no_measurement": "Nog geen meting", "check_model": "Klopt het model?", "unconfirmed": "Nog niet bevestigd", "check_power": "Vermogensensor nakijken"},
         "ds": {"high_provisional": "boven nieuw, voorlopig", "high_confirmed": "boven nieuw, bevestigd (5 metingen)",
                "drop_unconfirmed": "ineens lager, nog niet bevestigd"},
         "level": {"ok": "in orde", "letop": "let op", "advies": "advies"},
         "share": [
-            ("Metingen", "elke lading en ontlading: tijd, SOC van/naar, DC-energie, duur, geldig of niet met reden, temperatuur"),
+            ("Metingen", "elke lading en ontlading: tijd, SOC van/naar, DC-energie, duur, stilstand, geldig of niet met reden, temperatuur"),
             ("SOC-gebeurtenissen", "ijkpunten, sprongen, bijladen op 99 %, dagen tot 100 % geladen"),
             ("Cellen", "celverschil na volle lading (als ingesteld)"),
             ("Batterij", "model, capaciteit, specificatie, installatie als jaar en maand, koppeling"),
             ("Niet", "je naam en de naam van je batterij, sensornamen, codes van je installatie, je adres of woonplaats, weggeklikte meldingen, de lopende meting"),
         ],
-        "about_full": "Volledige back-up van de Battery Capacity Pro. Terugzetten: Instellingen → Apparaten en diensten → Battery Capacity Pro → Configureren → Back-up terugzetten. Bewaar dit bestand zelf; het bevat de namen van je batterij en sensoren.",
+        "about_full": "Volledige back-up van Battery Capacity Pro. Terugzetten: knop Instellingen op het dashboard → Systeem → Back-up maken en terugzetten. Bewaar dit bestand zelf; het bevat de namen van je batterij en sensoren.",
         "about_anonymous": "Anonieme versie om te delen, bijvoorbeeld via het formulier \"Share data\" op GitHub. De gegevens staan in dit bestand; wat je hierboven ziet is wat je deelt.",
-        "about_marstek": "Measured with Battery Capacity Pro on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, scaled to the usable band. A tool, not proof.",
+        "about_marstek": "Measured with Battery Capacity Pro on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, both without the time the battery stood still, scaled to the usable band. A tool, not proof.",
         "none": "Nog geen gegevens.",
     },
     "en": {
         "title": {"full": "Battery capacity back-up", "anonymous": "Battery capacity — anonymous to share", "marstek": "Battery capacity report"},
         "made": "made", "download": "Download report", "back": "← Back to Home Assistant", "share_in": "This is in the file", "share_out": "This is not in it",
         "sec": {"summary": "Summary", "share": "What you share", "months": "Capacity per month",
-                "meas": "Measurements (newest first)", "soc": "SOC meter per month", "cells": "Cells per month",
+                "meas": "Measurements (newest first)", "soc": "Charge level meter per month", "cells": "Cells per month",
                 "settings": "Settings", "runtime": "Runtime", "about": "About this report"},
         "chips": {"summary": "Summary", "share": "You share", "months": "Per month", "meas": "Measurements",
-                  "soc": "SOC", "cells": "Cells", "settings": "Settings", "runtime": "Runtime", "about": "About"},
+                  "soc": "Charge level meter", "cells": "Cells", "settings": "Settings", "runtime": "Runtime", "about": "About"},
         "k": {"battery": "Battery", "model": "Model", "model_none": "Not set (choose it under ⚙ Settings on the card)", "model_other": "Other model", "status": "Status", "measured": "Measured (middle of last 3)",
               "expected": "Manufacturer spec", "margin": "Margin to spec", "since": "Since monitoring began",
               "cycles": "Full cycles", "age": "Age", "count": "Full discharges measured",
               "first": "First measurement", "last": "Latest measurement", "installed": "Installed", "code": "Code (anonymous)",
               "nominal": "Rated capacity", "usable": "Usable (100 % of new)", "red": "Red threshold",
-              "tol": "Tolerance", "spec": "Spec", "init": "Cycles before the monitor",
+              "tol": "Tolerance", "spec": "Spec", "init": "Cycles from before measuring",
               "conn": "Connection", "sign": "Power sign", "cells": "Cell voltage", "temps": "Cell temperature", "temps_bat": "Battery temperature", "src": {"ems": "via EMS", "eigen": "own measurement"},
-              "sens": "Sensitivity SOC / cells", "notify": "Notifications", "app": "Monitor version", "ha": "Home Assistant",
-              "made": "Made on", "monitor": "Monitor status", "phase": "Next step", "invalid": "Rejected swings",
-              "soc_level": "SOC drift", "cell_level": "Cell calibration"},
+              "sens": "Sensitivity charge level meter / cells", "notify": "Notifications", "app": "App version", "ha": "Home Assistant",
+              "made": "Made on", "monitor": "Measurement status", "phase": "Next step", "invalid": "Rejected swings",
+              "soc_level": "Charge level meter", "cell_level": "Cell calibration"},
         "yes": "yes", "no": "no", "years": "years", "cyc": "cycles",
         "after": "{eol} % after {life} cycles",
         "th_months": ["Month", "Measured %", "Spec %", "Difference", "Measurements", "Temp.", "Reliable"],
         "th_meas": ["Date", "SOC", "DC energy", "Capacity", "% of new", "Temp.", "Reliable"],
         "th_soc": ["Month", "Days charged to 100 %", "Largest deviation", "Top-up at 99 %", "Jump", "Longest not full"],
         "th_cells": ["Month", "Cell spread", "Measurements"],
-        "rel": {"yes": "● yes", "no": "○ less"},
+        "rel": {"yes": "● yes", "no": "○ less"}, "too_long": "stood still too long, does not count",
         "why": {"no_calibration": "not completely full in the 14 days before", "cold": "cells colder than 5 °C",
-                "soc_edge": "SOC meter did not keep pace at the start or end"},
+                "soc_edge": "charge level meter did not keep pace at the start or end"},
         "state": {"good": "Good", "attention": "Below spec", "critical": "Report to Marstek",
                   "no_measurement": "No measurement yet", "check_model": "Check the model", "unconfirmed": "Not confirmed yet", "check_power": "Check the power sensor"},
         "ds": {"high_provisional": "above new, provisional", "high_confirmed": "above new, confirmed (5 measurements)",
                "drop_unconfirmed": "suddenly lower, not confirmed yet"},
         "level": {"ok": "fine", "letop": "attention", "advies": "advice"},
         "share": [
-            ("Measurements", "every charge and discharge: time, SOC from/to, DC energy, duration, valid or not with reason, temperature"),
+            ("Measurements", "every charge and discharge: time, SOC from/to, DC energy, duration, time standing still, valid or not with reason, temperature"),
             ("SOC events", "calibration points, jumps, top-up at 99 %, days charged to 100 %"),
             ("Cells", "cell spread after a full charge (when set up)"),
             ("Battery", "model, capacity, spec, installation as year and month, connection"),
             ("Not", "your name and the name of your battery, sensor names, ids of your installation, your address or town, dismissed notices, the running measurement"),
         ],
-        "about_full": "Full back-up of Battery Capacity Pro. Restore: Settings → Devices & services → Battery Capacity Pro → Configure → Restore back-up. Keep this file yourself; it holds the names of your battery and sensors.",
+        "about_full": "Full back-up of Battery Capacity Pro. Restore: the button Settings on the dashboard → System → Make and restore a back-up. Keep this file yourself; it holds the names of your battery and sensors.",
         "about_anonymous": "Anonymous version to share, for example with the \"Share data\" form on GitHub. The data is in this file; what you see above is what you share.",
-        "about_marstek": "Measured with Battery Capacity Pro on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, scaled to the usable band. A tool, not proof.",
+        "about_marstek": "Measured with Battery Capacity Pro on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, both without the time the battery stood still, scaled to the usable band. A tool, not proof.",
         "none": "No data yet.",
     },
     "de": {
         "title": {"full": "Backup Batteriekapazität", "anonymous": "Batteriekapazität — anonym zum Teilen", "marstek": "Battery capacity report"},
         "made": "erstellt", "download": "Bericht herunterladen", "back": "← Zurück zu Home Assistant", "share_in": "Das steht in der Datei", "share_out": "Das ist nicht enthalten",
         "sec": {"summary": "Zusammenfassung", "share": "Das teilst du", "months": "Kapazität pro Monat",
-                "meas": "Messungen (neueste zuerst)", "soc": "SOC-Anzeige pro Monat", "cells": "Zellen pro Monat",
+                "meas": "Messungen (neueste zuerst)", "soc": "Ladestandsanzeige pro Monat", "cells": "Zellen pro Monat",
                 "settings": "Einstellungen", "runtime": "Betrieb", "about": "Über diesen Bericht"},
         "chips": {"summary": "Zusammenfassung", "share": "Du teilst", "months": "Pro Monat", "meas": "Messungen",
-                  "soc": "SOC", "cells": "Zellen", "settings": "Einstellungen", "runtime": "Betrieb", "about": "Über"},
+                  "soc": "Ladestandsanzeige", "cells": "Zellen", "settings": "Einstellungen", "runtime": "Betrieb", "about": "Über"},
         "k": {"battery": "Batterie", "model": "Modell", "model_none": "Nicht angegeben (wählbar unter ⚙ Einstellungen auf der Karte)", "model_other": "Anderes Modell", "status": "Status", "measured": "Gemessen (Mittelwert letzte 3)",
               "expected": "Herstellerangabe", "margin": "Abstand zur Herstellerangabe", "since": "Seit Beginn der Messung",
               "cycles": "Volle Zyklen", "age": "Alter", "count": "Vollständige Entladungen gemessen",
               "first": "Erste Messung", "last": "Letzte Messung", "installed": "Inbetriebnahme", "code": "Code (anonym)",
               "nominal": "Nennkapazität", "usable": "Nutzbar (100 % von neu)", "red": "Rote Grenze",
-              "tol": "Toleranz", "spec": "Herstellerangabe", "init": "Zyklen vor dem Monitor",
+              "tol": "Toleranz", "spec": "Herstellerangabe", "init": "Zyklen von vor dem Messen",
               "conn": "Anbindung", "sign": "Vorzeichen Leistung", "cells": "Zellspannung", "temps": "Zelltemperatur", "temps_bat": "Batterietemperatur", "src": {"ems": "über EMS", "eigen": "eigene Messung"},
-              "sens": "Empfindlichkeit SOC / Zellen", "notify": "Hinweise", "app": "Monitor-Version", "ha": "Home Assistant",
+              "sens": "Empfindlichkeit Ladestandsanzeige / Zellen", "notify": "Hinweise", "app": "App-Version", "ha": "Home Assistant",
               "made": "Erstellt am", "monitor": "Status Messung", "phase": "Nächster Schritt", "invalid": "Verworfene Zyklen",
-              "soc_level": "SOC-Drift", "cell_level": "Zellkalibrierung"},
+              "soc_level": "Ladestandsanzeige", "cell_level": "Zellkalibrierung"},
         "yes": "ja", "no": "nein", "years": "Jahre", "cyc": "Zyklen",
         "after": "{eol} % nach {life} Zyklen",
         "th_months": ["Monat", "Gemessen %", "Herst. %", "Differenz", "Messungen", "Temp.", "Zuverlässig"],
         "th_meas": ["Datum", "SOC", "DC-Energie", "Kapazität", "% von neu", "Temp.", "Zuverlässig"],
         "th_soc": ["Monat", "Tage auf 100 % geladen", "Größte Abweichung", "Nachladen bei 99 %", "Sprung", "Am längsten nicht voll"],
         "th_cells": ["Monat", "Zellspannungsdifferenz", "Messungen"],
-        "rel": {"yes": "● ja", "no": "○ weniger"},
+        "rel": {"yes": "● ja", "no": "○ weniger"}, "too_long": "zu lange stillgestanden, zählt nicht mit",
         "why": {"no_calibration": "in den 14 Tagen davor nicht ganz voll", "cold": "Zellen kälter als 5 °C",
-                "soc_edge": "SOC-Anzeige lief am Anfang oder Ende nicht mit"},
+                "soc_edge": "Ladestandsanzeige lief am Anfang oder Ende nicht mit"},
         "state": {"good": "Gut", "attention": "Unter Herstellerangabe", "critical": "An Marstek melden",
                   "no_measurement": "Noch keine Messung", "check_model": "Modell prüfen", "unconfirmed": "Noch nicht bestätigt", "check_power": "Leistungssensor prüfen"},
         "ds": {"high_provisional": "über neu, vorläufig", "high_confirmed": "über neu, bestätigt (5 Messungen)",
                "drop_unconfirmed": "plötzlich tiefer, noch nicht bestätigt"},
         "level": {"ok": "in Ordnung", "letop": "Achtung", "advies": "Empfehlung"},
         "share": [
-            ("Messungen", "jede Ladung und Entladung: Zeit, SOC von/bis, DC-Energie, Dauer, gültig oder nicht mit Grund, Temperatur"),
+            ("Messungen", "jede Ladung und Entladung: Zeit, SOC von/bis, DC-Energie, Dauer, Stillstand, gültig oder nicht mit Grund, Temperatur"),
             ("SOC-Ereignisse", "Kalibrierpunkte, Sprünge, Nachladen bei 99 %, Tage auf 100 % geladen"),
             ("Zellen", "Zellspannungsdifferenz nach Vollladung (wenn eingerichtet)"),
             ("Batterie", "Modell, Kapazität, Herstellerangabe, Inbetriebnahme als Jahr und Monat, Anbindung"),
             ("Nicht", "dein Name und der Name deiner Batterie, Sensornamen, Kennungen deiner Installation, deine Adresse oder dein Wohnort, ausgeblendete Hinweise, die laufende Messung"),
         ],
-        "about_full": "Vollständiges Backup des Battery Capacity Pro. Wiederherstellen: Einstellungen → Geräte & Dienste → Battery Capacity Pro → Konfigurieren → Backup wiederherstellen. Bewahre diese Datei selbst auf; sie enthält die Namen deiner Batterie und Sensoren.",
+        "about_full": "Vollständiges Backup von Battery Capacity Pro. Wiederherstellen: Schaltfläche Einstellungen auf dem Dashboard → System → Sicherung erstellen und wiederherstellen. Bewahre diese Datei selbst auf; sie enthält die Namen deiner Batterie und Sensoren.",
         "about_anonymous": "Anonyme Version zum Teilen, zum Beispiel über das Formular \"Share data\" auf GitHub. Die Daten stehen in dieser Datei; was du oben siehst, ist das, was du teilst.",
-        "about_marstek": "Measured with Battery Capacity Pro on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, scaled to the usable band. A tool, not proof.",
+        "about_marstek": "Measured with Battery Capacity Pro on the DC side of the battery (open source, Home Assistant). Full discharges from 95 % or more to 15 % or less; capacity = DC energy divided by the SOC drop, both without the time the battery stood still, scaled to the usable band. A tool, not proof.",
         "none": "Noch keine Daten.",
     },
 }
@@ -540,11 +553,19 @@ def _capacity(rec: dict[str, Any], bat: dict[str, Any]) -> float | None:
     usable = float(bat.get("usable_kwh") or 0)
     if delta <= 0 or nom <= 0:
         return None
-    return rec.get("e_dc_kwh", 0) / delta * (usable / nom * 100)
+    energy, points = worked({"e_dc_kwh": 0, **rec})
+    return energy / points * (usable / nom * 100) if points > 0 else None
+
+
+def _counts(rec: dict[str, Any], pct: float | None, L: dict[str, Any]) -> str:
+    """The last column of the measurements: reliable or not, or why it does not count."""
+    if stood_too_long(rec, pct):
+        return f'✕ {L["no"]} <span class="mut">({L["too_long"]})</span>'
+    return L["rel"]["no"] if (rec.get("edge_ratio") or 0) >= 2 else L["rel"]["yes"]
 
 
 def _full_discharges(data: dict[str, Any]) -> list[dict[str, Any]]:
-    """The measurements that count, newest first."""
+    """Every full discharge, newest first (also the ones that do not count: see _counts)."""
     full = [r for r in data.get("records") or [] if r.get("direction") == "discharge"
             and r.get("valid", True) and r.get("soc_start", 0) >= 95 and r.get("soc_end", 100) <= 15]
     return sorted(full, key=lambda r: r.get("ts", 0), reverse=True)
@@ -685,9 +706,9 @@ def render_html(export: dict[str, Any]) -> str:
             cap = _capacity(r, bat)
             pct = cap / float(bat.get("usable_kwh") or 1) * 100 if cap else None
             rows.append([_date(r.get("ts"), lang, True), f'{n(r.get("soc_start"), 0)} → {n(r.get("soc_end"), 0)} %',
-                         f'{n(r.get("e_dc_kwh"), 3)} kWh', f'{n(cap, 2)} kWh', n(pct),
+                         f'{n(worked({"e_dc_kwh": 0, **r})[0], 3)} kWh', f'{n(cap, 2)} kWh', n(pct),
                          "–" if r.get("temp_c") is None else n(r.get("temp_c"), 0) + " °C",
-                         L["rel"]["no"] if (r.get("edge_ratio") or 0) >= 2 else L["rel"]["yes"]])
+                         _counts(r, pct, L)])
         sections.append(("meas", _table(L["th_meas"], rows)))
 
     if v != "marstek":
@@ -723,7 +744,7 @@ def render_html(export: dict[str, Any]) -> str:
     payload = json.dumps(export, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     # the report for the manufacturer carries the name of the brand (3.1.0)
     kind = v if v != "marstek" else (re.sub(r"[^a-z0-9]+", "-", str(export.get("brand_label") or "").lower()).strip("-") or "manufacturer")
-    fname = f"marstek-capacity-{kind}-{escape(str(bat.get('battery_id') or bat.get('share_id') or 'battery'))}-{created[:10]}.html"
+    fname = f"battery-capacity-pro-{kind}-{escape(str(bat.get('battery_id') or bat.get('share_id') or 'battery'))}-{created[:10]}.html"
     # Back button (0.5.5): only when opened from Home Assistant. On a phone
     # the report replaces the app view, so this is the way back; in a
     # downloaded copy it is removed (there is no Home Assistant to go to).
