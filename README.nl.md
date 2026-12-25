@@ -2,11 +2,11 @@
 
 [![Release](https://img.shields.io/github/v/release/satscan1/battery-capacity-pro)](https://github.com/satscan1/battery-capacity-pro/releases/latest) [![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration) [![Stars](https://img.shields.io/github/stars/satscan1/battery-capacity-pro?style=flat)](https://github.com/satscan1/battery-capacity-pro/stargazers) [![Ko-fi](https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/satscan)
 
-*[English](README.md) · [Deutsch](README.de.md)* 
+*[English](README.md) · [Deutsch](README.de.md)*
 
-Volg in Home Assistant of je Marstek-thuisbatterij zijn capaciteit houdt, gemeten aan de **DC-kant** (de batterij zelf, niet het stopcontact). Tot **9 batterijen**.
+Volg in Home Assistant of je thuisbatterij zijn capaciteit houdt, gemeten aan de **batterijkant (DC)**, niet aan het stopcontact. Voor meerdere merken, tot **9 batterijen**.
 
-> **Houdt mijn batterij zijn capaciteit vast, vergeleken met wat de fabrikant specificeert?**
+> **Hoe goed blijft mijn batterij, vergeleken met wat de fabrikant opgeeft?**
 
 ✨ **[Wat maakt Battery Capacity Pro zo bijzonder?](docs/why-battery-capacity-pro.nl.md)** Lees de zes kenmerken →
 
@@ -14,22 +14,19 @@ Volg in Home Assistant of je Marstek-thuisbatterij zijn capaciteit houdt, gemete
 
 ## In het kort
 
-- **Twee sensoren die je al hebt:** lading en DC-vermogen van de batterij. De integratie vindt ze zelf.
-- **Gemeten bij een volle ontlading** (≥ 95 % → ≤ 15 %) en vergeleken met de bruikbare capaciteit van een nieuwe batterij.
-- **Specificatie van de fabrikant** als maatstaf: 80 % na 6.000 cycli. Groen volgens specificatie, oranje eronder, rood bij 75 % of lager: melden via de Marstek-app.
-- **Elke koppeling die lading en DC-vermogen levert:** ESPHome, Modbus (RS485 of LAN) of een andere integratie. Venus E v1, v2, v3, 4.0, Max, Pro, Venus A, Venus C, Venus D. **B2500 V2 (test)** via de MQTT-integratie van de B2500, met *Enable Extra Battery Data* aan.
-- **Plug & play:** kies je model en installatiedatum; de fabrieksgegevens worden voor je ingevuld. De cycli van vóór Battery Capacity Pro komen uit de teller van de batterij als die er is (AC-kant, een schatting). Later gevonden sensoren staan klaar onder Reparaties.
-- **Laat zien of het werkt:** een status per batterij, en "verzamelt data" tot de eerste volledige ontlading.
-- **Optioneel: celbalans:** het verschil tussen de hoogste en laagste cel na een volle lading.
-- **Laadniveaumeter en celbalans:** Battery Capacity Pro ziet wanneer de laadniveaumeter gaat afwijken of de cellen uit balans raken, en geeft alleen bij een patroon een melding met wat je kunt doen. Eén klik en het is weg.
-- **Celtemperatuur als context (experimenteel)** en de knoppen **Grafiek · Laadniveaumeter · Cellen · Rapport** op de batterijkaart.
-- **Instellingen op het dashboard:** vier tegels, een zoekveld en **Controleer mijn installatie**, dat laat zien of alles goed staat. Een wijziging geldt meteen, met **Ongedaan maken** voor als je je vergist. [Zo werkt het](docs/02-configuration.nl.md).
-- **Iets melden:** een fout, een wens of een nieuw apparaat, met gegevens die je eerst zelf kunt lezen. De app verstuurt nooit zelf iets. [Zo werkt het](docs/06-dashboard-gallery.nl.md#iets-melden).
-- **Licht en lokaal:** alles in Home Assistant, geen InfluxDB of cloud.
-- **Knoppenrij** (nieuw in 2.0): Rapport, Uitleg, Instellingen, Iets melden en **Batterij toevoegen**, met een oranje stip als er een batterij gevonden is die nog niet gemeten wordt.
-- **Andere merken** (nieuw in 3.0): Battery Capacity Pro kent batterijmodellen uit een lijst met batterijprofielen (ingebouwd, en af en toe bijgewerkt uit de profielen-repo). Bij Batterij toevoegen is er een keuze "Ander merk". Marstek werkt precies als voorheen. De eerste andere modellen zijn de Zendure SolarFlow 2400 AC en de Anker SOLIX Solarbank Max AC. De app meet alleen aan de batterijkant (DC). Een batterij die alleen aan de AC-kant te meten is, staat daarom niet in de lijst.
-- **EMS-koppeling** (nieuw in 2.0, optioneel, **standaard uit**): deelt de gemeten capaciteit en de cycli van elke batterij met andere SatScan-apps. Geen andere SatScan-apps? Laat hem uit. De stip bij de schakelaar in de knoppenrij geeft de status: groen als alles in orde is en EV-Control Pro of Batterijplan Pro gevonden is; oranje als een waarde geblokkeerd is of ontbreekt, als een waarde een fout geeft of als er geen andere SatScan-app is gevonden; rood als er door fouten niets wordt gedeeld; grijs als hij uit staat. Houd de muis erboven, of tik op de stip, voor de uitleg. [Zo werkt het](docs/01-installation.nl.md#ems-koppeling).
-- **Eén rapport voor de hele app en een koppeling met Batterijplan Pro** (nieuw in 3.1): de knop Rapport in de knoppenrij geeft een beheerder één rapport met de status van de hele app en een blok per batterij. Met de EMS-koppeling aan leest Battery Capacity Pro het batterijprofiel en de celtemperatuur die Batterijplan Pro deelt. Alleen batterijen die aan de batterijkant (DC) te meten zijn worden aangeboden; het experiment met AC-meting is weg.
+- **Twee sensoren die je al hebt:** de lading en het DC-vermogen van je batterij. De app vindt ze zelf.
+- **Gemeten bij een volledige ontlading** (van 95 % of hoger naar 15 % of lager). Stilstand telt niet mee.
+- **Vergeleken met je eigen fabrikant:** groen is volgens de opgave, oranje eronder, en rood betekent: melden bij de fabrikant.
+- **Merken:** Marstek, Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron, Fox ESS en Hoymiles, als je batterij het DC-vermogen doorgeeft. Staat jouw model er niet bij? Kies "Ander merk". [Ondersteunde batterijen](docs/05-supported-batteries.nl.md).
+- **Snel klaar:** kies je model en de installatiedatum; de fabrieksgegevens worden ingevuld.
+- **Laadniveaumeter en celbalans:** je krijgt pas een melding als een afwijking terugkomt, met wat je kunt doen.
+- **Instellingen in vier tegels**, met een zoekveld en **Controleer mijn installatie**.
+- **Uitleg in de app:** de knop Uitleg, en een (i) waar je hem nodig hebt.
+- **Meldingen:** kies welke telefoons een bericht krijgen en welk type meldingen.
+- **Rapport:** één voor de hele app, en één per batterij, ook voor de fabrikant.
+- **Iets melden:** een bug, een wens of een nieuw apparaat. Je leest eerst wat er meegaat en verstuurt het zelf.
+- **Samen met Batterijplan Pro en EV-Control Pro** (standaard uit): met "Aansluiten op EMS" delen de apps hun gegevens. [Zo werkt het](docs/01-installation.nl.md#ems-koppeling).
+- **In je eigen Home Assistant:** je metingen blijven bij jou thuis.
 
 ## Installeren in 3 stappen
 
@@ -55,59 +52,61 @@ Wijzigingen per versie: [CHANGELOG](CHANGELOG.md) (Engels).
 
 ## Schermafbeeldingen
 
-> De schermafbeeldingen gebruiken **demogegevens**: echte modellen van verschillende merken (Marstek, Zendure, Anker SOLIX, Sessy, Huawei, Sungrow en Sigenergy) met verzonnen metingen. Ze laten zien hoe de schermen eruitzien, niet hoe deze modellen in werkelijkheid verouderen.
+> De schermafbeeldingen gebruiken **demogegevens**: echte modellen van verschillende merken met verzonnen metingen. Ze laten zien hoe de schermen eruitzien, niet hoe deze modellen in werkelijkheid verouderen.
 
-**Het dashboard: de knoppenrij en het overzicht van alle batterijen**
+**1. Alle batterijen in één overzicht**
 
-![Het dashboard: de knoppenrij en het overzicht van alle batterijen](docs/images/01-overzicht-nl.png)
+![Het dashboard: de knoppenrij en het overzicht](docs/images/01-overzicht-nl.png)
 
-**1. Batterij toevoegen: de scan vindt de sensoren die je al hebt**
-
-![Scan](screenshots/01-scan.png)
-
-**2. Voorgestelde sensoren controleren (celspanning en celtemperatuur zijn optioneel)**
-
-![Sensoren](screenshots/02-sensors.png)
-
-**3. Kies het model en de installatiedatum: de fabrieksgegevens worden voor je ingevuld**
-
-![Model](screenshots/03-model.png)
-
-**4. Alles later aanpassen: met de knop Instellingen op het dashboard, of onder Configureren in Home Assistant: fabrieksgegevens en garantie…**
-
-![Fabrieksgegevens](screenshots/03-factory-data.png)
-
-**…en verderop plus/min van de vermogensensor, meldingen, het menu-item in de zijbalk en de gevoeligheid voor de laadniveaumeter en de celbalans**
-
-![Instellingen](screenshots/04-settings.png)
-
-**5. Eén apparaat per batterij**
-
-![Integratie](screenshots/05-integration.png)
-
-![Apparaat](screenshots/06-device.png)
-
-**6. De batterijkaart. Meer voorbeelden, van 1 tot 9 batterijen: [galerij](docs/06-dashboard-gallery.nl.md)**
+**2. De batterijkaart: hoeveel past er nog in?**
 
 ![Batterijkaart](docs/images/03-kaart-marstek-nl.png)
 
-Na een klik op **Grafiek**: de capaciteit per maand, afgezet tegen de specificatie
+Met **Grafiek** zie je de capaciteit per maand, naast de specificatie:
 
-![Grafiek](screenshots/card/nl/2-grafiek.png)
+![De grafiek: de capaciteit per maand naast de specificatie](screenshots/card/nl/2-grafiek.png)
 
-Na een klik op **Laadniveaumeter**: klopt de laadniveaumeter nog?
+**3. Klopt de laadniveaumeter nog? Zijn de cellen in balans?**
 
 ![Laadniveaumeter](screenshots/card/nl/3-soc.png)
 
-Na een klik op **Cellen**: zijn de cellen nog in balans?
-
 ![Cellen](screenshots/card/nl/4-cellen.png)
 
-**7. Standaardkaarten (niets extra's nodig)**
+**4. Instellingen in vier tegels**
 
-![Standaardkaarten](screenshots/09-standard-cards.png)
+![Instellingen](docs/images/04-instellingen-nl.png)
 
-De installatieschermen van Home Assistant zijn in het Engels gemaakt; in een Nederlandstalige HA staan dezelfde schermen in het Nederlands.
+**5. Controleer mijn installatie**
+
+![Controleer mijn installatie](docs/images/05-controle-nl.png)
+
+**6. Rapport en Iets melden**
+
+![Rapport](docs/images/07-rapport-nl.png)
+
+![Iets melden](docs/images/06-melden-nl.png)
+
+**7. Celtemperatuur (experiment)**
+
+![Celtemperatuur](docs/images/08-celtemperatuur-nl.png)
+
+**8. Batterij toevoegen in drie stappen**
+
+Stap 1: zoeken vindt je batterij
+
+![Stap 1: zoeken vindt je batterij](screenshots/01-scan.png)
+
+Stap 2: de sensoren controleren
+
+![Stap 2: de sensoren controleren](screenshots/02-sensors.png)
+
+Stap 3: het model en de installatiedatum kiezen
+
+![Stap 3: het model en de installatiedatum kiezen](screenshots/03-model.png)
+
+Deze drie schermen zijn in het Engels gemaakt; staat jouw Home Assistant in het Nederlands, dan zie je ze in het Nederlands.
+
+Meer voorbeelden, van 1 tot 6 batterijen: [galerij](docs/06-dashboard-gallery.nl.md).
 
 ## Vragen en problemen
 
