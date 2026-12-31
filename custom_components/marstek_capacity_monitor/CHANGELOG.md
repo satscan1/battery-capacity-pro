@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.3.0 — 2027-01-01
+
+After updating: restart Home Assistant and refresh the page once (Ctrl+F5).
+
+- **More to share, for EMS Command Pro.** EMS Command Pro shows your apps together in one overview. With "Connect to EMS" on, it can now also show the exact percentage of new, whether the battery is still within its warranty, the last ten full discharges, the open messages, the outcome of "Check my installation" and the figures of the report. The names of your sensors and phones are not shared.
+- **Shared only when there is news.** A shared value is updated when something changes, and otherwise once every 12 hours. Before, that was at least once an hour.
+- **Which report do I need?** The Guide button now explains which report is for yourself, which one you can share and which one is for the manufacturer.
+- **Button row on a phone.** The line next to the EMS switch is gone and the date is at the bottom.
+- **Report.** A measurement that cannot be right is now marked that way, and no longer counts in the trend arrow.
+- **Log.** A warning from Home Assistant about an old way of looking up devices is gone.
+- The measurement itself, the domain, the sensor names and the stored measurements have not changed.
+
 ## 3.2.0 — 2026-12-25
 
 After updating: restart Home Assistant and refresh the page once (Ctrl+F5).
