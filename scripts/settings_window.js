@@ -1,4 +1,4 @@
-// What the settings window of 3.1.0 left behind (24-12-2026): the texts of Share profile, which sensors fit where, and the
+// What the settings window of 3.1.0 left behind: the texts of Share profile, which sensors fit where, and the
 // address of the form of the profiles repository. The window itself is indeling_scherm.js.
 
 const MCW_TEXT = {

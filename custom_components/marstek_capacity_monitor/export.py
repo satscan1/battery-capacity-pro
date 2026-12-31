@@ -31,7 +31,7 @@ import re
 from typing import Any, Callable
 
 try:
-    from .calc import stood_too_long, worked
+    from .calc import IMPOSSIBLE_PCT, full_discharges, stood_too_long, worked
 except ImportError:  # loaded on its own, without Home Assistant (tests)
     import importlib.util as _ilu
     from pathlib import Path as _Path
@@ -41,7 +41,7 @@ except ImportError:  # loaded on its own, without Home Assistant (tests)
     _calc = _ilu.module_from_spec(_cs)
     _sys.modules[_cs.name] = _calc
     _cs.loader.exec_module(_calc)
-    stood_too_long, worked = _calc.stood_too_long, _calc.worked
+    IMPOSSIBLE_PCT, full_discharges, stood_too_long, worked = _calc.IMPOSSIBLE_PCT, _calc.full_discharges, _calc.stood_too_long, _calc.worked
 
 FORMAT = "marstek-capacity-monitor-export"
 SCHEMA = 1
@@ -390,7 +390,7 @@ _L: dict[str, dict[str, Any]] = {
         "th_meas": ["Datum", "SOC", "DC-energie", "Capaciteit", "% van nieuw", "Temp.", "Betrouwbaar"],
         "th_soc": ["Maand", "Dagen tot 100 % geladen", "Grootste afwijking", "Bijladen op 99 %", "Sprong", "Langst niet vol"],
         "th_cells": ["Maand", "Celverschil", "Metingen"],
-        "rel": {"yes": "● ja", "no": "○ minder"}, "too_long": "te lang stilgestaan, telt niet mee",
+        "rel": {"yes": "● ja", "no": "○ minder"}, "too_long": "te lang stilgestaan, telt niet mee", "impossible": "kan niet kloppen, telt niet mee",
         "why": {"no_calibration": "niet helemaal vol in de 14 dagen ervoor", "cold": "cellen kouder dan 5 °C",
                 "soc_edge": "laadniveaumeter liep aan het begin of eind niet mee"},
         "state": {"good": "Goed", "attention": "Onder specificatie", "critical": "Melden bij Marstek",
@@ -434,7 +434,7 @@ _L: dict[str, dict[str, Any]] = {
         "th_meas": ["Date", "SOC", "DC energy", "Capacity", "% of new", "Temp.", "Reliable"],
         "th_soc": ["Month", "Days charged to 100 %", "Largest deviation", "Top-up at 99 %", "Jump", "Longest not full"],
         "th_cells": ["Month", "Cell spread", "Measurements"],
-        "rel": {"yes": "● yes", "no": "○ less"}, "too_long": "stood still too long, does not count",
+        "rel": {"yes": "● yes", "no": "○ less"}, "too_long": "stood still too long, does not count", "impossible": "cannot be right, does not count",
         "why": {"no_calibration": "not completely full in the 14 days before", "cold": "cells colder than 5 °C",
                 "soc_edge": "charge level meter did not keep pace at the start or end"},
         "state": {"good": "Good", "attention": "Below spec", "critical": "Report to Marstek",
@@ -478,7 +478,7 @@ _L: dict[str, dict[str, Any]] = {
         "th_meas": ["Datum", "SOC", "DC-Energie", "Kapazität", "% von neu", "Temp.", "Zuverlässig"],
         "th_soc": ["Monat", "Tage auf 100 % geladen", "Größte Abweichung", "Nachladen bei 99 %", "Sprung", "Am längsten nicht voll"],
         "th_cells": ["Monat", "Zellspannungsdifferenz", "Messungen"],
-        "rel": {"yes": "● ja", "no": "○ weniger"}, "too_long": "zu lange stillgestanden, zählt nicht mit",
+        "rel": {"yes": "● ja", "no": "○ weniger"}, "too_long": "zu lange stillgestanden, zählt nicht mit", "impossible": "kann nicht stimmen, zählt nicht mit",
         "why": {"no_calibration": "in den 14 Tagen davor nicht ganz voll", "cold": "Zellen kälter als 5 °C",
                 "soc_edge": "Ladestandsanzeige lief am Anfang oder Ende nicht mit"},
         "state": {"good": "Gut", "attention": "Unter Herstellerangabe", "critical": "An Marstek melden",
@@ -547,28 +547,27 @@ def _table(head: list[str], rows: list[list[str]]) -> str:
     return f"<table><tr>{th}</tr>{body}</table>"
 
 
-def _capacity(rec: dict[str, Any], bat: dict[str, Any]) -> float | None:
-    delta = rec.get("delta_soc") or 0
-    nom = float(bat.get("nominal_kwh") or 0)
-    usable = float(bat.get("usable_kwh") or 0)
-    if delta <= 0 or nom <= 0:
-        return None
-    energy, points = worked({"e_dc_kwh": 0, **rec})
-    return energy / points * (usable / nom * 100) if points > 0 else None
+def counts_code(rec: dict[str, Any], pct: float | None) -> str:
+    """Is a measurement reliable: ``yes``, ``less``, or why it does not count: ``impossible`` (more than fits in the battery) or ``too_long``."""
+    if pct is not None and pct > IMPOSSIBLE_PCT:
+        return "impossible"
+    return "too_long" if stood_too_long(rec, pct) else "less" if (rec.get("edge_ratio") or 0) >= 2 else "yes"
 
 
-def _counts(rec: dict[str, Any], pct: float | None, L: dict[str, Any]) -> str:
-    """The last column of the measurements: reliable or not, or why it does not count."""
-    if stood_too_long(rec, pct):
-        return f'✕ {L["no"]} <span class="mut">({L["too_long"]})</span>'
-    return L["rel"]["no"] if (rec.get("edge_ratio") or 0) >= 2 else L["rel"]["yes"]
+def counts_text(code: str, L: dict[str, Any]) -> str:
+    """The last column of the measurements."""
+    return L["rel"][{"yes": "yes", "less": "no"}[code]] if code in ("yes", "less") else f'✕ {L["no"]} <span class="mut">({L[code]})</span>'
 
 
 def _full_discharges(data: dict[str, Any]) -> list[dict[str, Any]]:
     """Every full discharge, newest first (also the ones that do not count: see _counts)."""
-    full = [r for r in data.get("records") or [] if r.get("direction") == "discharge"
-            and r.get("valid", True) and r.get("soc_start", 0) >= 95 and r.get("soc_end", 100) <= 15]
-    return sorted(full, key=lambda r: r.get("ts", 0), reverse=True)
+    return [m["rec"] for m in measurements(data)]
+
+
+def measurements(data: dict[str, Any], bat: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """The same list as the card (``calc.full_discharges``), newest first."""
+    bat = bat or {}
+    return full_discharges(data.get("records") or [], float(bat.get("nominal_kwh") or 0), float(bat.get("usable_kwh") or 0))[::-1]
 
 
 def _maker(export: dict[str, Any]) -> str:
@@ -591,9 +590,16 @@ def _status_text(export: dict[str, Any], L: dict[str, Any], lang: str) -> str:
     return st
 
 
-def _summary_rows(export: dict[str, Any], L: dict[str, Any], lang: str, full: list[dict[str, Any]]) -> list[tuple[str, str]]:
+def summary_values(export: dict[str, Any], full: list[dict[str, Any]]) -> dict[str, Any]:
+    """The figures of the summary, without a language. ``full``: the full discharges, newest first."""
+    s = export.get("summary") or {}
+    return {**{k: s.get(k) for k in ("status", "measured_kwh", "measured_pct", "expected_kwh", "expected_pct", "margin_kwh", "since_start_pct", "cycles", "age_years")},
+            "count": len(full), "first": full[-1]["ts"] if full else None, "last": full[0]["ts"] if full else None}
+
+
+def _summary_rows(export: dict[str, Any], L: dict[str, Any], lang: str, s: dict[str, Any]) -> list[tuple[str, str]]:
     K = L["k"]
-    bat, s = export.get("battery") or {}, export.get("summary") or {}
+    bat = export.get("battery") or {}
     n = lambda x, d=1: _num(x, d, lang)  # noqa: E731
     since = s.get("since_start_pct")
     since_txt = "–" if since is None else ("+" if since > 0 else "−" if since < 0 else "± ") + n(abs(since)) + " %"
@@ -608,9 +614,9 @@ def _summary_rows(export: dict[str, Any], L: dict[str, Any], lang: str, full: li
         (K["since"], since_txt),
         (K["cycles"], n(s.get("cycles"), 0)),
         (K["age"], f'{n(s.get("age_years"))} {L["years"]}'),
-        (K["count"], str(len(full))),
-        (K["first"], _date(full[-1]["ts"], lang) if full else "–"),
-        (K["last"], _date(full[0]["ts"], lang) if full else "–"),
+        (K["count"], str(s["count"])),
+        (K["first"], _date(s["first"], lang)),
+        (K["last"], _date(s["last"], lang)),
         (K["made"], escape(str(export.get("created") or "–"))[:16].replace("T", " ")),
     ]
 
@@ -650,12 +656,16 @@ def _settings_rows(export: dict[str, Any], L: dict[str, Any], lang: str) -> list
     return settings
 
 
-def _invalid_text(data: dict[str, Any]) -> str:
+def invalid_reasons(data: dict[str, Any]) -> dict[str, int]:
     """The rejected swings, per reason."""
     reasons: dict[str, int] = {}
     for r in data.get("records") or []:
         if not r.get("valid", True):
             reasons[str(r.get("reason") or "?")] = reasons.get(str(r.get("reason") or "?"), 0) + 1
+    return reasons
+
+
+def invalid_text(reasons: dict[str, int]) -> str:
     return escape(", ".join(f"{k} {c}×" for k, c in sorted(reasons.items())) or "0")
 
 
@@ -670,12 +680,12 @@ def render_html(export: dict[str, Any]) -> str:
     data = export.get("data") or {}
     n = lambda x, d=1: _num(x, d, lang)  # noqa: E731
 
-    full = _full_discharges(data)
+    full = measurements(data, bat)
 
     name = escape(str(bat.get("name") or bat.get("battery_id") or bat.get("share_id") or "–"))
 
     sections: list[tuple[str, str]] = []
-    sections.append(("summary", _kv(_summary_rows(export, L, lang, full))))
+    sections.append(("summary", _kv(_summary_rows(export, L, lang, summary_values(export, [m["rec"] for m in full])))))
 
     if v == "anonymous":
         # Two blocks: what is in the file (green) and what stays out (grey)
@@ -702,13 +712,12 @@ def render_html(export: dict[str, Any]) -> str:
 
     if full:
         rows = []
-        for r in full:
-            cap = _capacity(r, bat)
-            pct = cap / float(bat.get("usable_kwh") or 1) * 100 if cap else None
+        for m in full:
+            r, cap, pct = m["rec"], m["kwh"], m["pct"] or None
             rows.append([_date(r.get("ts"), lang, True), f'{n(r.get("soc_start"), 0)} → {n(r.get("soc_end"), 0)} %',
                          f'{n(worked({"e_dc_kwh": 0, **r})[0], 3)} kWh', f'{n(cap, 2)} kWh', n(pct),
                          "–" if r.get("temp_c") is None else n(r.get("temp_c"), 0) + " °C",
-                         _counts(r, pct, L)])
+                         counts_text(counts_code(r, pct), L)])
         sections.append(("meas", _table(L["th_meas"], rows)))
 
     if v != "marstek":
@@ -732,7 +741,7 @@ def render_html(export: dict[str, Any]) -> str:
         sections.append(("runtime", _kv([
             (K["monitor"], escape(str(mon.get("state") or "–"))),
             (K["phase"], escape(str(mon.get("phase") or "–"))),
-            (K["invalid"], _invalid_text(data)),
+            (K["invalid"], invalid_text(invalid_reasons(data))),
         ])))
 
     sections.append(("about", f'<div class="note">{escape(L["about_" + v])}</div>'))

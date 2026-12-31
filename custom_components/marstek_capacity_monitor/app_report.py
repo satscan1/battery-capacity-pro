@@ -8,14 +8,16 @@ right after the label."""
 
 from __future__ import annotations
 
-from html import escape
+from html import escape, unescape
 import json
 import re
 from typing import Any
 
 try:  # package import (Home Assistant) or flat import (offline tests)
+    from . import controle as CT
     from . import export as X
 except ImportError:  # pragma: no cover
+    import controle as CT  # type: ignore[no-redef]
     import export as X  # type: ignore[no-redef]
 
 SHORT = 10  # a longer table shows its newest rows first; a button opens the rest (in the downloaded page too)
@@ -35,7 +37,7 @@ CSS = (
 T: dict[str, dict[str, Any]] = {
     "nl": {
         "sec_temps": "Celtemperatuur per dag", "chip_temps": "Temperatuur", "th_temps": ["Dag", "Laagste", "Hoogste"], "no_temps": "Er is nog geen temperatuur bijgehouden.",
-        "title": "Battery Capacity Pro-rapport", "status": "Status", "fine": "Alles werkt.", "none": "Er is nog geen batterij toegevoegd.", "to": "Naar", "trend": "trend",
+        "total": "totaal", "title": "Battery Capacity Pro-rapport", "status": "Status", "fine": "Alles werkt.", "none": "Er is nog geen batterij toegevoegd.", "to": "Naar", "trend": "trend",
         "trend_soc": "trend afwijking", "all": "Toon alles ({n})", "less": "Toon minder", "measured": "gemeten", "about": "Over dit rapport",
         "about_text": "Dit rapport is gemaakt op het moment dat je het opende; er wordt niets bewaard. Het bevat de namen van je batterijen en sensoren: lees het na voordat je het deelt. "
                       "Het is geen back-up: die maak je per batterij, met de knop Rapport op de kaart van de batterij.",
@@ -48,12 +50,12 @@ T: dict[str, dict[str, Any]] = {
     },
     "en": {
         "sec_temps": "Cell temperature per day", "chip_temps": "Temperature", "th_temps": ["Day", "Lowest", "Highest"], "no_temps": "No temperature has been kept yet.",
-        "title": "Battery Capacity Pro report", "status": "Status", "fine": "Everything works.", "none": "No battery has been added yet.", "to": "To", "trend": "trend",
+        "total": "total", "title": "Battery Capacity Pro report", "status": "Status", "fine": "Everything works.", "none": "No battery has been added yet.", "to": "To", "trend": "trend",
         "trend_soc": "trend deviation", "all": "Show all ({n})", "less": "Show less", "measured": "measured", "about": "About this report",
         "about_text": "This report was made the moment you opened it; nothing is stored. It holds the names of your batteries and sensors: read it before you share it. "
                       "It is not a back-up: you make that per battery, with the button Report on the card of the battery.",
         "down": "Battery Capacity Pro is not running for this battery.", "missing": "A sensor is not available: {x}.", "stale": "No new values are coming in.",
-        "critical": "The capacity is below the red line.", "attention": "The capacity is below the specification.", "check_model": "Check whether the model is right.",
+        "critical": "The capacity is below the red limit.", "attention": "The capacity is below the specification.", "check_model": "Check whether the model is right.",
         "check_power": "Check the power sensor.", "soc": "Charge level meter", "cells": "Cell calibration", "ems": "A shared value (EMS) is not fine: {x}.",
         "ems_state": {"geblokkeerd": "blocked", "gefaald": "error"}, "ems_key": {"capaciteit": "capacity", "cycli": "cycles"}, "no_cells": "No cell sensors have been chosen.",
         "state": {"measuring": "measuring", "collecting": "collecting data", "no_recent_data": "no recent data", "sensor_missing": "sensor not available"},
@@ -61,7 +63,7 @@ T: dict[str, dict[str, Any]] = {
     },
     "de": {
         "sec_temps": "Zelltemperatur pro Tag", "chip_temps": "Temperatur", "th_temps": ["Tag", "Niedrigste", "Höchste"], "no_temps": "Es wurde noch keine Temperatur festgehalten.",
-        "title": "Battery Capacity Pro-Bericht", "status": "Status", "fine": "Alles funktioniert.", "none": "Es wurde noch keine Batterie hinzugefügt.", "to": "Zu", "trend": "Trend",
+        "total": "Gesamt", "title": "Battery Capacity Pro-Bericht", "status": "Status", "fine": "Alles funktioniert.", "none": "Es wurde noch keine Batterie hinzugefügt.", "to": "Zu", "trend": "Trend",
         "trend_soc": "Trend Abweichung", "all": "Alles zeigen ({n})", "less": "Weniger zeigen", "measured": "gemessen", "about": "Über diesen Bericht",
         "about_text": "Dieser Bericht wurde beim Öffnen erstellt; es wird nichts gespeichert. Er enthält die Namen deiner Batterien und Sensoren: lies ihn, bevor du ihn teilst. "
                       "Er ist kein Backup: das machst du pro Batterie, mit dem Knopf Bericht auf der Karte der Batterie.",
@@ -75,19 +77,23 @@ T: dict[str, dict[str, Any]] = {
 }
 
 
-def trend(value: float | None, older: float | None, up_is_good: bool, least: float) -> str:
-    """A period against the one before it: ▲ more, ▼ less, = about the same (less than ``least``), • nothing before it. Green = better, orange = worse."""
+def trend_code(value: float | None, older: float | None, least: float) -> str | None:
+    """A period against the one before it: ``meer``, ``minder``, ``gelijk`` (less than ``least`` apart), None when there is nothing before it."""
     if value is None or older is None:
-        return '<span class="mut">•</span>'
-    d = value - older
-    if abs(d) < least:
-        return '<span class="mut">=</span>'
-    return f'<span class="{"ok" if (d > 0) is up_is_good else "wr"}">{"▲" if d > 0 else "▼"}</span>'
+        return None
+    return "gelijk" if abs(value - older) < least else "meer" if value > older else "minder"
 
 
-def _trends(values: list[float | None], up_is_good: bool, least: float) -> list[str]:
+def _trends(values: list[float | None], least: float) -> list[str | None]:
     """The trend of every row of a table that runs newest first."""
-    return [trend(v, values[i + 1] if i + 1 < len(values) else None, up_is_good, least) for i, v in enumerate(values)]
+    return [trend_code(v, values[i + 1] if i + 1 < len(values) else None, least) for i, v in enumerate(values)]
+
+
+def _arrow(code: str | None, up_is_good: bool) -> str:
+    """▲ more, ▼ less, = about the same, • nothing before it. Green = better, orange = worse."""
+    if code in (None, "gelijk"):
+        return f'<span class="mut">{"•" if code is None else "="}</span>'
+    return f'<span class="{"ok" if (code == "meer") is up_is_good else "wr"}">{"▲" if code == "meer" else "▼"}</span>'
 
 
 def _table(head: list[str], rows: list[list[str]], t: dict[str, Any]) -> str:
@@ -108,76 +114,150 @@ def problems(item: dict[str, Any], lang: str) -> list[tuple[str, str]]:
         return [("bad", t["down"])]
     s = export.get("summary") or {}
     out: list[tuple[str, str]] = []
-    state = (s.get("monitor") or {}).get("state")
-    if state == "sensor_missing":
-        out.append(("bad", t["missing"].format(x=", ".join(item.get("missing") or []) or "–")))
-    elif state == "no_recent_data":
-        out.append(("wr", t["stale"]))
-    status = s.get("status")
-    if status in ("critical", "attention", "check_model", "check_power"):
-        out.append(("bad" if status == "critical" else "wr", t[status]))
-    for part in ("soc", "cells"):
-        level = (s.get(part) or {}).get("level")
-        if level in ("letop", "advies"):
+    codes = CT.oordeel(True, (s.get("monitor") or {}).get("state"), s.get("status"), {part: (s.get(part) or {}).get("level") for part in ("soc", "cells")})
+    for code in codes:  # the same source as "Check my installation" and "Report something"
+        part, _, level = code.partition(":")
+        if code == "sensor_weg":
+            out.append(("bad", t["missing"].format(x=", ".join(item.get("missing") or []) or "–")))
+        elif code == "oude_waarden":
+            out.append(("wr", t["stale"]))
+        elif not level:
+            out.append(("bad" if code == "critical" else "wr", t[code]))
+        elif level in ("letop", "advies"):
             out.append(("wr", f'{t[part]}: {L["level"][level]}.'))
     for key, bad in (item.get("ems") or {}).items():
         out.append(("wr", t["ems"].format(x=f'{t["ems_key"].get(key, key)} ({t["ems_state"].get(bad, bad)})')))
     return out
 
 
+def waarden(export: dict[str, Any], temp_days: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """The figures of one battery, without a language and without markup: the page and what is shared with EMS are both made of these. Every list runs newest first.
+    ``temp_days``: the lowest and highest temperature per calendar day, newest first."""
+    bat, s, data = export.get("battery") or {}, export.get("summary") or {}, export.get("data") or {}
+    month = lambda m: str(m.get("month"))  # noqa: E731
+    months = sorted(s.get("trend") or [], key=month, reverse=True)
+    full = X.measurements(data, bat)
+    steps = iter(_trends([m["pct"] or None for m in full if m["counts"]], 0.5))  # one that does not count is no step in the trend
+    soc, cells = s.get("soc") or {}, s.get("cells") or {}
+    soc_rows, cell_rows = (sorted(x.get("trend") or [], key=month, reverse=True) for x in (soc, cells))
+    mon = s.get("monitor") or {}
+    return {
+        "summary": X.summary_values(export, [m["rec"] for m in full]),
+        "months": [{"month": str(m.get("month", "")), "trend": tr, "why": [w for w in str(m.get("why") or "").replace("both", "no_calibration,cold").split(",") if w], "reliable": m.get("reliable", True),
+                    **{k: m.get(k) for k in ("status", "pct", "expected_pct", "diff_pct", "temp_c")}, "n": m.get("n", "")}
+                   for m, tr in zip(months, _trends([m.get("pct") for m in months], 0.5))],
+        "meas": [{"ts": m["rec"].get("ts"), "trend": next(steps) if m["counts"] else None, "dc_kwh": X.worked({"e_dc_kwh": 0, **m["rec"]})[0], "kwh": m["kwh"], "pct": m["pct"] or None,
+                  "counts": X.counts_code(m["rec"], m["pct"]), **{k: m["rec"].get(k) for k in ("soc_start", "soc_end", "temp_c")}} for m in full],
+        "soc": {"level": soc.get("level", "ok"), "rows": [{**m, "trend": tr} for m, tr in zip(soc_rows, _trends([m.get("dev") for m in soc_rows], 1.0))]},
+        "cells": {"level": cells.get("level", "ok"), "chosen": bool(bat.get("has_cells")), "rows": [{**m, "trend": tr} for m, tr in zip(cell_rows, _trends([m.get("spread_mv") for m in cell_rows], 1.0))]},
+        "temps": [{k: d.get(k) for k in ("day", "low", "high")} for d in (temp_days or [])[:14]] if bat.get("has_temps") else None,
+        "runtime": {"state": mon.get("state"), "phase": mon.get("phase"), "invalid": X.invalid_reasons(data)},
+    }
+
+
 def _parts(export: dict[str, Any], lang: str, temp_days: list[dict[str, Any]] | None = None) -> dict[str, str]:
-    """The parts of one battery, as HTML. ``temp_days``: the lowest and highest temperature per calendar day, newest first (klus 9)."""
-    t, L = T[lang], X._L[lang]
+    """The parts of one battery, as HTML."""
+    t, L, w = T[lang], X._L[lang], waarden(export, temp_days)
     K = L["k"]
     n = lambda x, d=1: X._num(x, d, lang)  # noqa: E731
-    bat, s, data = export.get("battery") or {}, export.get("summary") or {}, export.get("data") or {}
-    full = X._full_discharges(data)
     none = f'<p class="mut">{L["none"]}</p>'
     temp = lambda x: "–" if x.get("temp_c") is None else n(x.get("temp_c"), 0) + " °C"  # noqa: E731
     head = lambda words, word: [words[0], word, *words[1:]]  # noqa: E731
-    out = {"summary": X._kv(X._summary_rows(export, L, lang, full))}
-
-    months = sorted(s.get("trend") or [], key=lambda m: str(m.get("month")), reverse=True)
-    arrows = _trends([m.get("pct") for m in months], True, 0.5)
-    why = lambda m: ", ".join(L["why"].get(w, w) for w in str(m.get("why") or "").replace("both", "no_calibration,cold").split(",") if w)  # noqa: E731
+    why = lambda m: ", ".join(L["why"].get(x, x) for x in m["why"])  # noqa: E731
+    level = lambda word, code: f'<p>{word}: <b>{escape(str(L["level"].get(code, code)))}</b></p>'  # noqa: E731
+    out = {"summary": X._kv(X._summary_rows(export, L, lang, w["summary"]))}
     out["months"] = _table(head(L["th_months"], t["trend"]), [
-        [escape(str(m.get("month", ""))), arrows[i], f'<b class="{X._cls(m.get("status"))}">{n(m.get("pct"))}</b>', n(m.get("expected_pct")), n(m.get("diff_pct")),
-         str(m.get("n", "")), temp(m), L["rel"]["yes"] if m.get("reliable", True) else f'{L["rel"]["no"]} <span class="mut">({escape(why(m))})</span>']
-        for i, m in enumerate(months)], t) if months else none
-
-    caps = [X._capacity(r, bat) for r in full]
-    pcts = [c / float(bat.get("usable_kwh") or 1) * 100 if c else None for c in caps]
-    counted = iter(_trends([p for p, r in zip(pcts, full) if not X.stood_too_long(r, p)], True, 0.5))  # one that does not count is no step in the trend
-    arrows = [trend(None, None, True, 0.5) if X.stood_too_long(r, p) else next(counted) for p, r in zip(pcts, full)]
+        [escape(m["month"]), _arrow(m["trend"], True), f'<b class="{X._cls(m["status"])}">{n(m["pct"])}</b>', n(m["expected_pct"]), n(m["diff_pct"]),
+         str(m["n"]), temp(m), L["rel"]["yes"] if m["reliable"] else f'{L["rel"]["no"]} <span class="mut">({escape(why(m))})</span>']
+        for m in w["months"]], t) if w["months"] else none
     out["meas"] = _table(head(L["th_meas"], t["trend"]), [
-        [X._date(r.get("ts"), lang, True), arrows[i], f'{n(r.get("soc_start"), 0)} → {n(r.get("soc_end"), 0)} %', f'{n(X.worked({"e_dc_kwh": 0, **r})[0], 3)} kWh', f"{n(caps[i], 2)} kWh",
-         n(pcts[i]), temp(r), X._counts(r, pcts[i], L)]
-        for i, r in enumerate(full)], t) if full else none
-
-    level = lambda word, part: f'<p>{word}: <b>{escape(str(L["level"].get(part.get("level", "ok"), part.get("level"))))}</b></p>'  # noqa: E731
-    soc = s.get("soc") or {}
-    rows = sorted(soc.get("trend") or [], key=lambda m: str(m.get("month")), reverse=True)
-    arrows = _trends([m.get("dev") for m in rows], False, 1.0)
-    out["soc"] = level(K["soc_level"], soc) + _table(head(L["th_soc"], t["trend_soc"]), [
-        [escape(str(m.get("month", ""))), arrows[i], str(m.get("full_days", "")), n(m.get("dev"), 0) + " %", n(m.get("b99"), 0) + " %" if m.get("b99") else "–",
+        [X._date(m["ts"], lang, True), _arrow(m["trend"], True), f'{n(m["soc_start"], 0)} → {n(m["soc_end"], 0)} %', f'{n(m["dc_kwh"], 3)} kWh', f'{n(m["kwh"], 2)} kWh', n(m["pct"]), temp(m), X.counts_text(m["counts"], L)]
+        for m in w["meas"]], t) if w["meas"] else none
+    out["soc"] = level(K["soc_level"], w["soc"]["level"]) + _table(head(L["th_soc"], t["trend_soc"]), [
+        [escape(str(m.get("month", ""))), _arrow(m["trend"], False), str(m.get("full_days", "")), n(m.get("dev"), 0) + " %", n(m.get("b99"), 0) + " %" if m.get("b99") else "–",
          n(m.get("jump"), 0) + " %" if m.get("jump") else "–", f'{m.get("no_full_days")} d' if m.get("no_full_days") else "–"]
-        for i, m in enumerate(rows)], t) if rows else none
-
-    cells = s.get("cells") or {}
-    rows = sorted(cells.get("trend") or [], key=lambda m: str(m.get("month")), reverse=True)
-    arrows = _trends([m.get("spread_mv") for m in rows], False, 1.0)
-    out["cells"] = level(K["cell_level"], cells) + _table(head(L["th_cells"], t["trend"]), [
-        [escape(str(m.get("month", ""))), arrows[i], n(m.get("spread_mv"), 0) + " mV", str(m.get("n", ""))] for i, m in enumerate(rows)], t) if rows else (
-        none if bat.get("has_cells") else f'<p class="mut">{t["no_cells"]}</p>')
-
-    if bat.get("has_temps"):  # the temperature of the last 14 days, per calendar day (3.1.0)
-        out["temps"] = _table(t["th_temps"], [[escape(str(d["day"])), n(d.get("low"), 1) + " °C", n(d.get("high"), 1) + " °C"] for d in (temp_days or [])[:14]], t) if temp_days else f'<p class="mut">{t["no_temps"]}</p>'
-
+        for m in w["soc"]["rows"]], t) if w["soc"]["rows"] else none
+    out["cells"] = level(K["cell_level"], w["cells"]["level"]) + _table(head(L["th_cells"], t["trend"]), [
+        [escape(str(m.get("month", ""))), _arrow(m["trend"], False), n(m.get("spread_mv"), 0) + " mV", str(m.get("n", ""))] for m in w["cells"]["rows"]], t) if w["cells"]["rows"] else (
+        none if w["cells"]["chosen"] else f'<p class="mut">{t["no_cells"]}</p>')
+    if w["temps"] is not None:  # the temperature of the last 14 days, per calendar day (3.1.0)
+        out["temps"] = _table(t["th_temps"], [[escape(str(d["day"])), n(d["low"], 1) + " °C", n(d["high"], 1) + " °C"] for d in w["temps"]], t) if w["temps"] else f'<p class="mut">{t["no_temps"]}</p>'
     out["settings"] = X._kv(X._settings_rows(export, L, lang))
-    mon = s.get("monitor") or {}
-    word = lambda words, code: escape(str(words.get(code, code or "–")))  # noqa: E731
-    out["runtime"] = X._kv([(K["monitor"], word(t["state"], mon.get("state"))), (K["phase"], word(t["phase"], mon.get("phase"))), (K["invalid"], X._invalid_text(data))])
+    out["runtime"] = X._kv(_runtime_rows(w["runtime"], lang))
     return out
+
+
+def _runtime_rows(r: dict[str, Any], lang: str) -> list[tuple[str, str]]:
+    t, K = T[lang], X._L[lang]["k"]
+    word = lambda words, code: escape(str(words.get(code, code or "–")))  # noqa: E731
+    return [(K["monitor"], word(t["state"], r["state"])), (K["phase"], word(t["phase"], r["phase"])), (K["invalid"], X.invalid_text(r["invalid"]))]
+
+
+# ---- shared with EMS: the report as parts, each with columns and rows
+LANGS = ("nl", "en", "de")
+ROWS_MAX = 10
+
+
+def _drie(maak: Any) -> dict[str, str]:
+    return {lg: maak(T[lg], X._L[lg]) for lg in LANGS}
+
+
+def _plat(html: Any) -> str:
+    """The text of a cell of the report, without the markup."""
+    return unescape(re.sub(r"<[^>]+>", "", str(html))).strip()
+
+
+def _kolom(kid: str, naam: Any, eenheid: str | None = None, decimalen: int | None = None) -> dict[str, Any]:
+    return {"id": kid, "naam": _drie(naam) if callable(naam) else dict(zip(LANGS, naam)), "eenheid": eenheid, "decimalen": decimalen}
+
+
+def _tabel(kolommen: list[dict[str, Any]], rijen: list[list[Any]], **som: list[Any]) -> dict[str, Any]:
+    """The ten newest rows. ``som``: the columns that can be added up, with every figure there is, so also of the rows that are not in the ten; a column that cannot is empty in the total."""
+    plek = [k["id"] for k in kolommen]
+    totaal = [_drie(lambda t, _L: t["total"]), *[None] * (len(kolommen) - 1)] if rijen and som else None
+    for kid, waarden_ in som.items() if totaal else ():
+        totaal[plek.index(kid)] = _r(sum(x for x in waarden_ if isinstance(x, (int, float))), kolommen[plek.index(kid)]["decimalen"])
+    return {"soort": "tabel", "kolommen": kolommen, "rijen": rijen[:ROWS_MAX], "totaal": totaal}
+
+
+def _r(x: Any, d: int) -> float | None:
+    return None if x is None or x == "" else round(float(x), d) if d else round(float(x))
+
+
+def _deel_ems(export: dict[str, Any], temp_days: list[dict[str, Any]] | None, iso: Any) -> dict[str, dict[str, Any]]:
+    w, th = waarden(export, temp_days), lambda soort, i: (lambda _t, L: L[soort][i])
+    trend, regel = _kolom("trend", lambda t, _L: t["trend"]), [_kolom("naam", ("onderdeel", "item", "Punkt")), _kolom("waarde", ("waarde", "value", "Wert"))]
+    regels = lambda per: {"soort": "regels", "kolommen": regel, "rijen": [[{lg: per[lg][i][0] for lg in LANGS}, {lg: _plat(per[lg][i][1]) for lg in LANGS}] for i in range(len(per["nl"]))], "totaal": None}  # noqa: E731
+    rel = lambda goed, bij="": (lambda _t, L: L["rel"]["yes" if goed else "no"].split(" ", 1)[1] + (f" ({bij(L)})" if bij else ""))  # noqa: E731
+    zonder_naam = {**export, "battery": {**(export.get("battery") or {}), "name": None}}  # the battery is called by its short name, MT1
+    samen = {lg: X._summary_rows(zonder_naam, X._L[lg], lg, w["summary"])[1:-1] for lg in LANGS}  # not its name (that is in the title) and not when it was made (that is the value itself)
+    uit = {
+        "summary": regels({lg: samen[lg] + [(X._L[lg]["k"][k], X._L[lg]["level"].get(w[p]["level"], w[p]["level"])) for k, p in (("soc_level", "soc"), ("cell_level", "cells")) if w[p]["rows"]] for lg in LANGS}),
+        "months": _tabel([_kolom("maand", th("th_months", 0)), trend, _kolom("gemeten", th("th_months", 1), "%", 1), _kolom("specificatie", th("th_months", 2), "%", 1), _kolom("verschil", th("th_months", 3), "%", 1),
+                          _kolom("metingen", th("th_months", 4), None, 0), _kolom("temperatuur", th("th_months", 5), "°C", 0), _kolom("betrouwbaar", th("th_months", 6))],
+                         [[m["month"], m["trend"], _r(m["pct"], 1), _r(m["expected_pct"], 1), _r(m["diff_pct"], 1), m["n"] if m["n"] != "" else None, _r(m["temp_c"], 0),
+                           _drie(rel(m["reliable"], (lambda L, m=m: ", ".join(L["why"].get(x, x) for x in m["why"])) if m["why"] and not m["reliable"] else ""))] for m in w["months"]], metingen=[m["n"] for m in w["months"]]),
+        "meas": _tabel([_kolom("datum", th("th_meas", 0)), trend, _kolom("van", ("van", "from", "von"), "%", 0), _kolom("tot", ("tot", "to", "bis"), "%", 0), _kolom("dc_energie", th("th_meas", 2), "kWh", 3),
+                        _kolom("capaciteit", th("th_meas", 3), "kWh", 2), _kolom("van_nieuw", th("th_meas", 4), "%", 1), _kolom("temperatuur", th("th_meas", 5), "°C", 0), _kolom("betrouwbaar", th("th_meas", 6))],
+                       [[iso(m["ts"]), m["trend"], _r(m["soc_start"], 0), _r(m["soc_end"], 0), _r(m["dc_kwh"], 3), _r(m["kwh"], 2), _r(m["pct"], 1), _r(m["temp_c"], 0),
+                         _drie(lambda _t, L, m=m: re.sub(r"^\W+", "", _plat(X.counts_text(m["counts"], L))))] for m in w["meas"]], dc_energie=[m["dc_kwh"] for m in w["meas"]]),
+        "soc": _tabel([_kolom("maand", th("th_soc", 0)), _kolom("trend", lambda t, _L: t["trend_soc"]), _kolom("dagen_vol", th("th_soc", 1), None, 0), _kolom("afwijking", th("th_soc", 2), "%", 0), _kolom("bijladen", th("th_soc", 3), "%", 0),
+                       _kolom("sprong", th("th_soc", 4), "%", 0), _kolom("niet_vol", th("th_soc", 5), "d", 0)],
+                      [[str(m.get("month", "")), m["trend"], m.get("full_days"), _r(m.get("dev"), 0), _r(m.get("b99") or None, 0), _r(m.get("jump") or None, 0), m.get("no_full_days") or None] for m in w["soc"]["rows"]], dagen_vol=[m.get("full_days") for m in w["soc"]["rows"]]),
+        "cells": _tabel([_kolom("maand", th("th_cells", 0)), trend, _kolom("celverschil", th("th_cells", 1), "mV", 0), _kolom("metingen", th("th_cells", 2), None, 0)],
+                        [[str(m.get("month", "")), m["trend"], _r(m.get("spread_mv"), 0), m.get("n")] for m in w["cells"]["rows"]], metingen=[m.get("n") for m in w["cells"]["rows"]]),
+    }
+    if w["temps"] is not None:
+        kop = lambda i: (lambda t, _L: t["th_temps"][i])  # noqa: E731
+        uit["temps"] = _tabel([_kolom("dag", kop(0)), _kolom("laagste", kop(1), "°C", 1), _kolom("hoogste", kop(2), "°C", 1)], [[str(d["day"]), _r(d["low"], 1), _r(d["high"], 1)] for d in w["temps"]])
+    uit["runtime"] = regels({lg: _runtime_rows(w["runtime"], lg) for lg in LANGS})
+    return uit
+
+
+def voor_ems(batterijen: list[tuple[str, dict[str, Any], list[dict[str, Any]] | None]], iso: Any) -> list[dict[str, Any]]:
+    """The report as another app gets it, per battery ``(id, export, temp_days)``: the same figures as the page, without the settings, the name of a battery or a sensor. ``iso``: epoch -> text with time zone."""
+    return [{"id": f"{k}_{bid}", "titel": _drie(lambda t, L, k=k: f'{L["sec"].get(k) or t["sec_" + k]} · {bid.upper()}'), **inhoud}
+            for bid, export, dagen in batterijen for k, inhoud in _deel_ems(export, dagen, iso).items()]
 
 
 def _chip(target: str, label: str, level: str = "") -> str:

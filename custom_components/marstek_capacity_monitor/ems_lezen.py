@@ -1,6 +1,6 @@
-"""Reading the shared values of another app (3.1.0): the battery profile and the cell temperature. Only when "Connect to the EMS" is on.
+"""Reading the shared values of another app (3.1.0): the battery profile and the cell temperature. Only when "Connect to EMS" is on.
 
-Follows "Koppelstandaard SatScan apps v1.0", sections 2a and 5:
+Follows the coupling standard v1.0, sections 2a and 5:
 
 * a shared value is found by its attribute ``ems_naam``, never by the name of the sensor;
 * a battery is recognised by ``apparaat_id`` (its device in Home Assistant), never by the short name at the end of ``ems_naam``: two apps do not choose the same one;

@@ -6,7 +6,7 @@
 const MC_VERSION = "__VERSION__";
 const MC_DOMAIN = "marstek_capacity_monitor";
 const MC_DOCS = "https://github.com/satscan1/battery-capacity-pro/blob/main/docs";
-const MC_BUILD_DATE = "24-12-2026"; // set by hand when the card changes (a date made while building would change every build)
+const MC_BUILD_DATE = "01-01-2027"; // set by hand when the card changes (a date made while building would change every build)
 
 // The code of the card that runs: the address this file was loaded from ends in ?v=<version>-<code of the file>
 function mcOwnCode() {
@@ -507,21 +507,21 @@ const MC_EMS_APPS = { hesc_v4: "EV-Control Pro", batterijplan_pro: "Batterijplan
 const mcEmsWoord = (lang, eigen) => { const t = MCP.EMS_TXT[lang]; return { title: t.titel, close: t.sluit, how: t.hoe, busy: t.bezig, meaning: t.betekent, found: t.gevonden, noApp: t.geen, unit: t.staat, ...eigen, reasons: { ...t.redenen, ...eigen.reasons } }; };
 const MC_EMS_TEXT = {
   nl: mcEmsWoord("nl", {
-    shares: "Deelt: capaciteit en cycli per batterij", noShared: "Geen batterij om te delen.",
+    shares: "Deelt: meldingen, controle en rapport van de app, en capaciteit en cycli per batterij", noShared: "Geen batterij om te delen.",
     reads: "Leest per batterij van andere SatScan-apps (wat er niet is, is geen fout: de app gebruikt dan zijn eigen gegevens):", readKey: { profiel: "batterijprofiel", celtemperatuur: "celtemperatuur" },
     readStatus: { gelezen: "via EMS", eigen_keuze: "gevonden, de eigen instelling gaat voor", andere_sensor: "gevonden, maar van een andere sensor: eigen meting", niet_actueel: "niet actueel, niet gebruikt", dubbel: "dubbel gevonden, niet gebruikt", geen_apparaat: "niet gekoppeld, de batterij heeft geen apparaat in Home Assistant", ontbreekt: "niet gevonden" },
     key: { capaciteit: "capaciteit", cycli: "cycli" },
     reasons: { "nog geen berekening van de monitor": "Battery Capacity Pro heeft nog niets berekend" },
   }),
   de: mcEmsWoord("de", {
-    shares: "Teilt: Kapazität und Zyklen pro Batterie", noShared: "Keine Batterie zum Teilen.",
+    shares: "Teilt: Meldungen, Prüfung und Bericht der App, und Kapazität und Zyklen pro Batterie", noShared: "Keine Batterie zum Teilen.",
     reads: "Liest pro Batterie von anderen SatScan-Apps (was fehlt, ist kein Fehler: die App nutzt dann ihre eigenen Daten):", readKey: { profiel: "Batterieprofil", celtemperatuur: "Zelltemperatur" },
     readStatus: { gelezen: "über EMS", eigen_keuze: "gefunden, die eigene Einstellung geht vor", andere_sensor: "gefunden, aber von einem anderen Sensor: eigene Messung", niet_actueel: "nicht aktuell, nicht genutzt", dubbel: "doppelt gefunden, nicht genutzt", geen_apparaat: "nicht verbunden, die Batterie hat kein Gerät in Home Assistant", ontbreekt: "nicht gefunden" },
     key: { capaciteit: "Kapazität", cycli: "Zyklen" },
     reasons: { "bron ontbreekt": "Quelle fehlt", "nog geen berekening van de monitor": "Battery Capacity Pro hat noch nichts berechnet", "nog geen waarde": "noch kein Wert", "fout in de berekening": "Fehler in der Berechnung" },
   }),
   en: mcEmsWoord("en", {
-    shares: "Shares: capacity and cycles per battery", noShared: "No battery to share.",
+    shares: "Shares: messages, check and report of the app, and capacity and cycles per battery", noShared: "No battery to share.",
     reads: "Reads per battery from other SatScan apps (a missing value is not a fault: the app then uses its own data):", readKey: { profiel: "battery profile", celtemperatuur: "cell temperature" },
     readStatus: { gelezen: "via EMS", eigen_keuze: "found, your own setting goes first", andere_sensor: "found, but from another sensor: own measurement", niet_actueel: "not current, not used", dubbel: "found twice, not used", geen_apparaat: "not connected, the battery has no device in Home Assistant", ontbreekt: "not found" },
     key: { capaciteit: "capacity", cycli: "cycles" },
@@ -948,7 +948,7 @@ const MC_DASH_TEXT = {
 };
 
 // The batteries on the dashboard of the app: two or three next to each other over the full width, below each other on a narrow screen. In the way of the card that holds the status and
-// the briefing of Batterijplan Pro (batterijplan-pro2-boven): that board is three columns wide too, and two cards do not fill three columns by themselves.
+// a fixed number of columns: a board is three columns wide, and two cards do not fill three columns by themselves.
 // Cards next to each other share their rows (subgrid, as the lines of that card share their columns): they are equally high, and the title, the status, the buttons, the boxes, the bar and
 // the last lines stand at the same height, also when only one card has an extra line. The seventh row only takes what the chart needs more than what is in its place.
 class MarstekCapacityBatteriesCard extends HTMLElement {
@@ -1114,7 +1114,7 @@ function mcDefine() {
     {
       type: "marstek-capacity-buttons-card",
       name: "Battery Capacity Pro (button row)",
-      description: "The switch Connect to the EMS with its status dot, report, guide, settings, add battery, cell temperature and the version of the card.",
+      description: "The switch Connect to EMS with its status dot, report, guide, settings, add battery, cell temperature and the version of the card.",
       preview: true,
       documentationURL: `${MC_DOCS}/06-dashboard-gallery.md`,
     },
@@ -1130,7 +1130,7 @@ function mcDefine() {
   console.info(`%c MARSTEK-CAPACITY-CARD %c ${MC_VERSION} `, "background:#42a5f5;color:#000", "");
 }
 
-// The cards start by themselves (24-12-2026, taken over from Batterijplan Pro and made wider): a page that was opened while this file was still on its
+// The cards start by themselves (also after a slow load): a page that was opened while this file was still on its
 // way shows an error in the place of every card, and in the place of the whole dashboard "Timeout waiting for strategy element". Home Assistant does not
 // try the dashboard again by itself. Ask for it a few times: only for our own cards and our own dashboard, nothing else on the page is touched.
 const MC_RESCUE_MS = [300, 1000, 2500, 5000, 10000];

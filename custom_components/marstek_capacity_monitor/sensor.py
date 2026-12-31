@@ -426,7 +426,7 @@ class CapacitySensor(SensorEntity):
 
 
 class B2500PowerSensor(SensorEntity):
-    """B2500 V2 (test): DC battery power = battery voltage x battery current.
+    """B2500 V2: DC battery power = battery voltage x battery current.
 
     The B2500 has no battery power sensor of its own (the MQTT integration of the B2500 gives voltage and
     current of the host battery). The monitor uses this sensor as its power

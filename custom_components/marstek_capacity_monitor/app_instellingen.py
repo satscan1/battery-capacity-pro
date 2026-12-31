@@ -105,8 +105,9 @@ class AppInstellingen:
         """Every phone with its own name, chosen or not. A chosen phone that is not there now stays in the list."""
         from homeassistant.helpers import device_registry as dr
 
-        namen = {}
-        for dev in dr.async_get(self.hass).devices.values():
+        namen, reg = {}, dr.async_get(self.hass)
+        for d in reg.devices:  # the way Home Assistant asks for (``.values()`` stops in 2027.9); an older version gives the ids here
+            dev = reg.async_get(d) if isinstance(d, str) else d
             if any(i[0] == "mobile_app" for i in dev.identifiers) and dev.name:
                 namen["mobile_app_" + re.sub(r"[^a-z0-9]+", "_", str(dev.name).lower()).strip("_")] = str(dev.name_by_user or dev.name)
         er_nu = self.gevonden()

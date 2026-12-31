@@ -1,4 +1,4 @@
-// The windows of this app on the page. How they look (the frame, Back, the cross, the question, the notice, the explanation, the bar at the bottom) comes from huisstijl_pro.js, which is taken over from Batterijplan Pro;
+// The windows of this app on the page. How they look (the frame, Back, the cross, the question, the notice, the explanation, the bar at the bottom) comes from huisstijl_pro.js, the shared house style;
 // this file only opens and closes them, keeps what is being typed, and gives the colours.
 
 // ---- the colours, in one place. A dark theme is dark blue; a light theme has the colours of Home Assistant. "ha": the switch Follow the colours of Home Assistant.
@@ -69,7 +69,7 @@ function mcBord(hass) {
 
 // ---- windows
 // Draw again without replacing what is already there: only what differs is changed. A list that is open, a half typed number or date, the place in a text, what is scrolled and the button under
-// a finger stay, also when new values come in at that moment (24-12-2026).
+// a finger stay, also when new values come in at that moment.
 const MC_MERK = ["d", "a", "b", "c", "q", "regel", "bat", "veld", "klap", "laag", "tegel", "check", "sensor", "soort", "kiezer", "lijst", "mc", "mcKop", "mcIn"]; // what makes a part the same part as before
 const mcMerk = (e) => (e.nodeType === 1 ? `${e.tagName}|${e.id}|${MC_MERK.map((k) => (e.dataset && !(k === "b" && e.getAttribute("role") === "switch") && e.dataset[k]) || "").join("|")}|${e.type || ""}` : `#${e.nodeType}`);
 const mcEigenMerk = (e) => e.nodeType === 1 && (!!e.id || MC_MERK.some((k) => e.dataset && e.dataset[k])); // it can be told from the parts next to it
@@ -165,7 +165,7 @@ class McVenster {
     this.host.setAttribute(this.soort === "tegel" ? "data-mc-tegel" : "data-mc-venster", "");
     this.root = this.host.attachShadow({ mode: "open" });
     // Next to the window closes it, but only when it was pressed and let go there: a text that is selected with the mouse may begin or end there. Back and the cross have a mark of their own (data-mc-kop) that is
-    // used nowhere else: a click on a field once closed the window (24-12-2026).
+    // used nowhere else: a click on a field once closed the window.
     this.root.addEventListener("click", (e) => {
       const k = e.target.closest && e.target.closest("[data-mc-kop]");
       if (k) { if (k.dataset.mcKop === "terug") this.stap(); else this.klaar(); }
@@ -213,7 +213,7 @@ class McVenster {
     if (nieuw) this.root.innerHTML = html;
     else { const t = document.createElement("template"); t.innerHTML = html; mcWerkBij(this.root, t.content); }
     this.tekent = false;
-    if (nieuw) { // on the element itself, as in Batterijplan Pro: an iPhone gives no click for a tap on something that does not listen itself
+    if (nieuw) { // on the element itself, because an iPhone gives no click for a tap on something that does not listen itself
       const vlak = this.root.querySelector(this.soort === "tegel" ? ".pop" : "[data-mc-naast]");
       MCP.let_op_naast(vlak);
       vlak.addEventListener("click", (e) => { if (MCP.naast(vlak, e)) this.klaar(); });

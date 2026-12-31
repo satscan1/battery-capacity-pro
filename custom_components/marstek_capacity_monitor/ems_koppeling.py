@@ -1,14 +1,15 @@
 """EMS connection of Battery Capacity Pro (2.0.0): what it shares and how (no Home Assistant imports).
 
-Follows "Koppelstandaard SatScan apps v1.0" and the EMS Compute Unit Contract v1.1. The setting "Connect to the EMS" is off by default;
+Follows the coupling standard v1.0 and the EMS Compute Unit Contract v1.1. The setting "Connect to EMS" is off by default;
 off = no extra sensors and the monitor works exactly as in 1.1.0. On = per battery two shared values, each with a health sensor
 (``sensor.marstek_<battery>_ems_<name>`` and ``..._health``); the existing sensors stay as they are. Other apps find a shared value ONLY by its
-attribute ``ems_naam`` (Koppelstandaard section 2).
+attribute ``ems_naam`` (coupling standard section 2).
 
 Shared values per battery ``<b>`` (the battery id of the monitor, for example ``mt1``):
 
 * ``ems.batterij.capaciteit_<b>`` (kWh, 2 decimals): the measured capacity when the newest measurement is at most 7 days old (``capaciteit_soort`` gemeten),
-  otherwise the usable capacity from the settings (``capaciteit_soort`` instelling). A battery that was never measured gives the setting.
+  otherwise the usable capacity from the settings (``capaciteit_soort`` instelling). A battery that was never measured gives the setting. Also
+  the percentage of the card, the warranty (its end date, and only a percentage the warranty terms name), the red limit of the app and the last ten measurements.
 * ``ems.batterij.cycli_<b>`` (cycles since purchase, 1 decimal): the cycles of the monitor (start value plus the counted discharge).
 
 Both say which battery it is (3.1.0, section 2a): ``apparaat_id``, its device in Home Assistant (``geen`` without one), and ``profiel``, its battery profile
@@ -28,7 +29,10 @@ HUB_KEY = f"{EIGENAAR}_ems_hub"  # where the setting is kept while Home Assistan
 DOMEIN = "batterij"
 APPS = ("hesc_v4", "batterijplan_pro")  # the integrations that count as "another SatScan app is installed"
 BAD = ("unknown", "unavailable", "none", "None", "", "nan")
-CADANS = (3600, "elk uur")
+# Sharing: at once when there is news, otherwise once every 12 hours; only another time is never news. The cycles and the report go along with the capacity: a small step of the cycles says nothing
+CADANS = (43200, "bij een verandering, anders 1 keer per 12 uur")
+CADANS_MEE = (43200, "samen met de capaciteit: bij een nieuwe meting, anders 1 keer per 12 uur")
+METINGEN_MAX = 10
 GEMETEN_MAX_S = 7 * 86400  # a measurement older than this is no longer "gemeten"
 GRACE_S = 300  # after a start the source sensors may still be missing: the restored value stays (herstel, overgeslagen) for this long
 PREFIX = "ems_"
@@ -39,12 +43,13 @@ IDENTITEIT = {"apparaat_id": GEEN, "profiel": ONBEKEND}  # section 2a: on every 
 DEFS: dict[str, dict[str, Any]] = {
     "capaciteit": {
         "naam": "ems.batterij.capaciteit_", "eenheid": "kWh",
-        "uit": ("ems_naam", "eenheid", "capaciteit_soort", "gemeten_capaciteit", "gemeten_op", "bruikbare_capaciteit", "nominale_capaciteit", *IDENTITEIT),
+        "uit": ("ems_naam", "eenheid", "capaciteit_soort", "gemeten_capaciteit", "gemeten_op", "bruikbare_capaciteit", "nominale_capaciteit", "gezondheid_pct", "binnen_garantie", "garantie_tot",
+                "garantie_grens_pct", "rode_grens_pct", "metingen", *IDENTITEIT),
         "tekst": "Capaciteit van de batterij in kWh: de gemeten capaciteit als de laatste meting niet ouder is dan 7 dagen, anders de bruikbare capaciteit uit de instelling. "
                  "Beantwoordt: hoeveel kan deze batterij werkelijk opslaan?",
     },
     "cycli": {
-        "naam": "ems.batterij.cycli_", "eenheid": "cycli",
+        "naam": "ems.batterij.cycli_", "eenheid": "cycli", "cadans": CADANS_MEE,
         "uit": ("ems_naam", "eenheid", *IDENTITEIT),
         "tekst": "Aantal volledige cycli van de batterij sinds aankoop (startwaarde plus geteld ontladen). Beantwoordt: hoe oud is deze batterij in cycli?",
     },
@@ -103,9 +108,15 @@ def scan(installed_domains: Iterable[str], items: Iterable[tuple[str, dict[str, 
 
 
 # ---- the two calculations
+def metingen(lijst: list[dict[str, Any]], iso: Callable[[float], str]) -> list[dict[str, Any]]:
+    """The last ten measurements that count, old to new. ``lijst``: ``calc.full_discharges``, the list the card and the report use too."""
+    return [{"datum": iso(m["rec"]["ts"]), "kwh": round(m["kwh"], 3)} for m in lijst if m["counts"] and m["kwh"]][-METINGEN_MAX:]
+
+
 def capaciteit(snap: dict[str, Any], iso: Callable[[float], str]) -> dict[str, Any] | None:
     """The shared capacity. ``snap``: usable_kwh, nominal_kwh, measured_kwh (median of the last measurements or None), last_ts (epoch of the newest measurement or None),
-    now_ts. ``iso``: epoch -> ISO text with time zone. None when the usable capacity is not known (no calculation yet)."""
+    now_ts; and for the warranty measured_pct, warranty_end and today (dates), warranty_pct, red_pct and metingen: what is not known is empty (None).
+    ``iso``: epoch -> ISO text with time zone. None when the usable capacity is not known (no calculation yet)."""
     usable = to_float(snap.get("usable_kwh"))
     if usable is None:
         return None
@@ -116,12 +127,19 @@ def capaciteit(snap: dict[str, Any], iso: Callable[[float], str]) -> dict[str, A
     heeft = gem is not None and gem > 0 and last is not None
     vers = heeft and 0 <= now - last <= GEMETEN_MAX_S
     state = round(gem, 2) if vers else round(usable, 2)
+    eind, vandaag = snap.get("warranty_end"), snap.get("today")
     return {"state": state,
             "extra": {"capaciteit_soort": "gemeten" if vers else "instelling",
                       "gemeten_capaciteit": round(gem, 2) if heeft else "geen",
                       "gemeten_op": iso(last) if heeft else "geen",
                       "bruikbare_capaciteit": round(usable, 2),
-                      "nominale_capaciteit": round(nominal, 2) if nominal is not None else "geen"}}
+                      "nominale_capaciteit": round(nominal, 2) if nominal is not None else "geen",
+                      "gezondheid_pct": snap.get("measured_pct"),
+                      "binnen_garantie": vandaag <= eind if eind and vandaag else None,
+                      "garantie_tot": eind.isoformat() if eind else None,
+                      "garantie_grens_pct": snap.get("warranty_pct"),
+                      "rode_grens_pct": snap.get("red_pct"),
+                      "metingen": list(snap.get("metingen") or [])}}
 
 
 def cycli(snap: dict[str, Any]) -> dict[str, Any] | None:
@@ -157,7 +175,7 @@ def bronnen_controle(key: str, soc: str, power: str, counter: str | None,
     return weg, tijden
 
 
-# ---- one shared value: its value, quality and health, with the behaviour of Koppelstandaard section 4
+# ---- one shared value: its value, quality and health, with the behaviour of coupling standard section 4
 class Eenheid:
     """The state of one shared value of one battery. ``update`` = a new value (gezond), ``blokkeer`` = a source is gone (the last value stays, niet-actueel, geblokkeerd),
     ``faal`` = a fault in the monitor itself (the last value stays, bron_tot onbekend, gefaald), ``herstel`` = after a restart the stored value is passed on (overgeslagen)."""
@@ -165,6 +183,7 @@ class Eenheid:
     def __init__(self, key: str, battery_id: str) -> None:
         self.key = key
         self.battery_id = str(battery_id)
+        self.eenheid, self.tekst, self.cadans, self.domein = DEFS[key]["eenheid"], DEFS[key]["tekst"], DEFS[key].get("cadans", CADANS), DOMEIN
         self.waarde: Any = None
         self.extra: dict[str, Any] = {}
         self.identiteit: dict[str, str] = dict(IDENTITEIT)  # which battery it is: set by the runner at every calculation
@@ -208,20 +227,25 @@ class Eenheid:
         self.kwaliteit, self.gebeurtenis, self.status, self.fout, self.uitvoering, self.aantal, self.duur = "niet-actueel", "herstel", "overgeslagen", "geen", nu, 0, "n.v.t."
 
     @property
+    def inhoud(self) -> str:
+        """What is news when it changes: the value with what belongs to it, without a time of the calculation. The same before and after a restart."""
+        return repr((self.waarde, sorted((k, v) for k, v in self.extra.items() if k not in IDENTITEIT)))
+
+    @property
     def beschikbaar(self) -> bool:
-        """``unavailable`` only when there never was a valid value (Koppelstandaard section 4); the state is never None otherwise."""
+        """``unavailable`` only when there never was a valid value (coupling standard section 4); the state is never None otherwise."""
         return self.ooit and self.waarde is not None
 
     def uitkomst(self, berekening_id: str, versie: str, bronnen: list[dict[str, Any]], nu: str) -> dict[str, Any]:
         """The sensor section: ``state`` and the attributes (contract attributes + ``ems_naam`` + ``eenheid`` + the own extensions); no other attribute."""
-        extra = {"ems_naam": self.ems_naam, "eenheid": DEFS[self.key]["eenheid"], **self.extra, **self.identiteit}
-        c = contract.canon(berekening_id=berekening_id, versie=versie, eigenaar=EIGENAAR, cadans_s=CADANS[0], cadans_tekst=CADANS[1], bronnen=bronnen, bron_tot=self.bron_tot,
+        extra = {"ems_naam": self.ems_naam, "eenheid": self.eenheid, **self.extra, **self.identiteit}
+        c = contract.canon(berekening_id=berekening_id, versie=versie, eigenaar=EIGENAAR, cadans_s=self.cadans[0], cadans_tekst=self.cadans[1], bronnen=bronnen, bron_tot=self.bron_tot,
                            kwaliteit=self.kwaliteit, gebeurtenis=self.gebeurtenis, laatst_berekend=self.laatst_berekend or nu, extra=extra)
         return {"state": self.waarde if self.beschikbaar else None, **extra, **c}
 
     def gezondheid(self, nu: str) -> dict[str, Any]:
         h = contract.health(status=self.status, uitvoering=self.uitvoering or nu, succes=self.succes or "onbekend", duur=self.duur, aantal=self.aantal, fout=self.fout,
-                            omschrijving=DEFS[self.key]["tekst"], eigenaar=EIGENAAR, domein=DOMEIN, levensloop="draft", gebeurtenis=self.gebeurtenis)
+                            omschrijving=self.tekst, eigenaar=EIGENAAR, domein=self.domein, levensloop="draft", gebeurtenis=self.gebeurtenis)
         h["ems_naam"] = self.ems_naam
         h["uitbreidingen"] = ["ems_naam"]
         return h

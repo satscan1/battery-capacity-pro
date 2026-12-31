@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any
 
-CONTRACT_VERSIE = "1.1"  # the version of the CONTRACT as text; the version of the implementation is ``berekening_versie``
+CONTRACT_VERSIE = "1.1"  # the version of the CONTRACT as text ("1.1" everywhere); the version of the implementation is ``berekening_versie``
 KWALITEIT = ("actueel", "niet-actueel")
 GEBEURTENIS = ("regulier", "dagelijkse_update", "herstel", "bootstrap", "bootstrap_mislukt", "versie_geforceerd", "versie_geforceerd_mislukt")
 STATUS = ("gezond", "overgeslagen", "geblokkeerd", "gefaald")

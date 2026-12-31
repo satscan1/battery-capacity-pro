@@ -143,7 +143,15 @@ When the connection is on, Battery Capacity Pro shares for every battery:
 * the **capacity** (kWh): the measured capacity when the latest measurement is at most 7 days old. Otherwise it shares the usable capacity from your settings, and says that it is the setting;
 * the number of **cycles** since purchase.
 
-For this it adds two sensors per battery, each with a health sensor: `sensor.marstek_mt1_ems_capaciteit` and `sensor.marstek_mt1_ems_cycli` (health: the same name with `_health`). They are updated when something changes, and at least once an hour. The demo battery is never shared. Nothing leaves your Home Assistant.
+For this it adds two sensors per battery, each with a health sensor: `sensor.marstek_mt1_ems_capaciteit` and `sensor.marstek_mt1_ems_cycli` (health: the same name with `_health`). The capacity is updated when something changes, the cycles after a new measurement, and both at least once every 12 hours. The demo battery is never shared. Nothing leaves your Home Assistant.
+
+For the whole app it also shares three things, so another SatScan app can show them:
+
+* the **messages** that are open now, with what you can do about them;
+* the outcome of **Check my installation**;
+* the figures of the **report**, without your settings.
+
+The short name of a battery, such as MT1, goes along in all three. The names of your sensors and phones do not. Their sensors are `sensor.marstek_capacity_monitor_ems_meldingen`, `_ems_controle` and `_ems_rapport`, each with a `_health`. With the capacity it also shares the percentage of new, whether the battery is still within its warranty, and the last ten measurements.
 
 Every shared value also says which battery it belongs to: the device in Home Assistant (`apparaat_id`) and the battery profile (`profiel`). Other apps recognise the battery by its device, so the short names do not have to be the same.
 
@@ -159,10 +167,10 @@ While the connection is on, Battery Capacity Pro looks whether another SatScan a
 ### Turning it on and off
 
 * with the switch **Connect to EMS** in the [button row](06-dashboard-gallery.md#the-button-row-from-200), or
-* under **Settings → System → Connect to the EMS**, or
+* under **Settings → System → Connect to EMS**, or
 * under **Settings → Devices & services → Battery Capacity Pro → Configure → EMS connection**.
 
-The choice is for all batteries. When Battery Capacity Pro finds another SatScan app while the connection is off, it asks once under **Settings → Repairs**: *Shall I connect to the EMS?* The box is ticked; untick it and submit to answer no. The question then does not come back. When you turn the connection off with the switch, the app first asks if you are sure. After that the extra sensors disappear again.
+The choice is for all batteries. When Battery Capacity Pro finds another SatScan app while the connection is off, it asks once under **Settings → Repairs**: *Shall I connect to EMS?* The box is ticked; untick it and submit to answer no. The question then does not come back. When you turn the connection off with the switch, the app first asks if you are sure. After that the extra sensors disappear again.
 
 ### The status dot
 

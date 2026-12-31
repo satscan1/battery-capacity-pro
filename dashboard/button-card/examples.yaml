@@ -14,9 +14,9 @@ variables:
   months: 6
   batteries:
     - id: mt1
-      name: My garage
+      name: MT1
     - id: mt2
-      name: My attic
+      name: MT2
 
 ---
 # Card for one battery. The small "Chart" button under the status opens or closes the chart.
@@ -30,4 +30,4 @@ triggers_update:
   - sensor.marstek_mt1_measured_capacity
 variables:
   battery: mt1
-  name: My garage
+  name: MT1

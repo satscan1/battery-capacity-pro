@@ -111,6 +111,7 @@ Kijken verandert niets.
 | `sensor.marstek_mt1_last_full_charge` · `_last_full_discharge` | Datum en tijd van de laatste volledige lading (≤ 15 % → ≥ 95 %) en volledige ontlading (≥ 95 % → ≤ 15 %) |
 | `sensor.marstek_mt1_nominal_capacity` · `_usable_capacity` · `_red_threshold` · `_warranty_end` · `_dc_discharged` | Diagnostiek. `_dc_discharged` toont ook welke sensoren gebruikt worden en hoe het teken is herkend |
 | `sensor.marstek_mt1_ems_capaciteit` · `_ems_cycli` (+ `_health`) | Alleen als de [EMS-koppeling](01-installation.nl.md#ems-koppeling) aan staat: de gedeelde capaciteit (kWh) en cycli |
+| `sensor.marstek_capacity_monitor_ems_meldingen` · `_ems_controle` · `_ems_rapport` (+ `_health`) | Alleen als de [EMS-koppeling](01-installation.nl.md#ems-koppeling) aan staat: de open meldingen, de uitslag van Controleer mijn installatie en de cijfers van het rapport |
 
 Na elke vastgelegde beurt verstuurt de integratie het event `marstek_capacity_monitor_session`. Daarmee kun je de records zelf doorsturen, bijvoorbeeld naar InfluxDB.
 

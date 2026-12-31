@@ -714,7 +714,7 @@ class MarstekCapacityConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_b2500(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """B2500 V2 (test): battery voltage and current; the monitor makes the
+        """B2500 V2: battery voltage and current; the monitor makes the
         DC power from them (no power sensor of its own on the B2500).
         1.1.0-dev2: checks that both are the host battery and give a number
         now, and says what to do when they are missing (plug and play)."""

@@ -32,7 +32,7 @@ Battery Capacity Pro meet alleen bij een volledige ontlading (van 95 % of meer n
 Battery Capacity Pro meet aan de batterijkant (DC). Ter controle: bij elke volledige ontlading was AC eruit gedeeld door DC eruit steeds 0,84–0,87. De DC-meting klopt dus.
 
 ### Wat de data laat zien
-- **Laden en ontladen netto optellen is onzuiver.** In het midden kost laden ongeveer 54 Wh per procent, terwijl ontladen ongeveer 50 Wh oplevert. Meng je die twee, dan is de fout even groot als de slijtage die je zoekt (bij de testbatterijen ongeveer 3 % in anderhalf jaar).
+- **Laden en ontladen netto optellen is onzuiver.** In het midden kost laden ongeveer 54 Wh per procent, terwijl ontladen ongeveer 50 Wh oplevert. Meng je die twee, dan is de fout even groot als de slijtage die je zoekt (bij de gemeten batterijen ongeveer 3 % in anderhalf jaar).
 - **Alleen de ontlaadstukjes tellen is te onrustig.** Zelfs in rustige maanden schommelt het midden per week tussen 46 en 53 Wh per procent. Dat is ± 5 %, terwijl de slijtage 1,5–2 % per jaar is.
 - **De batterij meldt altijd 5,12 kWh als totale capaciteit**, ook een exemplaar van ruim twee jaar oud. Een procent is dus wat de batterij zelf een procent noemt, geen vaste hoeveelheid energie uit de cellen.
 - **De laadniveaumeter kan wekenlang verschuiven.** Van eind maart tot eind april leverde één batterij per procent 15–30 % minder energie. Dat gold in het midden én over een volledige ontlading (3,1–3,9 kWh in plaats van ongeveer 4,2). De AC-meting bevestigde het. Daarna was het weer normaal.
