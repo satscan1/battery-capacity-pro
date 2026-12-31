@@ -60,7 +60,7 @@ EDGE_PTS = 3
 EDGE_RATIO = 2.0
 EDGE_MID = (30.0, 80.0)
 EDGE_MIN_MID_STEPS = 5
-# Standing still (order of 24-12-2026). At rest a power sensor often reports 10 to
+# Standing still. At rest a power sensor often reports 10 to
 # 25 W; over days that adds up to energy that never went through the battery.
 # At STILL_W or less (charging and discharging) no energy is counted. What the
 # charge level loses at rest is no work either: those points are taken off the
@@ -321,6 +321,23 @@ def is_full_discharge(rec: dict[str, Any]) -> bool:
         and rec.get("soc_start", 0) >= FULL_HIGH_PCT
         and rec.get("soc_end", 100) <= FULL_LOW_PCT
     )
+
+
+def full_discharges(records: list[dict[str, Any]], nominal_kwh: float, usable_kwh: float) -> list[dict[str, Any]]:
+    """Every full discharge, old to new, with what came out of it. The one list behind the card, the report and what is shared.
+
+    ``rec``: the stored record; ``kwh`` / ``pct``: the measured capacity, None when it cannot be calculated; ``impossible``: more than fits in the
+    battery; ``too_long``: an old one that stood still too long; ``counts``: neither of the two."""
+    out = []
+    for r in sorted((r for r in records if is_full_discharge(r)), key=lambda r: r.get("ts", 0)):
+        kwh = None
+        if (r.get("delta_soc") or 0) > 0 and nominal_kwh > 0:
+            energy, points = worked({"e_dc_kwh": 0, **r})
+            kwh = energy / points * (usable_kwh / nominal_kwh * 100.0) if points > 0 else None
+        pct = kwh / usable_kwh * 100 if kwh is not None and usable_kwh else None
+        impossible, too_long = pct is not None and pct > IMPOSSIBLE_PCT, stood_too_long(r, pct)
+        out.append({"rec": r, "kwh": kwh, "pct": pct, "impossible": impossible, "too_long": too_long, "counts": not impossible and not too_long})
+    return out
 
 
 def prune_records(
@@ -873,8 +890,9 @@ def evaluate(
     cycles = cycles_at(cumulative_discharge_kwh)
 
     window_start = now.timestamp() - MEASURE_WINDOW_DAYS * 86400
-    every_full = sorted((r for r in records if is_full_discharge(r)), key=lambda r: r["ts"])
-    counted = [r for r in every_full if not left_out(spec, r)]
+    measured = full_discharges(records, spec.nominal_kwh, usable)
+    every_full = [m["rec"] for m in measured]
+    counted = [m for m in measured if not m["too_long"]]
     # A full-looking discharge (>= 95 % -> <= 15 %) that was rejected AFTER the
     # last good one: the card says so, with the reason, instead of staying silent.
     last_ok_ts = every_full[-1]["ts"] if every_full else 0
@@ -888,15 +906,11 @@ def evaluate(
     ]
     last_rejected = max(rejected, key=lambda r: r["ts"]) if rejected else None
 
-    def impossible(r: dict[str, Any]) -> bool:
-        c = capacity_from_record(spec, r)
-        return c is not None and pct(c) > IMPOSSIBLE_PCT
-
     # Impossible measurements, and old ones that stood still too long, are kept
     # (history, report) but never counted.
-    full = [r for r in counted if not impossible(r)]
-    bad = [r for r in counted if impossible(r)]
-    last_bad = bool(counted) and impossible(counted[-1])
+    full = [m["rec"] for m in counted if not m["impossible"]]
+    bad = [m["rec"] for m in counted if m["impossible"]]
+    last_bad = bool(counted) and counted[-1]["impossible"]
     charges = sorted((r for r in records if is_full_charge(r)), key=lambda r: r["ts"])
     recent = [r for r in full if r["ts"] >= window_start]
     caps = [
@@ -998,15 +1012,15 @@ def evaluate(
                     trend_2w.append({"start": (first + timedelta(days=14 * k)).strftime("%Y-%m-%d"), **point})
 
     history = []
-    for r in reversed(every_full[-HISTORY_ITEMS:]):
-        cap = capacity_from_record(spec, r) or 0.0
+    for m in reversed(measured[-HISTORY_ITEMS:]):
+        r = m["rec"]
         history.append(
             {
-                "impossible": impossible(r),
-                **({"too_long": True} if left_out(spec, r) else {}),
+                "impossible": m["impossible"],
+                **({"too_long": True} if m["too_long"] else {}),
                 "date": datetime.fromtimestamp(r["ts"]).strftime("%Y-%m-%d"),
-                "kwh": round(cap, 3),
-                "pct": round(pct(cap), 1),
+                "kwh": round(m["kwh"] or 0.0, 3),
+                "pct": round(m["pct"] or 0.0, 1),
                 "soc": f"{r['soc_start']:.0f}->{r['soc_end']:.0f}",
                 "e_dc_kwh": r["e_dc_kwh"],
                 "temp_c": r.get("temp_c"),

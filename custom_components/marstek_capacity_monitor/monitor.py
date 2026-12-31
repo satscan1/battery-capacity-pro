@@ -261,7 +261,7 @@ class BatteryMonitor:
         self.temp_source: str | None = None
         self.temp_kind: str | None = None
         self._temp_sources: deque[tuple[float, str]] = deque(maxlen=2880)  # (ts, source), next to _temps
-        # The temperature the monitor uses (the highest one, else the lowest) over a period (3.1.0, klus 9): a sliding window of 24 hours as
+        # The temperature the monitor uses (the highest one, else the lowest) over a period (3.1.0): a sliding window of 24 hours as
         # [start of 5 minutes, lowest, highest], and per calendar day [lowest, highest]. Both are stored, so a restart does not empty them.
         self._temp_window: list[list[float]] = []
         self.temp_days: dict[str, list[float]] = {}
@@ -270,7 +270,7 @@ class BatteryMonitor:
         self.cell_result: dict[str, Any] = evaluate_cells([])
         self.status: dict[str, Any] = {}
         self._history_until: float | None = None
-        # 24-12-2026: standing still does not count, and old measurements of more than 24 hours above 110 % are left out. A back-up is made once, before that.
+        # Standing still does not count, and old measurements of more than 24 hours above 110 % are left out. A back-up is made once, before that.
         self._still_backup = True
         self._seed_task = None
         self._store: Store = MonitorStore(
@@ -1098,9 +1098,9 @@ class BatteryMonitor:
         self.notified["critical"] = since
         self._store.async_delay_save(self._data, 5)
         text = {
-            "nl": f"{self.entry.title}: capaciteit {pct} %, {self.result.get('red_count')} metingen op rij onder de rode lijn van {red} %. {todo}",
-            "en": f"{self.entry.title}: capacity {pct} %, {self.result.get('red_count')} measurements in a row below the red line of {red} %. {todo}",
-            "de": f"{self.entry.title}: Kapazität {pct} %, {self.result.get('red_count')} Messungen in Folge unter der roten Linie von {red} %. {todo}",
+            "nl": f"{self.entry.title}: capaciteit {pct} %, {self.result.get('red_count')} metingen op rij onder de rode grens van {red} %. {todo}",
+            "en": f"{self.entry.title}: capacity {pct} %, {self.result.get('red_count')} measurements in a row below the red limit of {red} %. {todo}",
+            "de": f"{self.entry.title}: Kapazität {pct} %, {self.result.get('red_count')} Messungen in Folge unter der roten Grenze von {red} %. {todo}",
         }[lang]
         for name in phones_for(self.hass, self._phones(), "critical"):
             self.hass.async_create_task(
@@ -1531,7 +1531,10 @@ class BatteryMonitor:
                 "automatically, no action needed.\n\n"
                 f"**{self.entry.title}**: `{self.power_entity}` toont laden als "
                 "negatief getal. Battery Capacity Pro heeft plus en min "
-                "automatisch omgedraaid, je hoeft niets te doen.",
+                "automatisch omgedraaid, je hoeft niets te doen.\n\n"
+                f"**{self.entry.title}**: `{self.power_entity}` zeigt das Laden als "
+                "negative Zahl. Battery Capacity Pro hat Plus und Minus "
+                "automatisch umgedreht, du musst nichts tun.",
                 title="Battery Capacity Pro",
                 notification_id=f"{DOMAIN}_sign_{self.entry.entry_id}",
             )

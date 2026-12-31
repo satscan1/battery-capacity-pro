@@ -3,8 +3,8 @@
 The calculations and the contract are in ``ems_koppeling`` (no Home Assistant imports). Here:
 
 * ``EmsHub``    : the one setting for the whole installation (``aan``, ``gevraagd``), kept in its own file in .storage. It looks for another app that shares data
-                  and asks once under Repairs: "Shall I connect to the EMS?". The answer can be changed later under Configure -> EMS.
-* ``EmsRunner`` : per battery, only when the setting is on: the two shared values and their health, the cadence of one hour, plus a new calculation when the monitor has news.
+                  and asks once under Repairs: "Shall I connect to EMS?". The answer can be changed later under Configure -> EMS.
+* ``EmsRunner`` : per battery, only when the setting is on: the two shared values and their health: at once when there is news, otherwise once every 12 hours.
 * the sensors   : ``sensor.marstek_<battery>_ems_capaciteit`` / ``_ems_cycli`` and their ``_health`` (no unit, device_class or state_class on the value).
 
 Off (the default) = no extra sensors (they are also removed from the registry) and the monitor works exactly as in 1.1.0. The monitor only reads its own results and
@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from . import ems_koppeling as EK
 from . import ems_lezen as EL
+from .calc import full_discharges
 from .const import CONF_BATTERY_ID, DOMAIN, EXTRAS_RECHECK_S, PROFILE_OF_MODEL
 
 _LOGGER = logging.getLogger(__name__)
@@ -74,6 +75,7 @@ class EmsHub:
         self.runners: dict[str, Any] = {}  # battery id -> its runner, only while the setting is on
         self._gelezen: dict[str, dict[str, str]] = {}
         self._klokken: list[Any] = []
+        self.deler: Any = None  # what the whole app shares (see ``ems_app``)
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
@@ -189,7 +191,8 @@ def drop_entities(hass: HomeAssistant, entry: Any) -> None:
 
 
 class EmsRunner:
-    """The two shared values of one battery. Writes only when something changed, or when the cadence of one hour has passed."""
+    """The two shared values of one battery. Writes at once when there is news, and otherwise 12 hours after the last time. Another time alone is no news;
+    the cycles go along with the capacity. The monitor calculates every hour and at every change: that is when the runner looks."""
 
     def __init__(self, hass: HomeAssistant, entry: Any, monitor: Any) -> None:
         self.hass, self.entry, self.monitor = hass, entry, monitor
@@ -198,7 +201,8 @@ class EmsRunner:
         self.ents: dict[tuple[str, bool], Any] = {}
         self._sig: dict[str, Any] = {}
         self.profile_source: str | None = None  # the sensor of another app that gave the battery profile
-        self._last_write: dict[str, float] = {}
+        self._gedeeld: str | None = None  # the content of the capacity as it was shared last
+        self._klok: dict[str, Any] = {}  # per value: sends it again 12 hours after the last time
         self._t0 = time.monotonic()
         self._unsubs: list[Any] = []
 
@@ -209,14 +213,16 @@ class EmsRunner:
             hub.runners[self.bid] = self
         self._unsubs.append(async_dispatcher_connect(self.hass, self.monitor.signal, self._on_news))
         self._unsubs.append(async_dispatcher_connect(self.hass, self.monitor.status_signal, self._on_news))
-        self._unsubs.append(async_track_time_interval(self.hass, self._on_cadence, timedelta(seconds=EK.CADANS[0])))
-        self._unsubs.append(async_call_later(self.hass, EK.GRACE_S + 5, self._on_cadence))  # after the grace: a source that is still missing now blocks
+        self._unsubs.append(async_call_later(self.hass, EK.GRACE_S + 5, self._on_news))  # after the grace: a source that is still missing now blocks
 
     @callback
     def stop(self) -> None:
         for u in self._unsubs:
             u()
         self._unsubs.clear()
+        for stop in self._klok.values():
+            stop()
+        self._klok.clear()
         if (hub := get_hub(self.hass)) is not None and hub.runners.get(self.bid) is self:
             del hub.runners[self.bid]
 
@@ -232,8 +238,16 @@ class EmsRunner:
         self.tick()
 
     @callback
-    def _on_cadence(self, _now: Any = None) -> None:
-        self.tick(forced=True)
+    def _wek(self, key: str) -> None:
+        """The 12 hours of this value start (again)."""
+        if (stop := self._klok.pop(key, None)) is not None:
+            stop()
+
+        @callback
+        def nu(_now: Any = None) -> None:
+            self._klok.pop(key, None)
+            self.tick_key(key, forced=True)
+        self._klok[key] = async_call_later(self.hass, self.units[key].cadans[0], nu)
 
     # -- the sources and the calculation
     @property
@@ -259,7 +273,24 @@ class EmsRunner:
         r = self.monitor.result or {}
         lm = r.get("last_measurement")
         return {"usable_kwh": r.get("usable_kwh"), "nominal_kwh": r.get("nominal_kwh"), "measured_kwh": r.get("measured_kwh"),
-                "last_ts": lm.timestamp() if hasattr(lm, "timestamp") else None, "cycles": r.get("cycles"), "now_ts": time.time()}
+                "last_ts": lm.timestamp() if hasattr(lm, "timestamp") else None, "cycles": r.get("cycles"), "now_ts": time.time(),
+                "measured_pct": r.get("measured_pct"), "warranty_end": r.get("warranty_end"), "today": dt_util.now().date(), "warranty_pct": self.warranty_pct(),
+                "red_pct": r.get("red_pct"), "metingen": EK.metingen(self.metingen(), iso)}
+
+    def metingen(self) -> list[dict[str, Any]]:
+        spec = getattr(self.monitor, "spec", None)
+        return full_discharges(self.monitor.records, spec.nominal_kwh, spec.usable_kwh) if spec is not None else []
+
+    def warranty_pct(self) -> float | None:
+        """The percentage of the warranty terms of this battery; None when they name none, and for a Marstek (its terms promise no percentage)."""
+        profile = getattr(self.monitor, "profile", None)
+        if not profile:
+            return None
+        from .profiles import warranty_limit  # noqa: PLC0415
+        from .profiles_update import get_catalog  # noqa: PLC0415
+
+        found = get_catalog(self.hass).variant(*profile)
+        return warranty_limit(found[1]) if found else None
 
     def identity(self) -> dict[str, str]:
         """Which battery this is (section 2a): its device in Home Assistant and its battery profile. The profile of another app is used only when the monitor
@@ -311,15 +342,20 @@ class EmsRunner:
         self._publish(key, forced)
 
     def _publish(self, key: str, forced: bool) -> None:
-        u = self.units[key]
-        sig = (u.waarde, u.kwaliteit, u.status, u.fout, u.gebeurtenis, repr(sorted({**u.extra, **u.identiteit}.items())), repr(self.bronnen(key)), u.bron_tot if u.status != "gezond" else "")
-        now = time.monotonic()
-        if forced or sig != self._sig.get(key) or now - self._last_write.get(key, -1e9) >= EK.CADANS[0]:  # a forced tick (the hourly one, the first one) always writes
-            self._sig[key], self._last_write[key] = sig, now
-            for health in (False, True):
-                ent = self.ents.get((key, health))
-                if ent is not None and ent.hass is not None:
-                    ent.async_write_ha_state()
+        u, inhoud = self.units[key], self.units["capaciteit"].inhoud
+        sig = (u.kwaliteit, u.status, u.fout, repr(sorted(u.identiteit.items())), repr(self.bronnen(key)), inhoud if key == "capaciteit" else "")
+        if not forced and sig == self._sig.get(key):
+            return
+        self._sig[key] = sig
+        for health in (False, True):
+            ent = self.ents.get((key, health))
+            if ent is not None and ent.hass is not None:
+                ent.async_write_ha_state()
+        self._wek(key)
+        if key == "capaciteit":
+            nieuw, self._gedeeld = self._gedeeld not in (None, inhoud), inhoud
+            if nieuw and ("cycli", False) in self.ents and ("cycli", True) in self.ents:
+                self.tick_key("cycli", forced=True)
 
 
 # ---------------------------------------------------------------- the sensors
@@ -342,6 +378,8 @@ class _EmsBase(RestoreEntity, SensorEntity):
 
 class EmsValueSensor(_EmsBase):
     """The shared value: no unit, device_class, state_class or display precision (the value is rounded to what the contract asks)."""
+
+    _unrecorded_attributes = frozenset({"metingen"})  # a list is only needed live: it stays out of the database
 
     def __init__(self, runner: EmsRunner, key: str) -> None:
         super().__init__(runner, key, False)
@@ -404,9 +442,13 @@ def async_setup_ems(hass: HomeAssistant, entry: Any, monitor: Any, async_add_ent
     hub = get_hub(hass)
     if hub is None or not hub.aan or entry.data.get(CONF_BATTERY_ID) == "demo":
         drop_entities(hass, entry)
+        if hub is not None and not hub.aan and hub.deler is not None:
+            hub.deler.ruim_op()
         return None
     runner = EmsRunner(hass, entry, monitor)
     async_add_entities([cls(runner, k) for k in EK.KEYS for cls in (EmsValueSensor, EmsHealthSensor)])
     runner.start()
     entry.async_on_unload(runner.stop)
+    if hub.deler is not None:
+        hub.deler.erbij(entry, monitor, async_add_entities)
     return runner

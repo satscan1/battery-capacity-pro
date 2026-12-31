@@ -143,7 +143,15 @@ Ist die Anbindung an, teilt Battery Capacity Pro für jede Batterie:
 * die **Kapazität** (kWh): die gemessene Kapazität, wenn die letzte Messung höchstens 7 Tage alt ist. Sonst teilt er die nutzbare Kapazität aus deinen Einstellungen und gibt an, dass es die Einstellung ist;
 * die Zahl der **Zyklen** seit dem Kauf.
 
-Dafür kommen pro Batterie zwei Sensoren hinzu, jeder mit einem Zustandssensor: `sensor.marstek_mt1_ems_capaciteit` und `sensor.marstek_mt1_ems_cycli` (Zustand: derselbe Name mit `_health`). Sie werden aktualisiert, wenn sich etwas ändert, und mindestens jede Stunde. Die Demobatterie wird nie geteilt. Nichts verlässt dein Home Assistant.
+Dafür kommen pro Batterie zwei Sensoren hinzu, jeder mit einem Zustandssensor: `sensor.marstek_mt1_ems_capaciteit` und `sensor.marstek_mt1_ems_cycli` (Zustand: derselbe Name mit `_health`). Die Kapazität wird aktualisiert, wenn sich etwas ändert, die Zyklen nach einer neuen Messung, und beide mindestens alle 12 Stunden. Die Demobatterie wird nie geteilt. Nichts verlässt dein Home Assistant.
+
+Von der ganzen App teilt sie auch drei Dinge, damit eine andere SatScan-App sie zeigen kann:
+
+* die **Meldungen**, die jetzt offen sind, mit dem, was du tun kannst;
+* das Ergebnis von **Meine Installation prüfen**;
+* die Zahlen des **Berichts**, ohne deine Einstellungen.
+
+Der Kurzname einer Batterie, zum Beispiel MT1, wird in allen dreien mitgeteilt. Die Namen deiner Sensoren und Telefone nicht. Die Sensoren heißen `sensor.marstek_capacity_monitor_ems_meldingen`, `_ems_controle` und `_ems_rapport`, jeder mit einem `_health`. Bei der Kapazität teilt sie auch den Prozentsatz von neu, ob die Batterie noch in der Garantie ist, und die letzten zehn Messungen.
 
 Jeder geteilte Wert sagt auch, zu welcher Batterie er gehört: das Gerät in Home Assistant (`apparaat_id`) und das Batterieprofil (`profiel`). Andere Apps erkennen die Batterie am Gerät, die Kurznamen müssen also nicht gleich sein.
 

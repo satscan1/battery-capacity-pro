@@ -65,7 +65,7 @@ At **Sensors: charge and power**, tap the sensor that is there now. You get a li
 
 | Setting | Where | Default | Meaning |
 |---|---|---|---|
-| Connect to the EMS | visible right away | off | Shares data with your other SatScan apps, for all batteries at once. Also in the button row. See [EMS connection](01-installation.md#ems-connection) |
+| Connect to EMS | visible right away | off | Shares data with your other SatScan apps, for all batteries at once. Also in the button row. See [EMS connection](01-installation.md#ems-connection) |
 | Make and restore a back-up | visible right away | – | Per battery. See [Back-up](#making-and-restoring-a-back-up) |
 | Show in the side bar | More | on | **BattCap Pro** in the menu of Home Assistant, with all your batteries. See [Installation](01-installation.md#in-the-sidebar-by-itself-from-051) |
 | Tuning back to standard | More | – | Puts sensitivity, red limit and margin back. Your measurements, sensors and model stay |
@@ -82,7 +82,7 @@ At **Sensors: charge and power**, tap the sensor that is there now. You get a li
 
 *Check my installation: per battery you see what is fine and what needs attention.*
 
-At the top of **Settings**. For every battery, Battery Capacity Pro checks the charge, the power, the measuring, the model and the cell voltage, and after that the phones and **Connect to the EMS**.
+At the top of **Settings**. For every battery, Battery Capacity Pro checks the charge, the power, the measuring, the model and the cell voltage, and after that the phones and **Connect to EMS**.
 
 * **Green** is fine, **orange** needs attention and **red** has to be solved. Grey does not count, for example because something is switched off.
 * With a problem there is a button that takes you to the right place. If you cannot solve it, **Report this** opens the window [Report something](06-dashboard-gallery.md#report-something).
@@ -111,6 +111,7 @@ Looking changes nothing.
 | `sensor.marstek_mt1_last_full_charge` · `_last_full_discharge` | Date and time of the last full charge (≤ 15 % → ≥ 95 %) and full discharge (≥ 95 % → ≤ 15 %) |
 | `sensor.marstek_mt1_nominal_capacity` · `_usable_capacity` · `_red_threshold` · `_warranty_end` · `_dc_discharged` | Diagnostics. `_dc_discharged` also shows which sensors are used and how the sign was detected |
 | `sensor.marstek_mt1_ems_capaciteit` · `_ems_cycli` (+ `_health`) | Only with the [EMS connection](01-installation.md#ems-connection) on: the shared capacity (kWh) and cycles |
+| `sensor.marstek_capacity_monitor_ems_meldingen` · `_ems_controle` · `_ems_rapport` (+ `_health`) | Only with the [EMS connection](01-installation.md#ems-connection) on: the open messages, the outcome of Check my installation and the figures of the report |
 
 After every recorded swing, the integration fires the event `marstek_capacity_monitor_session`. You can use it to forward the records yourself, for example to InfluxDB.
 

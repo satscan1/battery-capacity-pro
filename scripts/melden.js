@@ -1,4 +1,4 @@
-// "Report something": a bug, a wish or a new device, with data for the maker that can be read first. The window with its texts is the class Melden of huisstijl_pro.js, taken over from Batterijplan Pro; this file only gives the data
+// "Report something": a bug, a wish or a new device, with data for the maker that can be read first. The window with its texts is the class Melden of huisstijl_pro.js, the shared house style; this file only gives the data
 // of this app and fills in the forms of GitHub. Nothing goes by itself: the page of GitHub opens with it filled in, or it is copied or saved. The data comes from the integration, which only gives what is on a fixed list: no names,
 // sensor names, addresses or serial numbers.
 const MM_VOOR = { bug: ["[Bug] ", "Something does not work"], wens: ["[Wish] ", "A wish or an idea"], apparaat: ["[New device] ", ""] }; // the answers of the form itself, always in English
@@ -62,7 +62,7 @@ class McMelden extends MCP.Melden {
   }
 
   // The page of GitHub with it filled in. A new device goes to the list of battery profiles, which has its own form. The whole text is in it twice: in the fields of the form, and in body. When GitHub
-  // cannot read a form it opens an empty page and throws the fields away, but not body; when it can, it ignores body (24-12-2026).
+  // cannot read a form it opens an empty page and throws the fields away, but not body; when it can, it ignores body.
   _adres(o, tekst, body) {
     const een = [...(o.soort === "apparaat" ? o.model : o.tekst).trim().replace(/\s+/g, " ")].slice(0, 80).join(""), q = { title: `${MM_VOOR[o.soort][0]}${een}` };
     if (o.soort === "apparaat") Object.assign(q, { model: o.model.trim().replace(/\s+/g, " "), specs: tekst }); else Object.assign(q, { version: (o.blok && o.blok.app) || MC_VERSION, kind: MM_VOOR[o.soort][1], what: tekst });

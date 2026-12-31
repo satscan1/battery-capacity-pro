@@ -1,6 +1,6 @@
-// The window Settings with its tiles. How everything looks and works (tiles, rows, buttons, the list to choose a sensor, the check, back to standard) is the class Bouw of huisstijl_pro.js, taken over from
-// Batterijplan Pro. This file only says what is in it: what belongs in which tile and layer comes from the integration (indeling.py), and what is changed goes to it at once (indeling_ws.py).
-// A text that Batterijplan Pro has too comes from there (MCP.ZIN, MCP.WOORD); here are only the texts of what that app does not have.
+// The window Settings with its tiles. How everything looks and works (tiles, rows, buttons, the list to choose a sensor, the check, back to standard) is the class Bouw of huisstijl_pro.js, the shared
+// house style. This file only says what is in it: what belongs in which tile and layer comes from the integration (indeling.py), and what is changed goes to it at once (indeling_ws.py).
+// A shared text comes from the house style (MCP.ZIN, MCP.WOORD); here are only the texts that are of this app alone.
 const MI = {
   titel: ["Instellingen", "Settings", "Einstellungen"], instel: ["Instellen", "Settings", "Einstellen"], laden: ["Laden…", "Loading…", "Laden…"],
   geen: ["Alleen een beheerder van Home Assistant kan hier iets wijzigen. Bekijken kan iedereen: sluit dit venster en gebruik de knoppen op de kaart.", "Only an administrator of Home Assistant can change something here. Everybody can look: close this window and use the buttons on the card.", "Nur ein Administrator von Home Assistant kann hier etwas ändern. Ansehen kann es jeder: Schließe dieses Fenster und nutze die Schaltflächen auf der Karte."],
@@ -22,17 +22,12 @@ const MI = {
   isong: ["Ongedaan gemaakt", "Undone", "Rückgängig gemacht"], kanniet: ["Dit is intussen weer gewijzigd en kan niet meer ongedaan worden gemaakt.", "This was changed again in the meantime and can no longer be undone.", "Das wurde inzwischen wieder geändert und kann nicht mehr rückgängig gemacht werden."],
   deel: ["Profiel delen", "Share profile", "Profil teilen"], temp1: ["Celtemperatuur", "Cell temperature", "Zelltemperatur"], herlaadt: ["wordt opnieuw geladen", "is being loaded again", "wird neu geladen"],
   kijkt: ["Battery Capacity Pro kijkt je installatie voor je na. Groen is goed, oranje vraagt aandacht en rood moet je oplossen. Er staat bij waar je dat doet. Kijken verandert niets.", "Battery Capacity Pro checks your installation for you. Green is fine, orange needs attention and red has to be solved. It says where you do that. Looking changes nothing.", "Battery Capacity Pro prüft deine Anlage für dich. Grün ist gut, Orange braucht Aufmerksamkeit und Rot musst du lösen. Es steht dabei, wo du das tust. Schauen ändert nichts."],
-  lading: ["Lading", "Charge", "Ladung"], vermogen: ["Vermogen", "Power", "Leistung"], meting: ["Meting", "Measuring", "Messung"], model: ["Model", "Model", "Modell"], cel: ["Celspanning", "Cell voltage", "Zellspannung"], telefoons: ["Telefoons", "Phones", "Telefone"], tot: ["tot", "to", "bis"], geenmodel: ["Er is nog geen model gekozen.", "No model has been chosen yet.", "Es ist noch kein Modell gewählt."],
-  alleenapp: ["Aangesloten, geen andere SatScan-app gevonden.", "Connected, no other SatScan app found.", "Verbunden, keine andere SatScan-App gefunden."], emsmis: ["Een gedeelde waarde ontbreekt.", "A shared value is missing.", "Ein geteilter Wert fehlt."],
-  meet: { measuring: ["Het meten werkt.", "Measuring works.", "Das Messen läuft."], collecting: ["Het meten werkt. Er is nog geen volledige ontlading geweest.", "Measuring works. There has been no full discharge yet.", "Das Messen läuft. Es gab noch keine vollständige Entladung."], no_recent_data: ["Er kwamen geen nieuwe waarden in het laatste uur.", "No new values came in during the last hour.", "In der letzten Stunde kamen keine neuen Werte."], sensor_missing: ["Het meten wacht op een sensor.", "Measuring waits for a sensor.", "Das Messen wartet auf einen Sensor."] },
-  issue: { check_model: ["Klopt het model?", "Is the model right?", "Stimmt das Modell?"], check_model_other: ["Klopt het model?", "Is the model right?", "Stimmt das Modell?"], check_power: ["Vermogensensor nakijken", "Check the power sensor", "Leistungssensor prüfen"], implausible_power: ["De vermogensensor geeft onmogelijke waarden", "The power sensor gives impossible values", "Der Leistungssensor liefert unmögliche Werte"], b2500_no_data: ["De B2500 geeft geen spanning of stroom", "The B2500 gives no voltage or current", "Die B2500 liefert keine Spannung oder keinen Strom"], extras_found: ["Extra sensoren gevonden", "Extra sensors found", "Zusätzliche Sensoren gefunden"] },
   // behind the (i) of Cell temperature, in its window and in the tile Experiments
   tempuitleg: ["**Waarom is de temperatuur handig?**\nEen koude batterij geeft minder af. Een lage meting in de winter hoeft dus geen slijtage te zijn.\n\n**Te warm?**\nBatterijplan Pro kan de temperatuur eventueel gebruiken: heb je meer batterijen, dan nemen de andere het werk over van een batterij die te warm wordt. Dat stel je daar in, bij Te warm vanaf. Battery Capacity Pro kijkt alleen en stuurt nooit.\n\n**Waarom is dit een experiment?**\nNiet elke batterij geeft de temperatuur van de cellen goed door. Klopt het bij jou niet, laat het weten met Iets melden.",
     "**Why is the temperature useful?**\nA cold battery gives less. So a low measurement in winter does not have to be wear.\n\n**Too warm?**\nBatterijplan Pro can use the temperature if you want: if you have more batteries, the others take over the work of a battery that gets too warm. You set that there, under Too warm from. Battery Capacity Pro only looks and never controls anything.\n\n**Why is this an experiment?**\nNot every battery reports the temperature of its cells correctly. If it is not right for you, let us know with Report something.",
     "**Warum ist die Temperatur nützlich?**\nEine kalte Batterie gibt weniger ab. Eine niedrige Messung im Winter muss also kein Verschleiß sein.\n\n**Zu warm?**\nBatterijplan Pro kann die Temperatur bei Bedarf nutzen: Hast du mehrere Batterien, übernehmen die anderen die Arbeit einer Batterie, die zu warm wird. Das stellst du dort ein, bei Zu warm ab. Battery Capacity Pro schaut nur und steuert nie.\n\n**Warum ist das ein Experiment?**\nNicht jede Batterie meldet die Temperatur der Zellen richtig. Stimmt es bei dir nicht, sag es uns über Etwas melden."],
   st: { good: ["Goed", "Good", "Gut"], attention: ["Onder specificatie", "Below specification", "Unter der Angabe"], critical: ["Melden bij de fabrikant", "Report to the manufacturer", "Beim Hersteller melden"], no_measurement: ["Verzamelt data", "Collecting data", "Sammelt Daten"], check_model: ["Klopt het model?", "Is the model right?", "Stimmt das Modell?"], unconfirmed: ["Nog niet bevestigd", "Not confirmed yet", "Noch nicht bestätigt"], check_power: ["Vermogensensor nakijken", "Check the power sensor", "Leistungssensor prüfen"] },
 };
-const MI_LOS = { check_model: "b_model", check_model_other: "b_model", check_power: "b_sensoren", implausible_power: "b_sensoren", b2500_no_data: "b_sensoren", extras_found: "b_cellen" }; // where a report of Home Assistant is solved
 const MI_KLEUR = { good: "ok goed", attention: "warn", critical: "bad", check_model: "warn", check_power: "warn" };
 const MI_LANG = ["nl", "en", "de"];
 const MI_SOORT = { soc_entity: "soc", power_entity: "power" }; // the names of these two in the search for sensors
@@ -167,19 +162,18 @@ class McInstellingen extends MCP.Bouw {
   _ws(type, data) {
     const hass = this._h;
     if (hass.connected === false) return Promise.reject("geen");
-    return Promise.race([hass.callWS({ type: /^(auth|repairs)\//.test(type) ? type : `${MC_DOMAIN}/${type}`, ...data }), new Promise((_, nee) => setTimeout(() => nee("stil"), MI_WACHT_MS))]);
+    return Promise.race([hass.callWS({ type: /^auth\//.test(type) ? type : `${MC_DOMAIN}/${type}`, ...data }), new Promise((_, nee) => setTimeout(() => nee("stil"), MI_WACHT_MS))]);
   }
 
   async _haal() {
     const nr = ++this.nr;
     try {
-      const [d, v, m] = await Promise.all([this._ws("indeling", { lang: this.lang }), this._ws("discover").catch(() => ({ batteries: [] })), this._ws("repairs/list_issues").catch(() => ({ issues: [] }))]);
+      const [d, v] = await Promise.all([this._ws("indeling", { lang: this.lang }), this._ws("discover").catch(() => ({ batteries: [] }))]);
       if (nr !== this.nr || this.klaar) return; // a newer answer is on its way
       this.d = d;
       this.vond = (v && v.batteries) || [];
       this._maakIndeling();
       mcApp.luister.forEach((f) => f(this.vond));
-      this.meld = ((m && m.issues) || []).filter((x) => x.domain === MC_DOMAIN && !x.ignored && MI_LOS[x.translation_key]);
       this.mis = null;
     } catch (e) {
       if (nr !== this.nr || this.klaar) return;
@@ -321,31 +315,17 @@ class McInstellingen extends MCP.Bouw {
   }
 
   // ---- check my installation: it only looks
-  // Every part: {onderdeel, naam (the battery), kleur, code, tekst, regel (where it is solved)}
-  _delen() {
-    const uit = [], zet = (onderdeel, b, kleur, tekst, regel) => uit.push({ onderdeel, naam: b && this._meer() ? b.naam : "", kleur, code: b ? b.id : "app", tekst, regel: regel && b ? `${regel}@${b.id}` : regel });
-    for (const b of this._bats()) {
-      const id = (k) => (b.sensoren[k] || {}).id, mist = this._mist(b), st = MI.meet[b.stand.state] ? b.stand.state : "collecting", stil = ["no_recent_data", "sensor_missing"].includes(st), cellen = id("cell_max_entity") && id("cell_min_entity");
-      for (const [k, n, t] of [["soc_entity", "lading", "geenlading"], ["power_entity", "vermogen", "geenverm"]]) zet(n, b, this._heeft(id(k)) ? "groen" : "rood", this._heeft(id(k)) ? `${this._sensorNaam(id(k))}: ${this._waardeNu(id(k))}` : `${this.L(t)}.`, this._heeft(id(k)) ? "" : "b_sensoren");
-      if (!b.loopt) zet("meting", b, "grijs", `${this.L("meting")} ${this.L("herlaadt")}.`);
-      else if (!mist) zet("meting", b, stil ? "oranje" : "groen", this.L(MI.meet[st]), stil ? "b_sensoren" : "");
-      zet("model", b, b.model_tekst ? "groen" : "grijs", b.model_tekst || this.L("geenmodel"), b.model_tekst ? "" : "b_model");
-      const goed = cellen && this._heeft(id("cell_max_entity")) && this._heeft(id("cell_min_entity"));
-      zet("cel", b, goed ? "groen" : cellen ? "oranje" : "grijs", cellen ? `${this._waardeNu(id("cell_min_entity"))} ${this.L("tot")} ${this._waardeNu(id("cell_max_entity"))}` : this.L("geensensor"), goed ? "" : "b_cellen");
-      (this.meld || []).filter((m) => m.issue_id.includes(b.entry_id)).forEach((m) => zet(m.translation_key, b, m.translation_key === "extras_found" ? "grijs" : "oranje", this.L(MI.issue[m.translation_key]), MI_LOS[m.translation_key]));
-    }
-    const tel = this.d.app.telefoons.filter((t) => t.gekozen).map((t) => t.naam), s = mcEmsStatus(this._h.states, this._emsBats()), mis = s.mode === "on" && s.units.some((u) => !MC_EMS_UNIT_FINE.includes(u.status));
-    zet("telefoons", null, tel.length ? "groen" : "grijs", tel.length ? tel.join(", ") : this.Z("geentel"), tel.length ? "" : "n_tel");
-    zet("ems", null, s.mode !== "on" ? "grijs" : mis ? "oranje" : "groen", s.mode !== "on" ? this.Z("emslos") : mis ? this.L("emsmis") : s.apps.length ? this._emsNamen().join(", ") : this.L("alleenapp"), mis || s.mode !== "on" ? "y_ems" : "");
-    return uit;
+  // The integration says what is wrong and in which words; the name of a sensor and what it gives now are filled in here: {n0}, {w0}
+  _check() {
+    return ((this.d && this.d.controle) || { rijen: [] }).rijen.map((r) => {
+      const b = r.bat && this._bats().find((x) => x.id === r.bat), vul = (t, i) => (t === "n" ? this._sensorNaam(r.sensoren[i]) : this._waardeNu(r.sensoren[i]));
+      return { onderdeel: r.onderdeel, naam: b && this._meer() ? b.naam : "", kleur: r.kleur, code: r.bat || "app", tekst: r.sensoren.length ? r.tekst.replace(/\{([nw])(\d)\}/g, (_, t, i) => vul(t, i)) : r.tekst, regel: r.regel && r.bat ? `${r.regel}@${r.bat}` : r.regel };
+    });
   }
-  _check() { return this.d ? this._delen() : []; }
   _controleTekst(L) {
-    const naam = Object.fromEntries(["lading", "vermogen", "meting", "model", "cel", "telefoons"].map((k) => [k, this.L(k)])), rs = this._check();
-    Object.entries(MI.issue).forEach(([k, t]) => { naam[k] = this.L({ b_model: "model", b_cellen: "cel", b_sensoren: "vermogen" }[MI_LOS[k]]); });
-    naam.ems = (this._R.y_ems || {}).naam;
+    const rs = this._check();
     rs.forEach((x) => { if (x.regel && x.regel.includes("@")) this._R[x.regel] = { ...this._R[x.regel.split("@")[0]], id: x.regel }; });
-    return { kleur: MCP.checkKleur(L), naam, tekst: Object.fromEntries(rs.map((x) => [`${x.onderdeel}:${x.code}`, [x.tekst, x.regel]])) };
+    return { kleur: MCP.checkKleur(L), naam: { ...((this.d && this.d.controle) || {}).namen }, tekst: Object.fromEntries(rs.map((x) => [`${x.onderdeel}:${x.code}`, [x.tekst, x.regel]])) };
   }
   _vControle() {
     const L = this._Lx(), W = this._t(), h = MCP.HERKOMST[MI_LANG.indexOf(this.lang)], kw = MCP.KWALITEIT[MI_LANG.indexOf(this.lang)];
@@ -427,9 +407,14 @@ class McInstellingen extends MCP.Bouw {
     this.sig = this._sig();
   }
 
-  // What can change outside this window: the switch of the EMS, the colours, and whether the sensors of the measuring give a value
-  _sig() { return this.d ? JSON.stringify([this._stand(), (this._st(MC_EMS_SWITCH) || {}).state, this._bats().map((b) => this._mist(b))]) : ""; }
-  bijHass() { if (this.d && this.sig !== this._sig()) { this.sig = this._sig(); this._render(); } }
+  // What can change outside this window: the switch of the EMS, the colours, and whether a sensor gives a value, and the health of what is shared
+  _sig() { return this.d ? JSON.stringify([this._stand(), (this._st(MC_EMS_SWITCH) || {}).state, this._bats().map((b) => [this._mist(b), ...["cell_min_entity", "cell_max_entity"].map((k) => this._heeft((b.sensoren[k] || {}).id)), ...MC_EMS_KEYS.map((k) => (this._st(`sensor.marstek_${b.id}_ems_${k}_health`) || {}).state)])]) : ""; }
+  bijHass() { if (this.d && this.sig !== this._sig()) { this.sig = this._sig(); this._render(); this._kijkNa(); } }
+  // The same, asked again: a sensor or a shared value came or went
+  async _kijkNa() {
+    const nr = this.nr;
+    try { const c = await this._ws("controle", { lang: this.lang }); if (nr === this.nr && !this.klaar && c.rijen) { this.d.controle = c; this._render(); } } catch (e) { /* what is on the screen stays */ }
+  }
 
   // ---- going somewhere, back and closing
   _openen(id) { if (this.tven && !this._magDicht()) return; this._leegU(); this._U.open = id; this._render(); }
@@ -699,7 +684,7 @@ class McInstellingen extends MCP.Bouw {
 
   // Report a part of the check: the window with the text already started, on top of this one
   _d_meldcheck(id) {
-    const [o, c] = id.split(":"), x = this._delen().find((d) => d.onderdeel === o && d.code === c), C = this._controleTekst(this._Lx());
+    const [o, c] = id.split(":"), x = this._check().find((d) => d.onderdeel === o && d.code === c), C = this._controleTekst(this._Lx());
     mcOpenMeld(this.kaart, { soort: "bug", tekst: `${this._c.controle.naam}: ${C.naam[o]}. ${x ? x.tekst : ""}\n` });
   }
 

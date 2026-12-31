@@ -1,4 +1,4 @@
-// The explanations of this app: what stands behind each (i), and the page Guide. Only texts and the shape of that page; the (i) itself and its window are those of Batterijplan Pro (huisstijl_pro.js).
+// The explanations of this app: what stands behind each (i), and the page Guide. Only texts and the shape of that page; the (i) itself and its window are those of the house style (huisstijl_pro.js).
 // What is told here is in the manual too (parts 02, 03, 04 and 07): change both.
 
 // [Dutch, English, German]; the first line of each: the title of the window
@@ -32,8 +32,8 @@ const mcToonUitleg = (id, lang, stand) => mcUitleg(lang, stand, mcKies(MU[id][0]
 const MC_I_CSS = MCP.IN_CSS.match(/\.i(::after)?\{[^}]*\}/g).join(""); // the look of the (i), for on a card
 
 // ---- the page Guide, opened with the button in the row
-// STAMP: the shape (a page of its own below the dashboard with Back, the head with the other languages at the top, one block per subject in two columns, situations between quotes, the table, where to look and the link at the end) is that of the
-// pages guide-nl, guide and guide-de of EV-Control Pro (branch stable, commit 2ca96e78, files last changed in 0e9bfa80), taken over on 24-12-2026. The names of the pages are the same; every text is about this app.
+// The shape of the page: a page below the dashboard with Back, the other languages at the top,
+// one block per subject in two columns, situations between quotes, the table, where to look and the link at the end. Every text is about this app.
 const MC_GIDS_ICOON = "mdi:book-open-variant";
 const MC_GIDS = {
   nl: { pad: "guide-nl", naam: "Uitleg", taal: "Nederlandse versie", kop: "De capaciteit van je batterij uitgelegd",
@@ -97,6 +97,16 @@ De batterij levert minder dan de fabrikant bij dit aantal cycli verwacht, maar z
 #### "Hij staat op rood, wat nu?"
 
 Eén rare meting is geen bewijs. Pas na 5 volledige ontladingen op rij onder of op de rode grens krijg je een melding. Open dan op de kaart van de batterij **Rapport**, kies het rapport voor de fabrikant en stuur dat mee als je het meldt.
+
+#### "Welk rapport heb ik nodig?"
+
+Er zijn twee knoppen **Rapport**:
+
+- **In de knoppenrij bovenaan**: één rapport van de hele app, met al je batterijen. Alleen een beheerder kan het openen. De namen van je apparaten en sensoren staan erin.
+- **Op de kaart van een batterij**: een rapport van die ene batterij. Je kiest uit drie soorten:
+  - **Volledige back-up**: alles, ook de namen van je apparaten en sensoren. Om zelf te bewaren of terug te zetten. Alleen voor een beheerder.
+  - **Anoniem om te delen**: zonder de namen van je apparaten en sensoren. Kies deze als je iets meldt op GitHub of een vraag stelt in Discord, en stuur het bestand mee. Dan zijn de gegevens van je batterij er meteen bij.
+  - **Voor de fabrikant**: een samenvatting in het Engels. Op de knop staat het merk van je batterij, bijvoorbeeld *Voor Marstek*.
 
 #### "Mijn laadniveaumeter klopt niet"
 
@@ -190,6 +200,16 @@ The battery delivers less than the manufacturer expects at this number of cycles
 
 One odd measurement is no proof. Only after 5 full discharges in a row at or below the red limit do you get a notification. Then open **Report** on the card of the battery, choose the report for the manufacturer and send it along when you report it.
 
+#### "Which report do I need?"
+
+There are two buttons **Report**:
+
+- **In the button row at the top**: one report of the whole app, with all your batteries. Only an administrator can open it. It holds the names of your devices and sensors.
+- **On the card of a battery**: a report of that one battery. You choose from three kinds:
+  - **Full back-up**: everything, also the names of your devices and sensors. To keep yourself or to restore. For an administrator only.
+  - **Anonymous to share**: without the names of your devices and sensors. Choose this one when you report something on GitHub or ask a question in Discord, and attach the file. Then the data of your battery is there right away.
+  - **For the manufacturer**: a summary in English. The button shows the brand of your battery, for example *For Marstek*.
+
 #### "My charge level meter is not right"
 
 Your battery estimates itself how full it is, and that can start to deviate. Discharge it to the discharge limit and then charge it fully in one go, until charging really stops. The window **Charge level meter** says whether you need to do that once or twice. The app sees by itself that you did it.
@@ -200,7 +220,7 @@ Add it at **Settings → Batteries → More → Add or take away batteries**. Th
 
 #### "I also have Batterijplan Pro or EV-Control Pro"
 
-Switch on **Connect to the EMS**. The apps can then share data with each other, such as the measured capacity. Nothing is controlled. Without another app you leave it off.`,
+Switch on **Connect to EMS**. The apps can then share data with each other, such as the measured capacity. Nothing is controlled. Without another app you leave it off.`,
       `### What you set once
 
 | Setting | Where | Standard | Tip |
@@ -209,7 +229,7 @@ Switch on **Connect to the EMS**. The apps can then share data with each other, 
 | Installation date | Settings, *Batteries* | – | Age and warranty count from this day |
 | Model and version | Settings, *Batteries*, *Battery Capacity Pro does this itself* | – | Sets the capacity, the reserve and the warranty the app proposes |
 | Which phones | Settings, *Notifications* | all phones with the Home Assistant app | Try it with *Send test message* |
-| Connect to the EMS | Settings, *System* | off | Only with another SatScan app |`,
+| Connect to EMS | Settings, *System* | off | Only with another SatScan app |`,
       `### Where to look
 
 - **Overview** (at the top): all your batteries below each other, with the trend and the last months.
@@ -281,6 +301,16 @@ Die Batterie liefert weniger, als der Hersteller bei dieser Zahl von Zyklen erwa
 #### „Sie steht auf Rot, was nun?“
 
 Eine auffällige Messung ist kein Beweis. Erst nach 5 vollständigen Entladungen hintereinander auf oder unter der roten Grenze bekommst du eine Meldung. Öffne dann auf der Karte der Batterie **Bericht**, wähle den Bericht für den Hersteller und schicke ihn mit, wenn du es meldest.
+
+#### „Welchen Bericht brauche ich?“
+
+Es gibt zwei Knöpfe **Bericht**:
+
+- **In der Knopfreihe oben**: ein Bericht der ganzen App, mit allen deinen Batterien. Nur ein Administrator kann ihn öffnen. Er enthält die Namen deiner Geräte und Sensoren.
+- **Auf der Karte einer Batterie**: ein Bericht dieser einen Batterie. Du wählst aus drei Arten:
+  - **Vollständiges Backup**: alles, auch die Namen deiner Geräte und Sensoren. Zum selbst Aufbewahren oder Wiederherstellen. Nur für Administratoren.
+  - **Anonym zum Teilen**: ohne die Namen deiner Geräte und Sensoren. Wähle diesen, wenn du etwas auf GitHub meldest oder eine Frage in Discord stellst, und hänge die Datei an. Dann sind die Daten deiner Batterie gleich dabei.
+  - **Für den Hersteller**: eine Zusammenfassung auf Englisch. Auf dem Knopf steht die Marke deiner Batterie, zum Beispiel *Für Marstek*.
 
 #### „Meine Ladestandsanzeige stimmt nicht“
 

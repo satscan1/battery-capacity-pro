@@ -64,7 +64,7 @@ MODEL_E_V4 = "venus_e_v4"
 MODEL_E_MAX = "venus_e_max"
 MODEL_E_PRO = "venus_e_pro"
 MODEL_D = "venus_d"
-# B2500 (balcony storage, 1.1.0): test support. V2 reports battery voltage and
+# B2500 (balcony storage, 1.1.0). V2 reports battery voltage and
 # current (the MQTT integration of the B2500), the monitor multiplies them into DC power. V1 does not:
 # shown in the list with a message, it cannot be measured.
 MODEL_B2500_V2 = "b2500_v2"
@@ -115,8 +115,6 @@ MODEL_PRESETS: dict[str, dict[str, float]] = {
     # stated; 90 % assumed as for the other models. Host battery only (no packs).
     MODEL_B2500_V2: {CONF_NOMINAL_KWH: 2.24, CONF_RESERVE_KWH: 0.224, **_SPEC_LINE},
 }
-# Models in test: a label on the card, measurements still uncertain
-TEST_MODELS = (MODEL_B2500_V2,)
 # B2500 V2: the two sensors the monitor multiplies into DC battery power
 CONF_B2500_VOLTAGE = "b2500_voltage_entity"
 CONF_B2500_CURRENT = "b2500_current_entity"

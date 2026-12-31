@@ -32,7 +32,7 @@ Battery Capacity Pro only measures during a full discharge (from 95 % or more do
 Battery Capacity Pro measures on the battery side (DC). As a check: in every full discharge, AC out divided by DC out was consistently 0.84–0.87. So the DC measurement is correct.
 
 ### What the data shows
-- **Adding up charging and discharging (net) is inaccurate.** In the middle range, charging takes about 54 Wh per percent, while discharging delivers about 50 Wh. Mix the two and the error is as large as the wear you are looking for (about 3 % in a year and a half for the test batteries).
+- **Adding up charging and discharging (net) is inaccurate.** In the middle range, charging takes about 54 Wh per percent, while discharging delivers about 50 Wh. Mix the two and the error is as large as the wear you are looking for (about 3 % in a year and a half for the measured batteries).
 - **Counting only the discharge segments is too noisy.** Even in quiet months, the middle range varies from week to week between 46 and 53 Wh per percent. That is ± 5 %, while wear is 1.5–2 % per year.
 - **The battery always reports 5.12 kWh as its total capacity**, even a unit that is more than two years old. So one percent is whatever the battery itself calls one percent, not a fixed amount of energy from the cells.
 - **The charge level meter can shift for weeks.** From late March to late April, one battery delivered 15–30 % less energy per percent. This applied both in the middle range and over a full discharge (3.1–3.9 kWh instead of about 4.2). The AC measurement confirmed it. Afterwards it was back to normal.

@@ -77,8 +77,8 @@
         }
       },
       "b2500": {
-        "title": "B2500 V2 (test): battery voltage and current",
-        "description": "The B2500 has no sensor for the battery power. Battery Capacity Pro calculates it from the battery voltage × battery current of the main unit (the MQTT integration of the B2500, local MQTT). Filled in when found.{check}\n\n**Test:** support for the B2500 is new and has not been tried on a real B2500 yet. Does a measurement of {name} look wrong? Please open an issue on GitHub.",
+        "title": "B2500 V2: battery voltage and current",
+        "description": "The B2500 has no sensor for the battery power. Battery Capacity Pro calculates it from the battery voltage × battery current of the main unit (the MQTT integration of the B2500, local MQTT). Filled in when found.{check}\n\nDoes a measurement of {name} look wrong? Please open an issue on GitHub.",
         "data": {
           "b2500_voltage_entity": "Host battery voltage (V)",
           "b2500_current_entity": "Host battery current (A)"
@@ -231,8 +231,8 @@
         }
       },
       "ems": {
-        "title": "Connect to the EMS",
-        "description": "Shall I connect to the EMS? If so, Battery Capacity Pro shares the capacity and the cycles of every battery with the other apps, and nothing else changes. Off = no extra sensors and the app works as before. The choice is for all batteries.\n\n{found}",
+        "title": "Connect to EMS",
+        "description": "Shall I connect to EMS? If so, Battery Capacity Pro shares the capacity and the cycles of every battery with the other apps, and also the messages, the check and the report of the app; nothing else changes. Off = no extra sensors and the app works as before. The choice is for all batteries.\n\n{found}",
         "data": {
           "ems_aan": "Connect to EMS"
         }
@@ -344,6 +344,24 @@
       "ems_cycles_health": {
         "name": "EMS cycles health"
       },
+      "ems_messages": {
+        "name": "EMS messages"
+      },
+      "ems_messages_health": {
+        "name": "EMS messages health"
+      },
+      "ems_check": {
+        "name": "EMS check"
+      },
+      "ems_check_health": {
+        "name": "EMS check health"
+      },
+      "ems_report": {
+        "name": "EMS report"
+      },
+      "ems_report_health": {
+        "name": "EMS report health"
+      },
       "dc_battery_power": {
         "name": "Battery power (DC, calculated)"
       }
@@ -411,7 +429,7 @@
         "venus_e_max": "Venus E Max (10.05 kWh)",
         "venus_e_pro": "Venus E Pro (2.08 kWh per pack)",
         "venus_d": "Venus D (2.56 kWh per pack)",
-        "b2500_v2": "B2500 V2 (2.24 kWh, test)",
+        "b2500_v2": "B2500 V2 (2.24 kWh)",
         "b2500_v1": "B2500 V1: not measurable yet",
         "other": "Other model: enter factory data yourself"
       }
@@ -512,16 +530,16 @@
       "description": "The sensor {entity} reported {value} ({watts} W). No home battery charges or discharges that fast, so Battery Capacity Pro ignores these values.\n\nUsually the unit is wrong (kW while the value is in W), or a self-made sensor multiplies mA or mV instead of A and V. Fix the sensor, or choose another one with the gear ⚙ on the card of this battery, at **Sensors: charge and power**.\n\nDid the full cycles already jump up? Start counting again with the action Reset measurements for this battery.\n\nThis message goes away by itself after 24 hours without such values."
     },
     "critical": {
-      "title": "{name}: capacity below the red line",
-      "description": "Measured capacity: {pct} % of new. The last {count} full discharges were all at or below the red line of {red} %, so this is not one odd measurement.\n\nWhat to do: open the card, press Report and download the Marstek report (English, without names or addresses). Report it via the Marstek app and attach the report. From there it is up to Marstek to look into it.\n\nThis message disappears by itself when the capacity is above the red line again. Ignore = dismiss it for this series."
+      "title": "{name}: capacity below the red limit",
+      "description": "Measured capacity: {pct} % of new. The last {count} full discharges were all at or below the red limit of {red} %, so this is not one odd measurement.\n\nWhat to do: open the card, press Report and download the Marstek report (English, without names or addresses). Report it via the Marstek app and attach the report. From there it is up to Marstek to look into it.\n\nThis message disappears by itself when the capacity is above the red limit again. Ignore = dismiss it for this series."
     },
     "critical_brand": {
-      "title": "{name}: capacity below the red line",
-      "description": "Measured capacity: {pct} % of new. The last {count} full discharges were all at or below the red line of {red} %, so this is not one odd measurement.\n\nWhat to do: open the card, press Report and download the report for {brand} (English, without names or addresses). Report it to {brand} or your seller and attach the report.\n\n{warranty}\n\nThis message disappears by itself when the capacity is above the red line again. Ignore = dismiss it for this series."
+      "title": "{name}: capacity below the red limit",
+      "description": "Measured capacity: {pct} % of new. The last {count} full discharges were all at or below the red limit of {red} %, so this is not one odd measurement.\n\nWhat to do: open the card, press Report and download the report for {brand} (English, without names or addresses). Report it to {brand} or your seller and attach the report.\n\n{warranty}\n\nThis message disappears by itself when the capacity is above the red limit again. Ignore = dismiss it for this series."
     },
     "critical_maker": {
-      "title": "{name}: capacity below the red line",
-      "description": "Measured capacity: {pct} % of new. The last {count} full discharges were all at or below the red line of {red} %, so this is not one odd measurement.\n\nWhat to do: open the card, press Report and download the report for the manufacturer (English, without names or addresses). Report it to the manufacturer or your seller and attach the report. Check your warranty terms.\n\nThis message disappears by itself when the capacity is above the red line again. Ignore = dismiss it for this series."
+      "title": "{name}: capacity below the red limit",
+      "description": "Measured capacity: {pct} % of new. The last {count} full discharges were all at or below the red limit of {red} %, so this is not one odd measurement.\n\nWhat to do: open the card, press Report and download the report for the manufacturer (English, without names or addresses). Report it to the manufacturer or your seller and attach the report. Check your warranty terms.\n\nThis message disappears by itself when the capacity is above the red limit again. Ignore = dismiss it for this series."
     },
     "check_power": {
       "title": "{name}: measurement cannot be right, check the power sensor",
@@ -532,14 +550,14 @@
       "description": "For {minutes} minutes Battery Capacity Pro has had no value from: {sensors}. Without these the app cannot calculate the battery power, so nothing is measured.\n\nWhat to do:\n1. In the MQTT integration of the B2500, check that **Enable Extra Battery Data** is on (add-on option, Docker: `POLL_EXTRA_BATTERY_DATA=true`), and restart the MQTT integration of the B2500 after turning it on.\n2. Check under Settings → Entities that *Host Battery Voltage* and *Host Battery Current* of the B2500 are enabled and show a number.\n3. Still nothing? Check the log of the MQTT integration of the B2500 and the firmware of the B2500, and report it in an issue on GitHub.\n\nThis message disappears by itself as soon as both values come in again."
     },
     "ems_aansluiten": {
-      "title": "Shall I connect to the EMS?",
+      "title": "Shall I connect to EMS?",
       "fix_flow": {
         "step": {
           "confirm": {
-            "title": "Shall I connect to the EMS?",
-            "description": "Another SatScan app shares data in Home Assistant. Shall Battery Capacity Pro connect to the EMS and share the capacity and the cycles of every battery too?\n\nOff = nothing changes. You can change the answer later in the button bar on the dashboard, or under Settings → System.\n\n{found}",
+            "title": "Shall I connect to EMS?",
+            "description": "Another SatScan app shares data in Home Assistant. Shall Battery Capacity Pro connect to EMS and share the capacity and the cycles of every battery too, with the messages, the check and the report of the app?\n\nOff = nothing changes. You can change the answer later in the button bar on the dashboard, or under Settings → System.\n\n{found}",
             "data": {
-              "ems_aan": "Yes, connect to the EMS (unticked = no, and do not ask again)"
+              "ems_aan": "Yes, connect to EMS (unticked = no, and do not ask again)"
             }
           }
         },

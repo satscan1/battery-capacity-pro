@@ -1,4 +1,4 @@
-"""What the window with the tiles asks and changes (24-12-2026): every change goes in at once.
+"""What the window with the tiles asks and changes: every change goes in at once.
 
 A change is checked straight away and answered straight away. What the measuring needs is gathered for a moment (``VERZAMEL_S``) and stored in one go, because storing it starts the measuring of that battery again; a value that
 goes back to what it was starts nothing. Messages, side bar and everything for the whole app are stored without that. Undo is done here, not on the screen: it puts back exactly what the change replaced, and nothing when
@@ -19,6 +19,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
 
+from . import controle as CT
 from . import indeling as IND
 from .app_instellingen import get_app
 from .const import (
@@ -319,7 +320,23 @@ async def ws_indeling(hass: HomeAssistant, connection, msg: dict[str, Any]) -> N
         "batterijen": [_batterij(hass, b, e, backups, lang) for e in entries if not e.disabled_by],
         "app": {**app.scherm(), "telefoons": app.lijst(), "telefoons_gekozen": app.telefoons is not None, "soorten": dict(app.soorten), "zijbalk": sidebar_wanted(hass), "genegeerd": _ignored_list(hass)},
         "getallen": {k: list(v) for k, v in NUMBERS.items()}, "keuzes": {k: list(v) for k, v in CHOICES.items()}, "keuzenamen": _texts(lang)["choices"],
+        "controle": _nagekeken(hass, b, lang),
     })
+
+
+def _nagekeken(hass: HomeAssistant, b: Bewaren, lang: str) -> dict[str, Any]:
+    """Check my installation: worked out here, the screen only draws it."""
+    from .controle_ha import onderdelen  # noqa: PLC0415
+
+    return CT.voor_scherm(onderdelen(hass, [e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by], b.zicht), lang)
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/controle", vol.Optional("lang"): str})
+@websocket_api.require_admin
+@callback
+def ws_controle(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Only the check, for when a sensor came or went while the window is open."""
+    connection.send_result(msg["id"], _nagekeken(hass, get_bewaren(hass), IND.taal_van(msg.get("lang") or hass.config.language)))
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/wijzig", vol.Optional("batterijen", default=dict): {str: dict}, vol.Optional("app", default=dict): dict, vol.Optional("lang"): str})
@@ -417,14 +434,14 @@ def ws_temperatuur(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None
 
 def _controle(entry: Any, m: Any) -> list[str]:
     """What is wrong with the measuring of one battery, as fixed words; never the name of a sensor."""
+    codes = CT.oordeel(m is not None, m.status.get("state") if m else None, m.result.get("status") if m else None, {k: m.health_of(k).get("level") for k in ("soc", "cells")} if m else {})
     if m is None:
-        return ["loopt_niet"]
+        return codes
     welke = {entry.data.get(CONF_SOC_ENTITY): "geen_lading", entry.data.get(CONF_POWER_ENTITY): "geen_vermogen"}
     uit = {welke.get(x, "geen_sensor") for x in (m.status.get("missing") or [])}
-    if not uit and m.status.get("state") in ("no_recent_data", "sensor_missing"):
+    if not uit and {"sensor_weg", "oude_waarden"} & {*codes}:
         uit.add("oude_waarden")
-    uit |= {w for k, w in (("check_model", "model"), ("critical", "rood")) if m.result.get("status") == k}
-    uit |= {w for k, w in (("soc", "laadniveaumeter"), ("cells", "cellen")) if m.health_of(k).get("level", "ok") != "ok"}
+    uit |= {w for k, w in (("check_model", "model"), ("critical", "rood"), ("soc", "laadniveaumeter"), ("cells", "cellen")) if any(c.split(":")[0] == k for c in codes)}
     return sorted(uit)
 
 
@@ -448,5 +465,5 @@ def ws_meldgegevens(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
 def async_register(hass: HomeAssistant) -> None:
     b = hass.data[KEY] = Bewaren(hass)
     hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, b.alles)
-    for cmd in (ws_indeling, ws_wijzig, ws_ongedaan, ws_testmelding, ws_app, ws_temperatuur, ws_meldgegevens):
+    for cmd in (ws_indeling, ws_controle, ws_wijzig, ws_ongedaan, ws_testmelding, ws_app, ws_temperatuur, ws_meldgegevens):
         websocket_api.async_register_command(hass, cmd)

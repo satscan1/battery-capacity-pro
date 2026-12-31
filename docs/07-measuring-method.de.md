@@ -32,7 +32,7 @@ Battery Capacity Pro misst nur bei einer vollständigen Entladung (von 95 % oder
 Battery Capacity Pro misst auf der Batterieseite (DC). Zur Kontrolle: Bei jeder vollständigen Entladung lag AC heraus geteilt durch DC heraus immer bei 0,84–0,87. Die DC-Messung stimmt also.
 
 ### Was die Daten zeigen
-- **Laden und Entladen netto zusammenzählen ist ungenau.** Im mittleren Bereich kostet Laden etwa 54 Wh pro Prozent, Entladen liefert etwa 50 Wh. Mischt man beides, ist der Fehler so groß wie der Verschleiß, den man sucht (bei den Testbatterien etwa 3 % in anderthalb Jahren).
+- **Laden und Entladen netto zusammenzählen ist ungenau.** Im mittleren Bereich kostet Laden etwa 54 Wh pro Prozent, Entladen liefert etwa 50 Wh. Mischt man beides, ist der Fehler so groß wie der Verschleiß, den man sucht (bei den gemessenen Batterien etwa 3 % in anderthalb Jahren).
 - **Nur die Entladeabschnitte zu zählen ist zu unruhig.** Selbst in ruhigen Monaten schwankt der mittlere Bereich von Woche zu Woche zwischen 46 und 53 Wh pro Prozent. Das sind ± 5 %, während der Verschleiß 1,5–2 % pro Jahr beträgt.
 - **Die Batterie meldet immer 5,12 kWh als Gesamtkapazität**, auch ein Exemplar, das über zwei Jahre alt ist. Ein Prozent ist also das, was die Batterie selbst ein Prozent nennt, keine feste Energiemenge aus den Zellen.
 - **Die Ladestandsanzeige kann sich wochenlang verschieben.** Von Ende März bis Ende April lieferte eine Batterie pro Prozent 15–30 % weniger Energie. Das galt im mittleren Bereich und über eine vollständige Entladung (3,1–3,9 kWh statt etwa 4,2). Die AC-Messung bestätigte es. Danach war es wieder normal.

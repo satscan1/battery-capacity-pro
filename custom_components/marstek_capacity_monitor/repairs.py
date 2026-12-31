@@ -85,7 +85,7 @@ class ExtrasFlow(RepairsFlow):
 
 
 class EmsConnectFlow(RepairsFlow):
-    """"Shall I connect to the EMS?" Ticked = yes. Not ticked = no, and the question does not come back (it can be changed later under Configure -> EMS)."""
+    """"Shall I connect to EMS?" Ticked = yes. Not ticked = no, and the question does not come back (it can be changed later under Configure -> EMS)."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None

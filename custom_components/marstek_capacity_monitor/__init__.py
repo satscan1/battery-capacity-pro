@@ -153,7 +153,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     # EMS connection (2.0.0): the one setting for the installation; off by default
     from .ems import async_setup_hub
 
-    await async_setup_hub(hass)
+    hub = await async_setup_hub(hass)
+    from .ems_app import AppDeler
+
+    hub.deler = AppDeler(hass, hub)  # what the whole app shares
     from .ignored import async_setup_ignored
 
     await async_setup_ignored(hass)

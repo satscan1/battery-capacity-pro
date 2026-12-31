@@ -77,8 +77,8 @@
         }
       },
       "b2500": {
-        "title": "B2500 V2 (test): accuspanning en -stroom",
-        "description": "De B2500 heeft geen sensor voor het accuvermogen. Battery Capacity Pro rekent het uit met accuspanning × accustroom van het hoofdtoestel (de MQTT-integratie van de B2500, lokale MQTT). Ingevuld als ze gevonden zijn.{check}\n\n**Test:** ondersteuning voor de B2500 is nieuw en nog niet op een echte B2500 geprobeerd. Lijkt een meting van {name} niet te kloppen? Maak dan een issue aan op GitHub.",
+        "title": "B2500 V2: accuspanning en -stroom",
+        "description": "De B2500 heeft geen sensor voor het accuvermogen. Battery Capacity Pro rekent het uit met accuspanning × accustroom van het hoofdtoestel (de MQTT-integratie van de B2500, lokale MQTT). Ingevuld als ze gevonden zijn.{check}\n\nLijkt een meting van {name} niet te kloppen? Maak dan een issue aan op GitHub.",
         "data": {
           "b2500_voltage_entity": "Accuspanning hoofdtoestel (V)",
           "b2500_current_entity": "Accustroom hoofdtoestel (A)"
@@ -232,7 +232,7 @@
       },
       "ems": {
         "title": "Aansluiten op het EMS",
-        "description": "Zal ik aansluiten op het EMS? Zo ja, dan deelt Battery Capacity Pro de capaciteit en de cycli van elke batterij met de andere apps; verder verandert er niets. Uit = geen extra sensoren en de app werkt zoals eerst. De keuze geldt voor alle batterijen.\n\n{found}",
+        "description": "Zal ik aansluiten op het EMS? Zo ja, dan deelt Battery Capacity Pro de capaciteit en de cycli van elke batterij met de andere apps, en ook de meldingen, de controle en het rapport van de app; verder verandert er niets. Uit = geen extra sensoren en de app werkt zoals eerst. De keuze geldt voor alle batterijen.\n\n{found}",
         "data": {
           "ems_aan": "Aansluiten op EMS"
         }
@@ -344,6 +344,24 @@
       "ems_cycles_health": {
         "name": "EMS cycli gezondheid"
       },
+      "ems_messages": {
+        "name": "EMS meldingen"
+      },
+      "ems_messages_health": {
+        "name": "EMS meldingen gezondheid"
+      },
+      "ems_check": {
+        "name": "EMS controle"
+      },
+      "ems_check_health": {
+        "name": "EMS controle gezondheid"
+      },
+      "ems_report": {
+        "name": "EMS rapport"
+      },
+      "ems_report_health": {
+        "name": "EMS rapport gezondheid"
+      },
       "dc_battery_power": {
         "name": "Batterijvermogen (DC, berekend)"
       }
@@ -411,7 +429,7 @@
         "venus_e_max": "Venus E Max (10,05 kWh)",
         "venus_e_pro": "Venus E Pro (2,08 kWh per pakket)",
         "venus_d": "Venus D (2,56 kWh per pakket)",
-        "b2500_v2": "B2500 V2 (2,24 kWh, test)",
+        "b2500_v2": "B2500 V2 (2,24 kWh)",
         "b2500_v1": "B2500 V1: nog niet te meten",
         "other": "Ander model: fabrieksgegevens zelf invullen"
       }
@@ -512,16 +530,16 @@
       "description": "De sensor {entity} gaf {value} ({watts} W). Zo snel laadt of ontlaadt geen thuisbatterij, dus Battery Capacity Pro telt deze waarden niet mee.\n\nMeestal klopt de eenheid niet (kW terwijl de waarde in W is), of rekent een zelfgemaakte sensor met mA of mV in plaats van A en V. Pas de sensor aan, of kies een andere met het tandwiel ⚙ op de kaart van deze batterij, bij **Sensoren: lading en vermogen**.\n\nIs het aantal volle cycli al flink opgelopen? Begin dan opnieuw met tellen met de actie Metingen wissen voor deze batterij.\n\nDeze melding verdwijnt vanzelf na 24 uur zonder zulke waarden."
     },
     "critical": {
-      "title": "{name}: capaciteit onder de rode lijn",
-      "description": "Gemeten capaciteit: {pct} % van nieuw. De laatste {count} volledige ontladingen zaten allemaal op of onder de rode lijn van {red} %, dus dit is geen losse rare meting.\n\nWat te doen: open de kaart, druk op Rapport en download het Marstek-rapport (Engels, zonder namen of adres). Meld het via de Marstek-app en stuur het rapport mee. Daarna is het aan Marstek om het verder te onderzoeken.\n\nDeze melding verdwijnt vanzelf als de capaciteit weer boven de rode lijn komt. Negeren = wegklikken voor deze reeks."
+      "title": "{name}: capaciteit onder de rode grens",
+      "description": "Gemeten capaciteit: {pct} % van nieuw. De laatste {count} volledige ontladingen zaten allemaal op of onder de rode grens van {red} %, dus dit is geen losse rare meting.\n\nWat te doen: open de kaart, druk op Rapport en download het Marstek-rapport (Engels, zonder namen of adres). Meld het via de Marstek-app en stuur het rapport mee. Daarna is het aan Marstek om het verder te onderzoeken.\n\nDeze melding verdwijnt vanzelf als de capaciteit weer boven de rode grens komt. Negeren = wegklikken voor deze reeks."
     },
     "critical_brand": {
-      "title": "{name}: capaciteit onder de rode lijn",
-      "description": "Gemeten capaciteit: {pct} % van nieuw. De laatste {count} volledige ontladingen zaten allemaal op of onder de rode lijn van {red} %, dus dit is geen losse rare meting.\n\nWat te doen: open de kaart, druk op Rapport en download het rapport voor {brand} (Engels, zonder namen of adres). Meld het bij {brand} of je verkoper en stuur het rapport mee.\n\n{warranty}\n\nDeze melding verdwijnt vanzelf als de capaciteit weer boven de rode lijn komt. Negeren = wegklikken voor deze reeks."
+      "title": "{name}: capaciteit onder de rode grens",
+      "description": "Gemeten capaciteit: {pct} % van nieuw. De laatste {count} volledige ontladingen zaten allemaal op of onder de rode grens van {red} %, dus dit is geen losse rare meting.\n\nWat te doen: open de kaart, druk op Rapport en download het rapport voor {brand} (Engels, zonder namen of adres). Meld het bij {brand} of je verkoper en stuur het rapport mee.\n\n{warranty}\n\nDeze melding verdwijnt vanzelf als de capaciteit weer boven de rode grens komt. Negeren = wegklikken voor deze reeks."
     },
     "critical_maker": {
-      "title": "{name}: capaciteit onder de rode lijn",
-      "description": "Gemeten capaciteit: {pct} % van nieuw. De laatste {count} volledige ontladingen zaten allemaal op of onder de rode lijn van {red} %, dus dit is geen losse rare meting.\n\nWat te doen: open de kaart, druk op Rapport en download het rapport voor de fabrikant (Engels, zonder namen of adres). Meld het bij de fabrikant of je verkoper en stuur het rapport mee. Controleer je garantievoorwaarden.\n\nDeze melding verdwijnt vanzelf als de capaciteit weer boven de rode lijn komt. Negeren = wegklikken voor deze reeks."
+      "title": "{name}: capaciteit onder de rode grens",
+      "description": "Gemeten capaciteit: {pct} % van nieuw. De laatste {count} volledige ontladingen zaten allemaal op of onder de rode grens van {red} %, dus dit is geen losse rare meting.\n\nWat te doen: open de kaart, druk op Rapport en download het rapport voor de fabrikant (Engels, zonder namen of adres). Meld het bij de fabrikant of je verkoper en stuur het rapport mee. Controleer je garantievoorwaarden.\n\nDeze melding verdwijnt vanzelf als de capaciteit weer boven de rode grens komt. Negeren = wegklikken voor deze reeks."
     },
     "check_power": {
       "title": "{name}: meting kan niet kloppen, vermogensensor nakijken",
@@ -537,7 +555,7 @@
         "step": {
           "confirm": {
             "title": "Zal ik aansluiten op het EMS?",
-            "description": "Een andere SatScan-app deelt gegevens in Home Assistant. Zal Battery Capacity Pro aansluiten op het EMS en de capaciteit en de cycli van elke batterij ook delen?\n\nUit = er verandert niets. Je kunt het antwoord later wijzigen in de knoppenbalk op het dashboard, of bij Instellingen → Systeem.\n\n{found}",
+            "description": "Een andere SatScan-app deelt gegevens in Home Assistant. Zal Battery Capacity Pro aansluiten op het EMS en de capaciteit en de cycli van elke batterij ook delen, met de meldingen, de controle en het rapport van de app?\n\nUit = er verandert niets. Je kunt het antwoord later wijzigen in de knoppenbalk op het dashboard, of bij Instellingen → Systeem.\n\n{found}",
             "data": {
               "ems_aan": "Ja, aansluiten op het EMS (niet aangevinkt = nee, en niet meer vragen)"
             }

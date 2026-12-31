@@ -105,23 +105,28 @@ def _num(value: float | None, lang: str, digits: int = 0) -> str:
     return text.replace(".", ",") if lang in ("nl", "de") else text
 
 
+def cell_words(model: str | None, lang: str, maker: str | None) -> dict[str, str]:
+    """What to do about the cells, for this model and brand (``maker``: see ``message``)."""
+    t, own = _CELLS[lang], maker is None
+    ups = MODEL_UPS.get(model or "", False) if own else False
+    return {
+        "ups4": t["ups4_yes"] if ups is True else t["ups4_maybe"] if ups is None else "",
+        "how8": t["how8_ups"] if ups in (True, None) else t["how8"] if own else t["how8_other"],
+        "waar": t["waar"][0] if own else t["waar"][1].format(maker=maker) if maker else t["waar"][2],
+    }
+
+
 def message(kind: str, level: str, name: str, result: dict[str, Any], model: str | None, language: str | None, maker: str | None = None) -> str:
     """``maker``: None for a Marstek (its app and UPS mode are named), else the name of the brand, or empty when it is not known."""
     lang = lang_of(language)
     if kind == KIND_CELLS:
         t = _CELLS[lang]
-        own = maker is None
-        ups = MODEL_UPS.get(model or "", False) if own else False
-        ups4 = t["ups4_yes"] if ups is True else t["ups4_maybe"] if ups is None else ""
-        how8 = t["how8_ups"] if ups in (True, None) else t["how8"] if own else t["how8_other"]
         return t[level].format(
             name=name,
             count=result.get("count") or 3,
             mv=_num(result.get("last_size"), lang),
             base=_num(result.get("base_mv"), lang),
-            ups4=ups4,
-            how8=how8,
-            waar=t["waar"][0] if own else t["waar"][1].format(maker=maker) if maker else t["waar"][2],
+            **cell_words(model, lang, maker),
         )
     t = _SOC[lang]
     size = result.get("last_size")

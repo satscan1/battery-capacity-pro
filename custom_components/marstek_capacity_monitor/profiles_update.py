@@ -1,4 +1,4 @@
-"""The battery profiles in Home Assistant (3.0.0, klus 3): the built-in set, a cache of a newer set, the daily fetch, and the search.
+"""The battery profiles in Home Assistant (3.0.0): the built-in set, a cache of a newer set, the daily fetch, and the search.
 
 The built-in copy (``profile_data/``) always works, also without internet. Five minutes after the start and then every 24 hours the index of
 ``satscan-battery-profiles`` is fetched; only when its ``set_version`` is higher, the files of the set are fetched too. A set is used only when

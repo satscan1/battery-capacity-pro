@@ -1,7 +1,7 @@
 """The layout of the settings: four tiles by subject, each with three layers. Only data and putting it together; no screen, no measuring.
 
-STAMP: own copy of ``indeling.py`` of Batterijplan Pro (branch stable, commit 96b85ec9, file last changed in 8b91acfb), taken over on 24-12-2026. Taken over: the shape (``T``, ``TEGELS``, ``LAGEN``, ``r``, ``REGELS``,
-``KORT``, ``in_taal``, ``maak``) and, word for word, the names of the rows both apps have (``GEDEELD``). Own: the rows of this app and their texts. The two files do not know each other; nothing is shared at run time.
+The shape (``T``, ``TEGELS``, ``LAGEN``, ``r``, ``REGELS``, ``KORT``, ``in_taal``, ``maak``) and the names of the rows in ``GEDEELD`` are the same as in Batterijplan Pro. The other rows and texts are of this app;
+nothing is shared at run time.
 
 What is here: which row is in which tile and layer, its name, its explanation and the words to find it by. What is NOT here: limits, choices and values; those come from ``settings_ws.py`` and ``indeling_ws.py``.
 ``per``: the row is there for every battery. ``velden``: the stored settings of the row (``app:`` = a setting for the whole app, ``knop:`` = a button). ``nrs``: the numbers of the check table (only for the test).
@@ -109,9 +109,9 @@ REGELS: list[dict[str, Any]] = [
       zoek=T("soort waarschuwing seintjes", "kind of warning", "Art der Warnung Hinweise")),
     r("n_bat", "meldingen", M, T("Per batterij aan of uit", "On or off per battery", "Pro Batterie an oder aus"), ["S19"], ["notify"], per=True, zoek=T("seintjes", "notifications", "Hinweise")),
     # ---- Systeem
-    r("y_ems", "systeem", Z, T("Aansluiten op EMS", "Connect to the EMS", "Mit dem EMS verbinden"), ["K3"], ["knop:ems"], elders=True,
+    r("y_ems", "systeem", Z, T("Aansluiten op EMS", "Connect to EMS", "Mit dem EMS verbinden"), ["K3"], ["knop:ems"], elders=True,
       hint=T("Staat ook in de knoppenbalk.", "Also in the button bar.", "Steht auch in der Schaltflächenleiste."),
-      # the words of Batterijplan Pro, without what is only true there
+      # the shared words, without what does not apply to this app
       info=T("Gebruik je nog een SatScan-app, dan kunnen die app en Battery Capacity Pro gegevens delen. Dat heet het EMS. Voorbeeld: Battery Capacity Pro meet hoeveel stroom er echt in je batterij past, en Batterijplan Pro rekent dan met dat getal.\n\nStandaard staat dit uit en werkt Battery Capacity Pro helemaal zelfstandig. Vindt Battery Capacity Pro zo'n app, dan vraagt Battery Capacity Pro één keer of het mag aansluiten. Er worden alleen gegevens gedeeld.",
              "If you use another SatScan app, that app and Battery Capacity Pro can share data. That is called the EMS. Example: Battery Capacity Pro measures how much energy really fits in your battery, and Batterijplan Pro then calculates with that number.\n\nBy default this is off and Battery Capacity Pro works entirely on its own. If Battery Capacity Pro finds such an app, Battery Capacity Pro asks once whether it may connect. Only data is shared.",
              "Nutzt du noch eine SatScan-App, können diese App und Battery Capacity Pro Daten teilen. Das heißt EMS. Beispiel: Battery Capacity Pro misst, wie viel Strom wirklich in deine Batterie passt, und Batterijplan Pro rechnet dann mit dieser Zahl.\n\nStandardmäßig ist dies aus und Battery Capacity Pro arbeitet ganz selbstständig. Findet Battery Capacity Pro so eine App, fragt Battery Capacity Pro einmal, ob es sich verbinden darf. Es werden nur Daten geteilt."),
@@ -144,7 +144,7 @@ REGELS: list[dict[str, Any]] = [
     r("x_zwak", "experimenten", Z, T("Zwakke cel herkennen", "Recognise a weak cell", "Schwache Zelle erkennen"), ["E4"], [], exp=True, dicht=True),
 ]
 
-# Rows whose name both apps have: word for word the name of Batterijplan Pro (own id: id there)
+# Rows with a shared name, word for word (own id: id in Batterijplan Pro)
 GEDEELD = {"b_beheer": "b_beheer", "b_model": "b_model", "b_cap": "b_cap", "b_garantie": "b_garantie", "n_tel": "n_tel", "n_soort": "n_soort", "y_ems": "y_ems", "y_backup": "y_backup", "y_std": "y_std", "y_kleur": "y_kleur"}
 
 # Short names of the fields inside a row (the row has a name already) and of the kinds of messages
