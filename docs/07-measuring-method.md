@@ -1,6 +1,6 @@
-# 07 – How Battery Capacity Pro measures
+# 07 · How Battery Capacity Pro measures
 
-*[Nederlands](07-measuring-method.nl.md) · [Deutsch](07-measuring-method.de.md)*
+*[Back to the README](../README.md) · Nederlands: [07-measuring-method.nl.md](07-measuring-method.nl.md) · Deutsch: [07-measuring-method.de.md](07-measuring-method.de.md)*
 
 ## What is 100 %?
 
@@ -55,3 +55,5 @@ The real reserve is the depth of discharge: the battery uses about 90 % of its c
 - **Once it is green:** one or two measurements that fall out of the pattern (at or below 100 %, or more than 3 points from the middle of the 5 measurements before them) do not undo the green "above new". It falls back to grey only after **3 such measurements in a row**. A month that was already settled stays green in the overview and the chart, whatever the value is now (from 3.2.0).
 - **Suddenly more than 5 points lower:** grey with "not confirmed yet". Real wear is slow; a jump like this is nearly always a charge level meter that shifted for a while (see above). If the lower value holds for 5 measurements in a row, it counts as real. If it recovers, the note goes away by itself.
 - **Since monitoring began:** the change against the middle of the first 3 measurements of Battery Capacity Pro. So it does not matter whether a battery started at 96 % or at 105 %.
+
+Next: [08 · Settings and sensors](08-configuration.md)

@@ -1,6 +1,6 @@
-# Installatie
+# 01 · Installatie
 
-*[English](01-installation.md) · [Deutsch](01-installation.de.md)*
+*[Terug naar de README](../README.nl.md) · English: [01-installation.md](01-installation.md) · Deutsch: [01-installation.de.md](01-installation.de.md)*
 
 ## Wat heb je nodig?
 
@@ -11,7 +11,7 @@ Per batterij twee sensoren die je vrijwel zeker al hebt:
 
 Je hoeft **geen nieuwe sensoren** te maken. Bij het toevoegen zoekt de integratie zelf welke sensoren er in Home Assistant zijn en doet per batterij een voorstel.
 
-Welke modellen en koppelingen werken: zie [Ondersteunde batterijen](05-supported-batteries.nl.md).
+Welke modellen en koppelingen werken: zie [Ondersteunde batterijen](09-supported-batteries.nl.md).
 
 **Plus of min hoef je niet in te stellen.** De ene integratie toont laden als plus, de andere als min. Bij de eerste volle laad- of ontlaadbeurt herkent de app het zelf en draait het teken zo nodig om. Je krijgt daar een melding van. Je kunt het teken ook vast instellen.
 
@@ -50,7 +50,7 @@ Voor de stip tellen kopieën niet mee: een lading uit een template-sensor, en se
 3. Kies het model en vul de installatiedatum in. Bij een bekend model (Venus E v1/v2, v3, 4.0, Max of Pro, Venus C of Venus D) worden de fabrieksgegevens voor je ingevuld (Venus D en Venus E Pro: ook het aantal pakketten). Bij een ander model vul je de fabrieksgegevens zelf in.
    Een **Venus C** kan zich melden met dezelfde code als een Venus E v1/v2. Kies dan zelf **Venus C**, ook als Venus E v1 / v2 al is aangevinkt.
 
-**Ander merk (vanaf 3.0.0).** In de eerste stap van het toevoegscherm toont **＋ Ander merk** de modellen die Battery Capacity Pro uit zijn batterijprofielen kent (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron met Pylontech en Fox ESS; Marstek heeft zoals altijd een eigen lijst). Een batterij van die merken die Home Assistant al toont, wordt in dezelfde stap aangeboden, met merk en model erbij. Daarna kies je de versie, de installatiedatum (en het aantal pakketten, als het model die heeft) en de sensoren. Sommige batterijen hebben één sensor voor het laadvermogen en één voor het ontlaadvermogen: je kiest allebei en de app berekent daaruit het nettovermogen. De getallen komen uit de datasheets van de fabrikanten. Wat een profiel niet weet, bijvoorbeeld de reserve of de capaciteit na de cycli, vul je zelf in; Battery Capacity Pro vult geen waarde van een andere batterij in. De lijst staat bij [Andere merken](05-supported-batteries.nl.md#andere-merken-vanaf-300). **Alleen de batterijkant.** De app meet alleen aan de batterijkant (DC). Een batterij die alleen aan de AC-kant te meten is, staat daarom niet in de lijst en telt niet mee voor de oranje stip. Weet het profiel niet welke kant de vermogensensor meet, dan vraagt het scherm het; de batterij wordt alleen toegevoegd als je DC kiest.
+**Ander merk (vanaf 3.0.0).** In de eerste stap van het toevoegscherm toont **＋ Ander merk** de modellen die Battery Capacity Pro uit zijn batterijprofielen kent (Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron met Pylontech en Fox ESS; Marstek heeft zoals altijd een eigen lijst). Een batterij van die merken die Home Assistant al toont, wordt in dezelfde stap aangeboden, met merk en model erbij. Daarna kies je de versie, de installatiedatum (en het aantal pakketten, als het model die heeft) en de sensoren. Sommige batterijen hebben één sensor voor het laadvermogen en één voor het ontlaadvermogen: je kiest allebei en de app berekent daaruit het nettovermogen. De getallen komen uit de datasheets van de fabrikanten. Wat een profiel niet weet, bijvoorbeeld de reserve of de capaciteit na de cycli, vul je zelf in; Battery Capacity Pro vult geen waarde van een andere batterij in. De lijst staat bij [Andere merken](09-supported-batteries.nl.md#andere-merken-vanaf-300). **Alleen de batterijkant.** De app meet alleen aan de batterijkant (DC). Een batterij die alleen aan de AC-kant te meten is, staat daarom niet in de lijst en telt niet mee voor de oranje stip. Weet het profiel niet welke kant de vermogensensor meet, dan vraagt het scherm het; de batterij wordt alleen toegevoegd als je DC kiest.
 
 Alle fabrieksgegevens kun je later aanpassen bij **Instellingen → Batterijen → Doet Battery Capacity Pro zelf**.
 
@@ -74,7 +74,7 @@ Na het toevoegen van de eerste batterij en een herstart staat **BattCap Pro** va
 2. Kies onderaan, bij **Community-dashboards**, **Battery Capacity Pro**.
 3. Geef het een naam (bijvoorbeeld *BattCap Pro*) en klik op **Maak aan**.
 
-Het dashboard zet je batterijen vanzelf in de [indeling](06-dashboard-gallery.nl.md#indeling) van de galerij, voor 1 tot 9 batterijen. Voeg je later een batterij toe, dan staat die er ook vanzelf bij.
+Het dashboard zet je batterijen vanzelf in de [indeling](02-screen.nl.md#indeling) van de galerij, voor 1 tot 9 batterijen. Voeg je later een batterij toe, dan staat die er ook vanzelf bij.
 
 Deze keuze zit in Home Assistant 2026.5 en nieuwer. Met een oudere versie: maak een **Leeg nieuw dashboard**, open het, klik op het **potlood**, dan op de **drie puntjes → Ruwe configuratie-editor**, vervang alles door deze twee regels en sla op:
 
@@ -89,7 +89,7 @@ Open je dashboard, klik op het **potlood** en dan op **Voeg kaart toe**. Zoek op
 
 - **Battery Capacity Pro (battery)**: één batterij, met de grafiek. Zonder instelling pakt hij je eerste batterij.
 - **Battery Capacity Pro (overview)**: al je batterijen per maand.
-- **Battery Capacity Pro (button row)** (vanaf 2.0.0): zie [De knoppenrij](06-dashboard-gallery.nl.md#de-knoppenrij-vanaf-200).
+- **Battery Capacity Pro (button row)** (vanaf 2.0.0): zie [De knoppenrij](02-screen.nl.md#de-knoppenrij-vanaf-200).
 
 De kaarten vinden je batterijen, hun namen en de taal van Home Assistant zelf. Wil je iets anders, dan kan dat in de code-editor van de kaart:
 
@@ -103,7 +103,7 @@ lang: nl            # nl, en of de; standaard de taal van Home Assistant
 
 Bij het overzicht kun je kiezen welke batterijen erin staan: `batteries: [mt1, mt2]`.
 
-Hoe je de kaarten naast elkaar zet en wat alles op de kaart betekent: [06 – Dashboard en galerij](06-dashboard-gallery.nl.md).
+Hoe je de kaarten naast elkaar zet en wat alles op de kaart betekent: [02 · Het scherm](02-screen.nl.md).
 
 ### Met button-card (zoals vóór 0.4.0)
 
@@ -113,7 +113,7 @@ Deze kaarten gebruiken [button-card](https://github.com/custom-cards/button-card
 
 #### Kant-en-klaar dashboard met button-card
 
-In [`dashboard/ready-made/nl/`](../dashboard/ready-made/nl/) staat per aantal batterijen een compleet dashboard: `1-batterij.yaml` tot en met `9-batterijen.yaml`. Alles staat er al in, in de [indeling](06-dashboard-gallery.nl.md#indeling) van de galerij.
+In [`dashboard/ready-made/nl/`](../dashboard/ready-made/nl/) staat per aantal batterijen een compleet dashboard: `1-batterij.yaml` tot en met `9-batterijen.yaml`. Alles staat er al in, in de [indeling](02-screen.nl.md#indeling) van de galerij.
 
 1. Ga naar **Instellingen → Dashboards → Voeg dashboard toe → Leeg nieuw dashboard**. Geef het een naam, bijvoorbeeld *BattCap Pro*, en open het.
 2. Klik rechtsboven op het **potlood**, dan op de **drie puntjes → Ruwe configuratie-editor**.
@@ -126,7 +126,7 @@ In [`dashboard/ready-made/nl/`](../dashboard/ready-made/nl/) staat per aantal ba
 1. **Sjablonen (eenmalig per dashboard):** open het dashboard, klik op het **potlood**, dan op de **drie puntjes → Ruwe configuratie-editor**. Kopieer alles uit [`marstek_capacity_templates.yaml`](../dashboard/button-card/marstek_capacity_templates.yaml) en plak het helemaal bovenaan, boven de regel `views:`. Staat er al een regel `button_card_templates:` (van andere kaarten)? Plak dan alleen wat eronder staat, onder je bestaande sjablonen. Bewaar en sluit de editor.
 2. **Kaarten:** nog steeds in bewerken: **Voeg kaart toe** → helemaal onderaan **Handmatig**. [`examples.yaml`](../dashboard/button-card/examples.yaml) bevat twee voorbeelden, gescheiden door een regel `---`: eerst het overzicht van al je batterijen, daarna de kaart voor één batterij. Plak telkens één voorbeeld, niet het hele bestand. Vervang overal `mt1` door je eigen code en sla op. De tekst volgt de taal van Home Assistant; een vaste taal kan met `lang: nl`, `lang: en` of `lang: de` onder `variables`. Herhaal dit per batterij en voor het overzicht.
 
-Hoe je de kaarten naast elkaar zet en wat alles op de kaart betekent: [06 – Dashboard en galerij](06-dashboard-gallery.nl.md).
+Hoe je de kaarten naast elkaar zet en wat alles op de kaart betekent: [02 · Het scherm](02-screen.nl.md).
 
 #### Alleen standaardkaarten van Home Assistant
 
@@ -166,7 +166,7 @@ Staat de koppeling aan, dan kijkt Battery Capacity Pro of er een andere SatScan-
 
 ### Aan- en uitzetten
 
-* met de schakelaar **Aansluiten op EMS** in de [knoppenrij](06-dashboard-gallery.nl.md#de-knoppenrij-vanaf-200), of
+* met de schakelaar **Aansluiten op EMS** in de [knoppenrij](02-screen.nl.md#de-knoppenrij-vanaf-200), of
 * bij **Instellingen → Systeem → Aansluiten op EMS**, of
 * onder **Instellingen → Apparaten en diensten → Battery Capacity Pro → Configureren → EMS-koppeling**.
 
@@ -192,3 +192,5 @@ We bouwen samen een gedeelde database van merken en modellen op, zodat andere ge
 Heb je bij het toevoegen van een batterij zelf getallen moeten invullen (bijvoorbeeld de reserve of de garantie), dan staat bij **Instellingen → Batterijen → Doet Battery Capacity Pro zelf** onderaan de knop **Profiel delen**. Dat toont wat er gedeeld zou worden: alleen merk, model, de integratie, de eindstukken van de sensornamen en de getallen die je invulde. Er gaat niets persoonlijks mee: geen namen, entiteit-id's of adressen. De knop **Formulier openen** opent het formulier van de profielen-repo in een nieuw tabblad met dit al ingevuld; je kunt daar alles nog aanpassen en je verstuurt het zelf. Er wordt niets automatisch verstuurd.
 
 Een getal dat de fabrikant in een datasheet of in de garantievoorwaarden bevestigt, is in het profiel bevroren: meldingen van gebruikers kunnen het niet wijzigen, alleen een nieuwere bron van de fabrikant kan dat.
+
+Verder: [02 · Het scherm](02-screen.nl.md)

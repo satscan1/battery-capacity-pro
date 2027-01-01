@@ -1,6 +1,6 @@
-# How it works
+# 03 · How it works
 
-*[Nederlands](03-how-it-works.nl.md)*
+*[Back to the README](../README.md) · Nederlands: [03-how-it-works.nl.md](03-how-it-works.nl.md) · Deutsch: [03-how-it-works.de.md](03-how-it-works.de.md)*
 
 ## Three capacities, kept strictly apart
 
@@ -35,7 +35,7 @@ Example (rated 5.12 kWh, reserve 0.61 kWh, so 88 % usable = 4.51 kWh):
 | Scaled to the usable band | 0.0497 × 88 = 4.37 kWh |
 | Remaining | 4.37 ÷ 4.51 = **97 %** |
 
-The usable band differs per model; see [Supported batteries](05-supported-batteries.md#depth-of-discharge-per-model).
+The usable band differs per model; see [Supported batteries](09-supported-batteries.md#depth-of-discharge-per-model).
 
 The value shown is the **median of the last 3** full discharges in the past year.
 
@@ -65,7 +65,7 @@ The margin shows how many kWh the battery is above or below the spec. All thresh
 
 The measurements **support a report**; they are not proof. They show how capacity develops over months.
 
-The sources for these figures are listed in [Supported batteries](05-supported-batteries.md#sources-for-the-manufacturer-specs).
+The sources for these figures are listed in [Supported batteries](09-supported-batteries.md#sources-for-the-manufacturer-specs).
 
 ## Monitor status
 
@@ -130,12 +130,12 @@ Battery Capacity Pro sees by itself how long the battery stayed full and at rest
 * **Dismiss:** one click is enough: **Dismiss** on the card, in the message on your phone, or **Ignore** under Repairs. It applies everywhere. The message only comes back with a new series of occurrences.
 * **Turning them off:** under **Settings → Notifications** you choose which phones get a message. Under **More** you turn messages off per type or per battery (on by default). The card keeps showing the state.
 * **Sensitivity:** per battery under **Settings → Batteries → More → Sensitivity**, separately for the charge level meter and the cell balance: *Off* (only on the card, never attention or advice), *Relaxed* (8 %, cells 3× normal), *Normal* (5 %, 2×, default) or *Strict* (3 %, 1.5×).
-* **Extra sensors found:** cell voltages or a *total discharged* counter that are not used yet also show under Repairs; add them there with one click. See [Configuration](02-configuration.md#extra-sensors-found).
+* **Extra sensors found:** cell voltages or a *total discharged* counter that are not used yet also show under Repairs; add them there with one click. See [Configuration](08-configuration.md#extra-sensors-found).
 * For automations: the sensors `sensor.marstek_<id>_soc_health` and `sensor.marstek_<id>_cell_health` (ok / letop / advies), the event `marstek_capacity_monitor_advice` and the service `marstek_capacity_monitor.dismiss_advice`.
 
 ## Cell temperature (experimental)
 
-![The window Cell temperature](images/08-celtemperatuur-en.png)
+![The window Cell temperature](screenshots/en/10-cell-temperature.webp)
 
 *Cell temperature: per battery now, and the lowest and highest of the past 24 hours.*
 
@@ -156,4 +156,6 @@ Under the status are the buttons **Chart · Charge level meter · Cells · Repor
 * **grey dashed line**: expected per spec
 * **red dashed line**: report to the manufacturer (75 % for Marstek; for another brand the end percentage of that manufacturer)
 
-Hover over a dot for the value, the cell temperature and why it is less reliable. The **Charge level meter** window shows per month *Days charged to 100 %* and *Charge level meter was right* (✓ or ⚠ with how much it was off); **Cells** shows *Cells in balance* (cell spread in mV, ⚠ from the limit set by the sensitivity). The details of every ⚠ month are below the table. A day charged to 100 % calibrates the charge level meter; it is not a capacity measurement. A measurement only counts after a full discharge, see *Full discharges measured* in the report. See [06 – Dashboard and gallery](06-dashboard-gallery.md) for the card explained with numbers.
+Hover over a dot for the value, the cell temperature and why it is less reliable. The **Charge level meter** window shows per month *Days charged to 100 %* and *Charge level meter was right* (✓ or ⚠ with how much it was off); **Cells** shows *Cells in balance* (cell spread in mV, ⚠ from the limit set by the sensitivity). The details of every ⚠ month are below the table. A day charged to 100 % calibrates the charge level meter; it is not a capacity measurement. A measurement only counts after a full discharge, see *Full discharges measured* in the report. See [02 · The screen](02-screen.md) for the card explained with numbers.
+
+Next: [04 · Maintenance and updating](04-maintenance.md)

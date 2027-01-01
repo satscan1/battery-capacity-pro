@@ -1,6 +1,6 @@
-# 07 – Hoe Battery Capacity Pro meet
+# 07 · Hoe Battery Capacity Pro meet
 
-*[English](07-measuring-method.md) · [Deutsch](07-measuring-method.de.md)*
+*[Terug naar de README](../README.nl.md) · English: [07-measuring-method.md](07-measuring-method.md) · Deutsch: [07-measuring-method.de.md](07-measuring-method.de.md)*
 
 ## Wat is 100 %?
 
@@ -55,3 +55,5 @@ De echte reserve is de ontlaaddiepte: de batterij gebruikt ongeveer 90 % van zij
 - **Als het eenmaal groen is:** één of twee metingen die uit het patroon vallen (op of onder 100 %, of meer dan 3 punten van het midden van de 5 metingen ervoor) maken het groene "boven nieuw" niet ongedaan. Pas na **3 van zulke metingen achter elkaar** valt het terug naar grijs. Een maand die al vaststond, blijft in het overzicht en de grafiek groen, wat de waarde van nu ook is (vanaf 3.2.0).
 - **Ineens meer dan 5 punten lager:** grijs met "nog niet bevestigd". Echte slijtage gaat langzaam; zo'n sprong is bijna altijd een tijdelijk verschoven laadniveaumeter (zie hierboven). Blijft de lagere waarde 5 metingen achter elkaar, dan telt hij als echt. Herstelt hij, dan verdwijnt de melding vanzelf.
 - **Sinds begin meting:** de verandering ten opzichte van het midden van de eerste 3 metingen van Battery Capacity Pro. Zo maakt het niet uit of een batterij op 96 % of op 105 % begon.
+
+Verder: [08 · Instellingen en sensoren](08-configuration.nl.md)
