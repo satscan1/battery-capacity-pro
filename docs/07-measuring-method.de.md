@@ -1,6 +1,6 @@
-# 07 – Wie Battery Capacity Pro misst
+# 07 · Wie Battery Capacity Pro misst
 
-*[English](07-measuring-method.md) · [Nederlands](07-measuring-method.nl.md)*
+*[Zurück zur README](../README.de.md) · English: [07-measuring-method.md](07-measuring-method.md) · Nederlands: [07-measuring-method.nl.md](07-measuring-method.nl.md)*
 
 ## Was sind 100 %?
 
@@ -55,3 +55,5 @@ Die echte Reserve ist die Entladetiefe: die Batterie nutzt etwa 90 % ihrer Zelle
 - **Sobald es grün ist:** ein oder zwei Messungen, die aus dem Muster fallen (bei oder unter 100 % oder mehr als 3 Punkte von der Mitte der 5 Messungen davor), machen das grüne „über neu“ nicht rückgängig. Erst nach **3 solchen Messungen hintereinander** fällt es auf Grau zurück. Ein Monat, der schon feststand, bleibt in der Übersicht und im Diagramm grün, egal wie der Wert jetzt ist (ab 3.2.0).
 - **Plötzlich mehr als 5 Punkte tiefer:** grau mit „noch nicht bestätigt". Echter Verschleiß geht langsam; so ein Sprung ist fast immer eine vorübergehend verschobene Ladestandsanzeige (siehe oben). Bleibt der tiefere Wert 5 Messungen hintereinander, gilt er als echt. Erholt er sich, verschwindet der Hinweis von selbst.
 - **Seit Beginn der Messung:** die Veränderung gegenüber dem Mittelwert der ersten 3 Messungen von Battery Capacity Pro. So spielt es keine Rolle, ob eine Batterie bei 96 % oder bei 105 % begann.
+
+Weiter: [08 · Einstellungen und Sensoren](08-configuration.de.md)

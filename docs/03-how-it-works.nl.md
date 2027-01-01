@@ -1,6 +1,6 @@
-# Hoe het werkt
+# 03 · Hoe het werkt
 
-*[English](03-how-it-works.md)*
+*[Terug naar de README](../README.nl.md) · English: [03-how-it-works.md](03-how-it-works.md) · Deutsch: [03-how-it-works.de.md](03-how-it-works.de.md)*
 
 ## Drie capaciteiten, strikt gescheiden
 
@@ -35,7 +35,7 @@ Voorbeeld (opgegeven 5,12 kWh, reserve 0,61 kWh, dus 88 % bruikbaar = 4,51 kWh):
 | Omgerekend naar de bruikbare band | 0,0497 × 88 = 4,37 kWh |
 | Nog beschikbaar | 4,37 ÷ 4,51 = **97 %** |
 
-De bruikbare band verschilt per model; zie [Ondersteunde batterijen](05-supported-batteries.nl.md#ontlaaddiepte-per-model).
+De bruikbare band verschilt per model; zie [Ondersteunde batterijen](09-supported-batteries.nl.md#ontlaaddiepte-per-model).
 
 De getoonde waarde is de **mediaan van de laatste 3** volledige ontladingen van het afgelopen jaar.
 
@@ -65,7 +65,7 @@ De marge laat zien hoeveel kWh de batterij boven of onder de specificatie zit. A
 
 De metingen zijn een **hulpmiddel bij een melding**, geen bewijs: ze laten zien hoe de capaciteit zich over maanden ontwikkelt.
 
-De bronnen voor deze getallen staan in [Ondersteunde batterijen](05-supported-batteries.nl.md#bronnen-voor-de-specificaties-van-de-fabrikant).
+De bronnen voor deze getallen staan in [Ondersteunde batterijen](09-supported-batteries.nl.md#bronnen-voor-de-specificaties-van-de-fabrikant).
 
 ## Status meting
 
@@ -130,12 +130,12 @@ Battery Capacity Pro ziet zelf hoe lang de batterij vol en in rust stond (4 uur 
 * **Wegklikken:** één klik is genoeg: **Wegklikken** op de kaart, in het bericht op je telefoon, of **Negeren** onder Reparaties. Dat geldt overal. De melding komt pas terug bij een nieuwe reeks voorvallen.
 * **Uitzetten:** bij **Instellingen → Meldingen** kies je welke telefoons een bericht krijgen. Onder **Meer** zet je berichten uit per type of per batterij (standaard aan). De kaart blijft de stand tonen.
 * **Gevoeligheid:** per batterij bij **Instellingen → Batterijen → Meer → Gevoeligheid**, apart voor de laadniveaumeter en de celbalans: *Uit* (alleen op de kaart, nooit let op of advies), *Ruim* (8 %, cellen 3× normaal), *Normaal* (5 %, 2×, standaard) of *Extra* (3 %, 1,5×).
-* **Extra sensoren gevonden:** celspanningen of een teller *totaal ontladen* die nog niet gebruikt worden, staan ook onder Reparaties; daar voeg je ze met één klik toe. Zie [Instellingen](02-configuration.nl.md#extra-sensoren-gevonden).
+* **Extra sensoren gevonden:** celspanningen of een teller *totaal ontladen* die nog niet gebruikt worden, staan ook onder Reparaties; daar voeg je ze met één klik toe. Zie [Instellingen](08-configuration.nl.md#extra-sensoren-gevonden).
 * Voor automatiseringen: de sensoren `sensor.marstek_<id>_soc_health` en `sensor.marstek_<id>_cell_health` (ok / letop / advies), het event `marstek_capacity_monitor_advice` en de dienst `marstek_capacity_monitor.dismiss_advice`.
 
 ## Celtemperatuur (experimenteel)
 
-![Het venster Celtemperatuur](images/08-celtemperatuur-nl.png)
+![Het venster Celtemperatuur](screenshots/nl/10-cell-temperature.webp)
 
 *Celtemperatuur: per batterij nu, en de laagste en hoogste van de afgelopen 24 uur.*
 
@@ -156,4 +156,6 @@ Onder de status staan de knoppen **Grafiek · Laadniveaumeter · Cellen · Rappo
 * **grijze stippellijn**: verwacht volgens specificatie
 * **rode stippellijn**: melden bij de fabrikant (75 % bij Marstek; bij een ander merk het eindpercentage van die fabrikant)
 
-Ga met de muis over een stip voor het getal, de celtemperatuur en waarom hij minder betrouwbaar is. Het venster **Laadniveaumeter** toont per maand *Dagen tot 100 % geladen* en *Laadniveaumeter klopte* (✓ of ⚠ met hoeveel hij ernaast zat); **Cellen** toont *Cellen in balans* (celverschil in mV, ⚠ vanaf de grens die bij de gevoeligheid hoort). De details van elke ⚠-maand staan onder de tabel. Een dag tot 100 % geladen ijkt de laadniveaumeter; dat is geen capaciteitsmeting. Een meting telt pas na een volledige ontlading, zie *Volledige ontladingen gemeten* in het rapport. Zie [06 – Dashboard en galerij](06-dashboard-gallery.nl.md) voor de kaart genummerd uitgelegd.
+Ga met de muis over een stip voor het getal, de celtemperatuur en waarom hij minder betrouwbaar is. Het venster **Laadniveaumeter** toont per maand *Dagen tot 100 % geladen* en *Laadniveaumeter klopte* (✓ of ⚠ met hoeveel hij ernaast zat); **Cellen** toont *Cellen in balans* (celverschil in mV, ⚠ vanaf de grens die bij de gevoeligheid hoort). De details van elke ⚠-maand staan onder de tabel. Een dag tot 100 % geladen ijkt de laadniveaumeter; dat is geen capaciteitsmeting. Een meting telt pas na een volledige ontlading, zie *Volledige ontladingen gemeten* in het rapport. Zie [02 · Het scherm](02-screen.nl.md) voor de kaart genummerd uitgelegd.
+
+Verder: [04 · Onderhoud en bijwerken](04-maintenance.nl.md)

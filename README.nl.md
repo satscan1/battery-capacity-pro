@@ -1,23 +1,27 @@
+<p align="center"><img src="docs/images/logo.png" width="200" alt="Battery Capacity Pro"></p>
+
+<p align="center"><a href="https://github.com/satscan1/battery-capacity-pro/releases/latest"><img src="https://img.shields.io/github/v/release/satscan1/battery-capacity-pro" alt="Release"></a> <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration"><img src="https://img.shields.io/badge/Marketplace-Default-41BDF5.svg" alt="Marketplace Default"></a> <a href="https://github.com/satscan1/battery-capacity-pro/stargazers"><img src="https://img.shields.io/github/stars/satscan1/battery-capacity-pro?style=flat" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Ko-fi"></a></p>
+
 # Battery Capacity Pro
 
-[![Release](https://img.shields.io/github/v/release/satscan1/battery-capacity-pro)](https://github.com/satscan1/battery-capacity-pro/releases/latest) [![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=battery-capacity-pro&category=integration) [![Stars](https://img.shields.io/github/stars/satscan1/battery-capacity-pro?style=flat)](https://github.com/satscan1/battery-capacity-pro/stargazers) [![Ko-fi](https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/satscan)
+*Hoe goed blijft mijn batterij, vergeleken met wat de fabrikant opgeeft?*
 
-*[English](README.md) · [Deutsch](README.de.md)*
+*English: [README.md](README.md) · Deutsch: [README.de.md](README.de.md)*
+
+*Versie 3.3.0*
 
 Volg in Home Assistant of je thuisbatterij zijn capaciteit houdt, gemeten aan de **batterijkant (DC)**, niet aan het stopcontact. Voor meerdere merken, tot **9 batterijen**.
 
-> **Hoe goed blijft mijn batterij, vergeleken met wat de fabrikant opgeeft?**
-
 ✨ **[Wat maakt Battery Capacity Pro zo bijzonder?](docs/why-battery-capacity-pro.nl.md)** Lees de zes kenmerken →
 
-![Battery Capacity Pro](https://raw.githubusercontent.com/satscan1/battery-capacity-pro/main/docs/images/infographic-en.png)
+<p align="center"><img src="docs/images/infographic-nl.webp" width="95%" alt="Battery Capacity Pro"></p>
 
-## In het kort
+## Wat Battery Capacity Pro doet
 
 - **Twee sensoren die je al hebt:** de lading en het DC-vermogen van je batterij. De app vindt ze zelf.
 - **Gemeten bij een volledige ontlading** (van 95 % of hoger naar 15 % of lager). Stilstand telt niet mee.
 - **Vergeleken met je eigen fabrikant:** groen is volgens de opgave, oranje eronder, en rood betekent: melden bij de fabrikant.
-- **Merken:** Marstek, Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron, Fox ESS en Hoymiles, als je batterij het DC-vermogen doorgeeft. Staat jouw model er niet bij? Kies "Ander merk". [Ondersteunde batterijen](docs/05-supported-batteries.nl.md).
+- **Merken:** Marstek, Zendure, Anker SOLIX, Sessy, Huawei, Sungrow, Sigenergy, Victron, Fox ESS en Hoymiles, als je batterij het DC-vermogen doorgeeft. Staat jouw model er niet bij? Kies "Ander merk". [Ondersteunde batterijen](docs/09-supported-batteries.nl.md).
 - **Snel klaar:** kies je model en de installatiedatum; de fabrieksgegevens worden ingevuld.
 - **Laadniveaumeter en celbalans:** je krijgt pas een melding als een afwijking terugkomt, met wat je kunt doen.
 - **Instellingen in vier tegels**, met een zoekveld en **Controleer mijn installatie**.
@@ -28,7 +32,57 @@ Volg in Home Assistant of je thuisbatterij zijn capaciteit houdt, gemeten aan de
 - **Samen met Batterijplan Pro en EV-Control Pro** (standaard uit): met "Aansluiten op EMS" delen de apps hun gegevens. [Zo werkt het](docs/01-installation.nl.md#ems-koppeling).
 - **In je eigen Home Assistant:** je metingen blijven bij jou thuis.
 
-## Installeren in 3 stappen
+## Wat je ziet
+
+<p align="center"><img src="docs/images/overview-numbered-nl.webp" width="95%" alt="Het hoofdscherm"></p>
+
+De plaatjes tonen echte modellen met verzonnen metingen, niet hoe deze modellen echt verouderen.
+
+1. **Aansluiten op EMS**: de koppeling met je andere SatScan-apps, aan of uit. Tik op de stip voor uitleg.
+2. **Knoppen**: Rapport, Uitleg, Instellingen, Batterij toevoegen, Iets melden en Discord.
+3. **Celtemperatuur**: staat er alleen als dit experiment aan is.
+4. **Je batterijen**: de stip toont de stand, het teken achter de naam of de meting werkt.
+5. **Trend**: stijgend, gelijk of dalend over de getoonde maanden.
+6. **Nu**: hoeveel er van de bruikbare capaciteit over is, volgens de laatste meting.
+7. **Maanden**: van nieuw naar oud. Het grote getal is gemeten, het kleine is de specificatie voor die maand.
+8. **Specificatie**: wat de fabrikant nu verwacht, bij jouw aantal cycli.
+9. **Kleuren en tekens**: wat groen, oranje en rood betekenen, en de tekens achter een naam.
+
+De uitleg per onderdeel staat in [02 · Het scherm](docs/02-screen.nl.md).
+
+**Andere schermen**
+
+De batterijkaart, de grafiek, de laadniveaumeter, de cellen, de instellingen, Controleer mijn installatie, het rapport, Iets melden en de celtemperatuur.
+
+<p align="center"><img src="docs/screenshots/nl/02-battery-card.webp" width="48%" alt="Batterijkaart"> <img src="docs/screenshots/nl/03-chart.webp" width="48%" alt="De grafiek: de capaciteit per maand naast de specificatie"> <img src="docs/screenshots/nl/04-charge-level-meter.webp" width="48%" alt="Laadniveaumeter"> <img src="docs/screenshots/nl/05-cells.webp" width="48%" alt="Cellen"> <img src="docs/screenshots/nl/06-settings.webp" width="48%" alt="Instellingen"> <img src="docs/screenshots/nl/07-check.webp" width="48%" alt="Controleer mijn installatie"> <img src="docs/screenshots/nl/08-report.webp" width="48%" alt="Rapport"> <img src="docs/screenshots/nl/09-report-something.webp" width="48%" alt="Iets melden"> <img src="docs/screenshots/nl/10-cell-temperature.webp" width="48%" alt="Celtemperatuur"></p>
+
+**Een batterij toevoegen in drie stappen**
+
+<p align="center"><img src="docs/screenshots/nl/11-add-scan.webp" width="32%" alt="Stap 1: zoeken vindt je batterij"> <img src="docs/screenshots/nl/12-add-sensors.webp" width="32%" alt="Stap 2: de sensoren controleren"> <img src="docs/screenshots/nl/13-add-model.webp" width="32%" alt="Stap 3: het model en de installatiedatum kiezen"></p>
+
+Deze drie schermen zijn in het Engels gemaakt; staat jouw Home Assistant in het Nederlands, dan zie je ze in het Nederlands.
+
+Meer voorbeelden, van 1 tot 6 batterijen: [galerij](docs/02-screen.nl.md#galerij).
+
+## Nieuw in 3.3.0
+
+- **Meer te delen met EMS Command Pro**, de app die je SatScan-apps in één overzicht toont: het precieze percentage van nieuw, de garantie, de laatste tien volledige ontladingen, de open meldingen, de uitslag van Controleer mijn installatie en de cijfers van het rapport. Alleen met **Aansluiten op EMS** aan.
+- **Alleen delen als er nieuws is**, en anders één keer per 12 uur.
+- **Welk rapport heb ik nodig?** De knop Uitleg legt het nu uit.
+
+Alle wijzigingen staan in de [CHANGELOG](CHANGELOG.md) en de [release notes van 3.3.0](docs/release-notes-3.3.0.md) (Engels).
+
+## Wat je nodig hebt
+
+| | |
+|---|---|
+| Home Assistant | 2025.3 of nieuwer. Het dashboard met één klik vraagt 2026.5 |
+| Je batterij | Twee sensoren in Home Assistant: de lading (%) en het DC-vermogen. Modellen: [09 · Ondersteunde batterijen](docs/09-supported-batteries.nl.md) |
+| Voor de celbalans (optioneel) | De hoogste en laagste celspanning |
+
+Verder niets: geen extra meter en geen eigen database.
+
+## Installeren
 
 1. Ga naar **Instellingen → Marketplace**, zoek op **Battery Capacity Pro**, kies **Downloaden** en herstart Home Assistant. (Niet gevonden? Kies **Add from link** en vul `satscan1/battery-capacity-pro` in.)
 2. **Instellingen → Apparaten en diensten → Voeg integratie toe → Battery Capacity Pro**.
@@ -38,75 +92,18 @@ Herstart daarna Home Assistant en ga naar **Instellingen → Dashboards → Voeg
 
 ## Documentatie
 
-| Document | Inhoud |
+| Deel | Waarover |
 |---|---|
-| [01 – Installatie](docs/01-installation.nl.md) | Wat je nodig hebt, Marketplace, batterij toevoegen, kaarten |
-| [02 – Instellingen](docs/02-configuration.nl.md) | Instellingen, sensoren, metingen wissen |
-| [03 – Hoe het werkt](docs/03-how-it-works.nl.md) | Drie capaciteiten, meten, omrekening naar 100 %, specificatie en kleuren |
-| [04 – Problemen oplossen](docs/04-troubleshooting.nl.md) | Veelvoorkomende meldingen en wat te doen |
-| [05 – Ondersteunde batterijen](docs/05-supported-batteries.nl.md) | Modellen, ontlaaddiepte per model, **bronnen voor de specificaties van de fabrikant** |
-| [06 – Dashboard en galerij](docs/06-dashboard-gallery.nl.md) | Indeling bij 1 tot 9 batterijen, de kaart genummerd uitgelegd, galerij met en zonder grafiek |
-| [07 – Hoe Battery Capacity Pro meet](docs/07-measuring-method.nl.md) | Waarom alleen volledige ontladingen tellen, en waarom meten terwijl de batterij tussendoor laadt niet betrouwbaar is |
-
-Wijzigingen per versie: [CHANGELOG](CHANGELOG.md) (Engels).
-
-## Schermafbeeldingen
-
-> De schermafbeeldingen gebruiken **demogegevens**: echte modellen van verschillende merken met verzonnen metingen. Ze laten zien hoe de schermen eruitzien, niet hoe deze modellen in werkelijkheid verouderen.
-
-**1. Alle batterijen in één overzicht**
-
-![Het dashboard: de knoppenrij en het overzicht](docs/images/01-overzicht-nl.png)
-
-**2. De batterijkaart: hoeveel past er nog in?**
-
-![Batterijkaart](docs/images/03-kaart-marstek-nl.png)
-
-Met **Grafiek** zie je de capaciteit per maand, naast de specificatie:
-
-![De grafiek: de capaciteit per maand naast de specificatie](screenshots/card/nl/2-grafiek.png)
-
-**3. Klopt de laadniveaumeter nog? Zijn de cellen in balans?**
-
-![Laadniveaumeter](screenshots/card/nl/3-soc.png)
-
-![Cellen](screenshots/card/nl/4-cellen.png)
-
-**4. Instellingen in vier tegels**
-
-![Instellingen](docs/images/04-instellingen-nl.png)
-
-**5. Controleer mijn installatie**
-
-![Controleer mijn installatie](docs/images/05-controle-nl.png)
-
-**6. Rapport en Iets melden**
-
-![Rapport](docs/images/07-rapport-nl.png)
-
-![Iets melden](docs/images/06-melden-nl.png)
-
-**7. Celtemperatuur (experiment)**
-
-![Celtemperatuur](docs/images/08-celtemperatuur-nl.png)
-
-**8. Batterij toevoegen in drie stappen**
-
-Stap 1: zoeken vindt je batterij
-
-![Stap 1: zoeken vindt je batterij](screenshots/01-scan.png)
-
-Stap 2: de sensoren controleren
-
-![Stap 2: de sensoren controleren](screenshots/02-sensors.png)
-
-Stap 3: het model en de installatiedatum kiezen
-
-![Stap 3: het model en de installatiedatum kiezen](screenshots/03-model.png)
-
-Deze drie schermen zijn in het Engels gemaakt; staat jouw Home Assistant in het Nederlands, dan zie je ze in het Nederlands.
-
-Meer voorbeelden, van 1 tot 6 batterijen: [galerij](docs/06-dashboard-gallery.nl.md).
+| [Wat maakt Battery Capacity Pro zo bijzonder?](docs/why-battery-capacity-pro.nl.md) | De zes kenmerken |
+| [01 · Installatie](docs/01-installation.nl.md) | Wat je nodig hebt, installeren, batterij toevoegen, kaarten, EMS-koppeling |
+| [02 · Het scherm](docs/02-screen.nl.md) | Wat elk onderdeel laat zien, indeling bij 1 tot 9 batterijen, galerij |
+| [03 · Hoe het werkt](docs/03-how-it-works.nl.md) | Drie capaciteiten, het meten, specificatie en kleuren, celbalans |
+| [04 · Onderhoud en bijwerken](docs/04-maintenance.nl.md) | Bijwerken, back-up, een batterij erbij of eraf |
+| [05 · Problemen oplossen](docs/05-troubleshooting.nl.md) | Veelvoorkomende meldingen en wat je doet |
+| [06 · Veelgestelde vragen](docs/06-faq.nl.md) | Acht korte antwoorden |
+| [07 · Hoe Battery Capacity Pro meet](docs/07-measuring-method.nl.md) | Waarom alleen volledige ontladingen tellen |
+| [08 · Instellingen en sensoren](docs/08-configuration.nl.md) | Alle instellingen, de sensoren, back-up, metingen wissen |
+| [09 · Ondersteunde batterijen](docs/09-supported-batteries.nl.md) | Modellen, ontlaaddiepte, **bronnen voor de specificaties van de fabrikant** |
 
 ## Vragen en problemen
 
@@ -120,4 +117,4 @@ Wil je iets extra's doen? Steun me via [Ko-fi](https://ko-fi.com/satscan).
 
 ## Licentie
 
-[GPL-3.0](LICENSE)
+Code: [GPL-3.0](LICENSE). Logo en plaatjes: zie [LICENSE-ICONS.md](LICENSE-ICONS.md).
